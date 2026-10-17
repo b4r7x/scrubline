@@ -6,5 +6,16 @@
   </head>
   <body>
     <h1>scrubline playground</h1>
+    <form id="form">
+      <input id="url" type="url" size="90" />
+      <button type="submit">Load</button>
+    </form>
+    <p>
+      <button type="button" data-url="https://storage.googleapis.com/shaka-demo-assets/bbb-dark-truths-hls/hls.m3u8">Shaka BBB (separate audio, fMP4)</button>
+      <button type="button" data-url="https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8">Mux BBB (muxed audio, TS)</button>
+    </p>
+    <p id="error"></p>
+    <video id="video" controls width="640"></video>
+    <script type="module" src="./main.ts"></script>
   </body>
 </html>
