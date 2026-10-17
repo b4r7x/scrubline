@@ -1,5 +1,6 @@
 import type { ManifestParsedData, LevelLoadedData, AudioTrackLoadedData } from 'hls.js';
 import { pickAudioSource } from '../src/core/audio-source';
+import { table } from './table';
 
 const variantsEl = document.querySelector<HTMLDivElement>('#variants')!;
 const renditionsEl = document.querySelector<HTMLDivElement>('#renditions')!;
@@ -7,22 +8,6 @@ const verdictEl = document.querySelector<HTMLParagraphElement>('#verdict')!;
 const playlistsEl = document.querySelector<HTMLDivElement>('#playlists')!;
 
 const playlistRows = new Map<string, string[]>();
-
-function table(headers: string[], rows: string[][]): HTMLTableElement {
-  const el = document.createElement('table');
-  const head = el.createTHead().insertRow();
-  for (const header of headers) {
-    head.insertCell().textContent = header;
-  }
-  const body = el.createTBody();
-  for (const row of rows) {
-    const tr = body.insertRow();
-    for (const cell of row) {
-      tr.insertCell().textContent = cell;
-    }
-  }
-  return el;
-}
 
 export function resetInspector(): void {
   playlistRows.clear();
