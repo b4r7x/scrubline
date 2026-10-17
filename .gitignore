@@ -1,0 +1,20 @@
+# Build / tooling cache
+.nuke/
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+
+# Playwright (e2e)
+test-results/
+playwright-report/
+blob-report/
+playwright/.cache/
+
+# bench: intermediate files (wav, temporary peaks, HAR)
+bench/tmp/
+
+# OS / editor noise
+.DS_Store
+*.log
+.claude/settings.local.json
