@@ -22,8 +22,9 @@ export function renderUrlForm(root: HTMLElement, onLoad: (url: string) => void):
     button.type = 'button';
     button.textContent = stream.label;
     button.addEventListener('click', () => {
-      input.value = stream.url;
-      onLoad(stream.url);
+      const url = new URL(stream.url, location.href).href;
+      input.value = url;
+      onLoad(url);
     });
     presetButtons.append(button);
   }

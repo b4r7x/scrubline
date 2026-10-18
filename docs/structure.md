@@ -8,8 +8,12 @@ src/                 the library
       source.test.ts
 playground/          dev page: hls.js player + playlist inspector + network log
 e2e/                 Playwright tests, run against the playground (pnpm e2e)
+fixtures/            small HLS streams made by ffmpeg, served by the playground at /
+  generate.sh        rebuilds them (pnpm fixtures)
+  sine-separate/     like the Shaka stream: fMP4, 3 video variants + one audio rendition
+  sine-muxed/        like the Mux stream: TS, 3 variants with muxed audio
 docs/
-streams.json         test streams (label + URL), read by the playground and e2e, later bench
+streams.json         test streams (label + URL): the two public ones and the two fixtures
 ```
 
 `src/waveform/` and `src/thumbnails/` don't exist yet. Same for the `scrubline/waveform` and `scrubline/thumbnails` entry points.
@@ -21,6 +25,8 @@ Group files by folder instead of prefixing their names. It's `core/audio/source.
 Unit tests sit next to the file they test: `source.test.ts` beside `source.ts`. Browser tests go in `e2e/` as `*.spec.ts`. Playwright starts the playground on port 5180 by itself.
 
 `playground/` imports from `src/`, never the other way around. The playground isn't part of the package.
+
+Fixtures are committed, not built on install. `generate.sh` produces the same bytes every run, so rerunning it doesn't show up in git. Both fixtures carry the same 6 s of a 440 Hz sine at amplitude 0.5, so a test knows what the audio should be.
 
 Anything that touches Mediabunny lives in one module. That way we can swap it for our own demuxer later without changing the API.
 
