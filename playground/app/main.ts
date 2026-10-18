@@ -1,6 +1,6 @@
 import Hls from 'hls.js';
 import { renderUrlForm } from '../features/player/components/url-form';
-import { attachAudioSource } from '../features/audio-source/attach';
+import { attachAudio } from '../features/audio/attach';
 
 const controls = document.querySelector<HTMLDivElement>('#controls')!;
 const video = document.querySelector<HTMLVideoElement>('#video')!;
@@ -13,7 +13,7 @@ function load(url: string): void {
   hls = new Hls();
   hls.attachMedia(video);
   panels.replaceChildren();
-  attachAudioSource(hls, panels);
+  attachAudio(url, panels);
   hls.loadSource(url);
 }
 

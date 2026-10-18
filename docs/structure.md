@@ -4,10 +4,10 @@
 src/                 the library
   core/              shared by waveform and thumbnails
     audio/
-      source.ts      pickAudioSource: separate audio rendition, else lowest variant
-      source.test.ts
-playground/          dev page: hls.js player + which audio source we'd use
+      decode.ts      decodeAudio(url): picks the audio track, yields decoded PCM chunks
+playground/          dev page: hls.js player + numbers from the decoded audio
 e2e/                 Playwright tests of the library in Chromium (pnpm e2e), one folder per feature
+  audio/decode.spec.ts
 fixtures/            small HLS streams made by ffmpeg, served by the playground at /
   generate.sh        rebuilds them (pnpm fixtures)
   sine/separate/     like the Shaka stream: fMP4, 3 video variants + one audio rendition
@@ -20,7 +20,7 @@ streams.json         test streams (label + URL): the two public ones and the two
 
 ## How we keep it
 
-Group files by folder instead of prefixing their names. It's `core/audio/source.ts`, not `core/audio-source.ts`, so we don't end up with a pile of `audio-*` files. The folder already says it's audio.
+Group files by folder instead of prefixing their names. It's `core/audio/decode.ts`, not `core/audio-decode.ts`, so we don't end up with a pile of `audio-*` files. The folder already says it's audio.
 
 Unit tests sit next to the file they test. e2e specs go in `e2e/<feature>/`. The rest is in [testing.md](testing.md).
 
@@ -43,13 +43,13 @@ playground/
     player/
       components/
         url-form.ts      URL input + preset buttons from streams.json, the choice kept in ?url=
-    audio-source/
-      attach.ts          MANIFEST_PARSED → pickAudioSource from src/ → one line of text
+    audio/
+      attach.ts          decodeAudio from src/ → duration, sample rate, channels, peak
 ```
 
 ### Rules
 
-A feature is one panel. Its `attach.ts` exports `attachX(hls, root)`. That function builds the panel's DOM, subscribes to the hls.js events it cares about, and keeps its state in a closure. Loading a new URL destroys the old `Hls`, clears `#panels` and attaches everything again, so there's no reset code.
+A feature is one panel. Its `attach.ts` exports `attachX(url, root)`. That function builds the panel's DOM and keeps its state in a closure. Loading a new URL destroys the old `Hls`, clears `#panels` and attaches everything again, so there's no reset code. A panel that's still working on the old URL stops once it sees it's no longer in the page.
 
 A feature only gets the folders it needs: `components/` for DOM, `utils/` for plain logic, `types.ts` for its types.
 
@@ -57,6 +57,6 @@ Imports go one way: shared (`src/`, `streams.json`, and `components/` or `lib/` 
 
 No barrel `index.ts` files. Import the file itself.
 
-Want a new panel, say the waveform? Add `features/waveform/` and one `attachWaveform(hls, panels)` line in `app/main.ts`.
+Want a new panel, say the waveform? Add `features/waveform/` and one `attachWaveform(url, panels)` line in `app/main.ts`.
 
 These rules aren't enforced by a linter yet, only by review.

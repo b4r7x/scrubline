@@ -19,7 +19,8 @@
   },
   "type": "module",
   "dependencies": {
-    "hls.js": "^1.7.3"
+    "hls.js": "^1.7.3",
+    "mediabunny": "^1.61.6"
   },
   "devDependencies": {
     "@playwright/test": "^1.64.1",
