@@ -6,29 +6,9 @@
   </head>
   <body>
     <h1>scrubline playground</h1>
-    <form id="form">
-      <input id="url" type="url" size="90" />
-      <button type="submit">Load</button>
-    </form>
-    <p>
-      <button type="button" data-url="https://storage.googleapis.com/shaka-demo-assets/bbb-dark-truths-hls/hls.m3u8">Shaka BBB (separate audio, fMP4)</button>
-      <button type="button" data-url="https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8">Mux BBB (muxed audio, TS)</button>
-    </p>
-    <p id="error"></p>
+    <div id="controls"></div>
     <video id="video" controls width="640"></video>
-    <h2>Manifest</h2>
-    <h3>Variants</h3>
-    <div id="variants"></div>
-    <h3>Audio renditions</h3>
-    <div id="renditions"></div>
-    <p id="verdict"></p>
-    <h2>Media playlists</h2>
-    <div id="playlists"></div>
-    <h2>Network log</h2>
-    <h3>Totals</h3>
-    <div id="totals"></div>
-    <h3>Requests</h3>
-    <div id="log"></div>
-    <script type="module" src="./main.ts"></script>
+    <div id="panels"></div>
+    <script type="module" src="./app/main.ts"></script>
   </body>
 </html>
