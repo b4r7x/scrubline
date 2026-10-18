@@ -6,7 +6,7 @@
     "dev": "vite",
     "test": "vitest run --passWithNoTests",
     "typecheck": "tsc --noEmit",
-    "e2e": "playwright test",
+    "e2e": "playwright test --pass-with-no-tests",
     "fixtures": "sh fixtures/generate.sh"
   },
   "license": "MIT",

@@ -5,6 +5,6 @@ export default defineConfig({
   publicDir: '../fixtures',
   test: {
     root: '.',
-    include: ['src/**/*.test.ts', 'playground/**/*.test.ts'],
+    include: ['src/**/*.test.ts'],
   },
 });

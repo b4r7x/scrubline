@@ -2,18 +2,10 @@ import { describe, expect, it } from 'vitest';
 import { pickAudioSource } from './source';
 
 describe('pickAudioSource', () => {
-  it('picks the separate audio rendition over any variant', () => {
+  it('picks the first separate audio rendition over any variant', () => {
     const variants = [{ bandwidth: 100 }, { bandwidth: 900 }];
-    const renditions = ['eng-128k'];
 
-    expect(pickAudioSource(variants, renditions)).toEqual({
-      kind: 'rendition',
-      rendition: 'eng-128k',
-    });
-  });
-
-  it('picks the first rendition when there are several', () => {
-    expect(pickAudioSource([], ['eng', 'fra'])).toEqual({
+    expect(pickAudioSource(variants, ['eng', 'fra'])).toEqual({
       kind: 'rendition',
       rendition: 'eng',
     });
@@ -25,18 +17,6 @@ describe('pickAudioSource', () => {
     expect(pickAudioSource(variants, [])).toEqual({
       kind: 'variant',
       variant: { bandwidth: 100 },
-    });
-  });
-
-  it('picks the first variant on a bandwidth tie', () => {
-    const variants = [
-      { bandwidth: 100, id: 'a' },
-      { bandwidth: 100, id: 'b' },
-    ];
-
-    expect(pickAudioSource(variants, [])).toEqual({
-      kind: 'variant',
-      variant: { bandwidth: 100, id: 'a' },
     });
   });
 

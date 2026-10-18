@@ -7,7 +7,7 @@ src/                 the library
       source.ts      pickAudioSource: separate audio rendition, else lowest variant
       source.test.ts
 playground/          dev page: hls.js player + playlist inspector + network log
-e2e/                 Playwright tests, run against the playground (pnpm e2e)
+e2e/                 Playwright tests of the library in Chromium (pnpm e2e), one folder per feature
 fixtures/            small HLS streams made by ffmpeg, served by the playground at /
   generate.sh        rebuilds them (pnpm fixtures)
   sine/separate/     like the Shaka stream: fMP4, 3 video variants + one audio rendition
@@ -22,7 +22,9 @@ streams.json         test streams (label + URL): the two public ones and the two
 
 Group files by folder instead of prefixing their names. It's `core/audio/source.ts`, not `core/audio-source.ts`, so we don't end up with a pile of `audio-*` files. The folder already says it's audio.
 
-Unit tests sit next to the file they test: `source.test.ts` beside `source.ts`. Browser tests go in `e2e/` as `*.spec.ts`. Playwright starts the playground on port 5180 by itself.
+Unit tests sit next to the file they test: `source.test.ts` beside `source.ts`. A feature that needs a real browser (WebCodecs, a worker, real fetches) also gets a `*.spec.ts` in `e2e/`, in a folder named after it: `e2e/waveform/`, later `e2e/thumbnails/`. Those run the library against the fixtures and check what it returns. There are none yet, because nothing in `src/` needs a browser so far. Playwright starts the dev server on port 5180 by itself.
+
+The playground isn't tested. It's a tool for looking at streams, it doesn't ship, and when it breaks you see it the next time you open it.
 
 `playground/` imports from `src/`, never the other way around. The playground isn't part of the package.
 
@@ -59,13 +61,11 @@ playground/
       attach.ts          LEVEL_LOADED + AUDIO_TRACK_LOADED → one row per playlist
       utils/
         container.ts     fMP4 or TS
-        container.test.ts
     network/
       attach.ts          every load event → request log + totals
       types.ts
       utils/
         totals.ts        requests and bytes per type
-        totals.test.ts
       components/
         log.ts
         totals.ts
@@ -75,7 +75,7 @@ playground/
 
 A feature is one panel. Its `attach.ts` exports `attachX(hls, root)`. That function builds the panel's DOM, subscribes to the hls.js events it cares about, and keeps its state in a closure. Loading a new URL destroys the old `Hls`, clears `#panels` and attaches everything again, so there's no reset code.
 
-A feature only gets the folders it needs. `components/` returns DOM, `utils/` is plain logic with no DOM (that's what gets unit tests), `types.ts` is for the feature's types.
+A feature only gets the folders it needs. `components/` returns DOM, `utils/` is plain logic with no DOM, `types.ts` is for the feature's types.
 
 Imports go one way: shared (`components/`, `lib/`, `src/`, `streams.json`) → `features/` → `app/`. Features never import each other. If two of them need the same thing, it moves to shared.
 
