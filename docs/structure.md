@@ -6,7 +6,7 @@ src/                 the library
     audio/
       source.ts      pickAudioSource: separate audio rendition, else lowest variant
       source.test.ts
-playground/          dev page: hls.js player + playlist inspector + network log
+playground/          dev page: hls.js player + which audio source we'd use
 e2e/                 Playwright tests of the library in Chromium (pnpm e2e), one folder per feature
 fixtures/            small HLS streams made by ffmpeg, served by the playground at /
   generate.sh        rebuilds them (pnpm fixtures)
@@ -41,43 +41,21 @@ playground/
   index.html             #controls, the <video>, #panels; everything else is built in code
   app/
     main.ts              load(url): new Hls, attach every feature, loadSource
-  lib/
-    hls.ts               createHls(video): our hls.js setup in one place
-  components/            shared by features
-    table.ts
-    heading.ts
   features/
     player/
       components/
-        url-form.ts      URL input + preset buttons
-        error.ts         last hls.js error
-    manifest/
-      attach.ts          MANIFEST_PARSED → variants, renditions, verdict
-      components/
-        variants.ts
-        renditions.ts
-        verdict.ts       calls pickAudioSource from src/
-    playlists/
-      attach.ts          LEVEL_LOADED + AUDIO_TRACK_LOADED → one row per playlist
-      utils/
-        container.ts     fMP4 or TS
-    network/
-      attach.ts          every load event → request log + totals
-      types.ts
-      utils/
-        totals.ts        requests and bytes per type
-      components/
-        log.ts
-        totals.ts
+        url-form.ts      URL input + preset buttons from streams.json
+    audio-source/
+      attach.ts          MANIFEST_PARSED → pickAudioSource from src/ → one line of text
 ```
 
 ### Rules
 
 A feature is one panel. Its `attach.ts` exports `attachX(hls, root)`. That function builds the panel's DOM, subscribes to the hls.js events it cares about, and keeps its state in a closure. Loading a new URL destroys the old `Hls`, clears `#panels` and attaches everything again, so there's no reset code.
 
-A feature only gets the folders it needs. `components/` returns DOM, `utils/` is plain logic with no DOM, `types.ts` is for the feature's types.
+A feature only gets the folders it needs: `components/` for DOM, `utils/` for plain logic, `types.ts` for its types.
 
-Imports go one way: shared (`components/`, `lib/`, `src/`, `streams.json`) → `features/` → `app/`. Features never import each other. If two of them need the same thing, it moves to shared.
+Imports go one way: shared (`src/`, `streams.json`, and `components/` or `lib/` once something is shared) → `features/` → `app/`. Features never import each other. If two of them need the same thing, it moves to shared.
 
 No barrel `index.ts` files. Import the file itself.
 

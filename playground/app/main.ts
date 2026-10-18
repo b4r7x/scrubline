@@ -1,10 +1,6 @@
-import type Hls from 'hls.js';
-import { createHls } from '../lib/hls';
+import Hls from 'hls.js';
 import { renderUrlForm } from '../features/player/components/url-form';
-import { attachError } from '../features/player/components/error';
-import { attachManifest } from '../features/manifest/attach';
-import { attachPlaylists } from '../features/playlists/attach';
-import { attachNetwork } from '../features/network/attach';
+import { attachAudioSource } from '../features/audio-source/attach';
 
 const controls = document.querySelector<HTMLDivElement>('#controls')!;
 const video = document.querySelector<HTMLVideoElement>('#video')!;
@@ -14,12 +10,10 @@ let hls: Hls | null = null;
 
 function load(url: string): void {
   hls?.destroy();
-  hls = createHls(video);
+  hls = new Hls();
+  hls.attachMedia(video);
   panels.replaceChildren();
-  attachError(hls, panels);
-  attachManifest(hls, panels);
-  attachPlaylists(hls, panels);
-  attachNetwork(hls, panels);
+  attachAudioSource(hls, panels);
   hls.loadSource(url);
 }
 
