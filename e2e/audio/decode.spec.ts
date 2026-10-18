@@ -1,7 +1,5 @@
 import { expect, test } from '@playwright/test';
 
-const decodeModule = `/@fs${new URL('../../src/core/audio/decode.ts', import.meta.url).pathname}`;
-
 // The fixtures carry 6 s of a 0.5 sine, so the RMS is 0.5 / √2. RMS rather than the peak,
 // because the 64k AAC of the muxed low variant overshoots to 0.7.
 for (const [fixture, onlyFetched] of [
@@ -14,8 +12,8 @@ for (const [fixture, onlyFetched] of [
     await page.goto('/');
 
     const result = await page.evaluate(
-      async ({ decodeModule, url }) => {
-        const { decodeAudio }: typeof import('../../src/core/audio/decode') = await import(decodeModule);
+      async ({ scrubline, url }) => {
+        const { decodeAudio }: typeof import('scrubline') = await import(scrubline);
         let end = 0;
         let sampleRate = 0;
         let channelCount = 0;
@@ -34,7 +32,8 @@ for (const [fixture, onlyFetched] of [
         }
         return { end, sampleRate, channelCount, rms: Math.sqrt(sumOfSquares / values) };
       },
-      { decodeModule, url: `/sine/${fixture}/master.m3u8` },
+      // `/@id/` makes the dev server resolve the bare name the way the playground's own imports are.
+      { scrubline: '/@id/scrubline', url: `/sine/${fixture}/master.m3u8` },
     );
 
     expect(result.sampleRate).toBe(48000);

@@ -1,4 +1,4 @@
-import { decodeAudio } from '../../../src/core/audio/decode';
+import { decodeAudio } from 'scrubline';
 
 export function attachAudio(url: string, root: HTMLElement): void {
   const el = document.createElement('p');

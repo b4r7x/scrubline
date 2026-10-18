@@ -18,8 +18,10 @@
     }
   },
   "type": "module",
+  "exports": {
+    ".": "./src/core/audio/decode.ts"
+  },
   "dependencies": {
-    "hls.js": "^1.7.3",
     "mediabunny": "^1.61.6"
   },
   "devDependencies": {

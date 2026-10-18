@@ -207,9 +207,6 @@ importers:
 
   .:
     dependencies:
-      hls.js:
-        specifier: ^1.7.3
-        version: 1.7.3
       mediabunny:
         specifier: ^1.61.6
         version: 1.61.6
@@ -226,6 +223,15 @@ importers:
       vitest:
         specifier: ^5.0.5
         version: 5.0.5(vite@8.3.4)
+
+  playground:
+    dependencies:
+      hls.js:
+        specifier: ^1.7.3
+        version: 1.7.3
+      scrubline:
+        specifier: workspace:*
+        version: link:..
 
 packages:
 

@@ -25,7 +25,7 @@ Every change in `src/` starts with a unit test next to the file it tests. They r
 
 A feature gets an e2e test when Node can't run it: WebCodecs, workers, real fetches of HLS segments. The spec goes in `e2e/` in a folder named after the feature, e.g. `e2e/audio/decode.spec.ts`.
 
-The spec opens a page from the dev server, imports the module inside the browser with `page.evaluate`, calls it and checks what came back. `src/` sits outside the Vite root (`playground/`), so the module is imported by its absolute path under `/@fs`. `decode.spec.ts` shows how. It doesn't click through the playground or read its text. That would break on every layout change and mostly test hls.js again.
+The spec opens a page from the dev server, imports the module inside the browser with `page.evaluate`, calls it and checks what came back. It imports the package by name through `/@id/scrubline`, so the dev server resolves it the same way it resolves the playground's imports. `decode.spec.ts` shows how. It doesn't click through the playground or read its text. That would break on every layout change and mostly test hls.js again.
 
 Drawing will be checked with screenshots. We haven't drawn anything yet, so this part is untried. A component that draws (say, a waveform on a canvas) is rendered alone on an empty page and compared with `toHaveScreenshot()`. The reference PNGs are committed next to the spec. Playwright keeps a separate one per platform, since macOS and Linux render a few pixels differently. When the look changes on purpose, refresh them with `pnpm e2e --update-snapshots`.
 
