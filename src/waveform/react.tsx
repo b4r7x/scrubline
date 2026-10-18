@@ -2,9 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import { createWaveform } from './create';
 import type { Waveform as WaveformInstance, WaveformProps } from './types';
 
-// createWaveform as a component: a new waveform whenever url or media changes, destroyed on unmount.
-// onLoad and onError are listeners on it, so a new function on every render only swaps the listener.
-export function Waveform({ url, media, onLoad, onError }: WaveformProps) {
+/** createWaveform as a React component, recreated when `url` or `media` changes and destroyed on unmount. */
+export function Waveform({ url, media, appearance, onLoad, onError }: WaveformProps) {
   const container = useRef<HTMLDivElement>(null);
   const [waveform, setWaveform] = useState<WaveformInstance | null>(null);
 
@@ -16,6 +15,11 @@ export function Waveform({ url, media, onLoad, onError }: WaveformProps) {
     setWaveform(created);
     return () => created.destroy();
   }, [url, media]);
+
+  // Not passed to createWaveform, so a new appearance doesn't recreate the waveform.
+  useEffect(() => {
+    waveform?.setAppearance(appearance ?? {});
+  }, [waveform, appearance]);
 
   useEffect(() => {
     if (waveform === null || onLoad === undefined) {

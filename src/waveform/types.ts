@@ -1,25 +1,65 @@
-// Pair i starts i * samplesPerPeak / sampleRate seconds into the audio.
 export type PeakBatch = {
   sampleRate: number;
+  /** Interleaved min/max pairs, [min0, max0, …]. Pair i starts at i * samplesPerPeak / sampleRate seconds. */
   data: number[];
 };
 
+/** A CSS color, including var() and currentColor, or a gradient. */
+export type Paint = string | Gradient;
+
+export type Gradient = {
+  direction: 'vertical' | 'horizontal';
+  /** Offsets from 0 to 1: top to bottom when vertical, left to right when horizontal. */
+  stops: [offset: number, color: string][];
+};
+
+/** How the waveform looks. Sizes are in CSS pixels; options left out take their defaults. */
+export type WaveformAppearance = {
+  /** Height of the canvas. @default 100 */
+  height?: number;
+  /** Color of the bars. @default 'var(--scrubline-color, currentColor)' */
+  color?: Paint;
+  /** Color of the bars left of the playhead. @default 'var(--scrubline-progress-color, var(--scrubline-color, currentColor))' */
+  progressColor?: Paint;
+  /** @default { width: 1, gap: 0, radius: 0, minHeight: 0 } */
+  bar?: { width?: number; gap?: number; radius?: number; minHeight?: number };
+  /**
+   * Where the bars grow from. center draws the max above the middle and the min below it; top and
+   * bottom draw the larger of the two from that edge.
+   * @default 'center'
+   */
+  align?: 'center' | 'top' | 'bottom';
+  /** Scales the loudest peak to the full height. @default false */
+  normalize?: boolean;
+  /** Multiplies the height of every bar. @default 1 */
+  gain?: number;
+  /** @default { color: 'var(--scrubline-playhead-color, red)', width: 1 } */
+  playhead?: { color?: string; width?: number };
+};
+
+/** The appearance with every option filled in. */
+export type FullAppearance = { [K in keyof WaveformAppearance]-?: Required<NonNullable<WaveformAppearance[K]>> };
+
 export type WaveformOptions = {
+  /** Element the canvas is appended to. The canvas takes its width. */
   container: HTMLElement | ShadowRoot;
+  /** The playhead follows its currentTime. */
   media: HTMLMediaElement;
   url: string;
+  appearance?: WaveformAppearance;
 };
 
 type WaveformEventMap = {
-  // The whole stream is drawn.
   load: Event;
-  // The stream can't be decoded. Unless a listener calls preventDefault(), the error is also
-  // reported like an uncaught one.
   error: ErrorEvent;
 };
 
-// The two signatures per method are how lib.dom types an EventTarget's own events.
+/**
+ * A waveform being drawn. Fires `load` when the whole stream is drawn and `error` when it can't be
+ * decoded. An `error` that no listener calls preventDefault() on is also reported as uncaught.
+ */
 export interface Waveform extends EventTarget {
+  // The two signatures per method are how lib.dom types an EventTarget's own events.
   addEventListener<K extends keyof WaveformEventMap>(
     type: K,
     listener: (event: WaveformEventMap[K]) => void,
@@ -40,15 +80,23 @@ export interface Waveform extends EventTarget {
     listener: EventListenerOrEventListenerObject | null,
     options?: boolean | EventListenerOptions,
   ): void;
-  // Stops the decode and removes the canvas. No event comes after it.
+  /**
+   * Replaces the appearance; options left out return to their defaults. A function instead gets a
+   * copy of the current appearance to change: `setAppearance((a) => { a.bar.width = 3; })`.
+   */
+  setAppearance(appearance: WaveformAppearance | ((appearance: FullAppearance) => void)): void;
+  /** Stops decoding and removes the canvas. No events fire after this. */
   destroy(): void;
 }
 
 export type WaveformProps = {
   url: string;
-  // Null until the ref of the <video> is set; the waveform waits for it.
+  /** Can be null until the ref is set; drawing starts once it isn't. */
   media: HTMLMediaElement | null;
+  /** Changing it restyles the waveform without recreating it. */
+  appearance?: WaveformAppearance;
+  /** Called when the whole stream is drawn. */
   onLoad?: () => void;
-  // Given the error, it isn't reported anywhere else.
+  /** Called when the stream can't be decoded. The error is then not reported as uncaught. */
   onError?: (error: Error) => void;
 };

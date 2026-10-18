@@ -2,6 +2,7 @@ import { createRoot } from 'react-dom/client';
 import { beforeEach, expect, test } from 'vitest';
 import { page } from 'vitest/browser';
 import { Waveform } from './react';
+import { styled } from './styled.fixture';
 
 const url = '/sine/separate/master.m3u8';
 const missing = '/missing/master.m3u8';
@@ -20,6 +21,14 @@ test('draws the sine with the playhead at the media time', async () => {
   await new Promise<void>((resolve) => createRoot(container).render(<Waveform url={url} media={media} onLoad={resolve} />));
 
   await expect.element(page.elementLocator(container.querySelector('canvas')!)).toMatchScreenshot('sine');
+});
+
+test('draws with the appearance it is given', async () => {
+  await new Promise<void>((resolve) =>
+    createRoot(container).render(<Waveform url={url} media={media} appearance={styled} onLoad={resolve} />),
+  );
+
+  await expect.element(page.elementLocator(container.querySelector('canvas')!)).toMatchScreenshot('styled');
 });
 
 test('passes an error to onError instead of reporting it', async () => {

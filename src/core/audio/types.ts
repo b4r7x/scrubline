@@ -4,4 +4,9 @@ export type AudioChunk = {
   channels: Float32Array[];
 };
 
-export type AudioInfo = { duration: number; sampleRate: number; channels: number };
+export type AudioInfo = {
+  /** In seconds, from the playlists. */
+  duration: number;
+  sampleRate: number;
+  channels: number;
+};

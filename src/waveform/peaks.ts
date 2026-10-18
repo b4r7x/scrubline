@@ -2,13 +2,12 @@ import { decodeAudio } from '../core/audio/decode';
 import type { AudioChunk } from '../core/audio/types';
 import type { PeakBatch } from './types';
 
-// Yields [min0, max0, min1, max1, …] in batches as the audio decodes, one pair per samplesPerPeak frames.
+/** Yields min/max pairs of the stream's audio, one per samplesPerPeak frames, in batches as it decodes. */
 export function peaks(url: string, samplesPerPeak: number): AsyncGenerator<PeakBatch> {
   return computePeaks(decodeAudio(url), samplesPerPeak);
 }
 
-// Channels are averaged into one and a short last bucket still counts, both as audiowaveform does,
-// so the two compare value by value.
+// Averages channels and keeps a short last bucket, as audiowaveform does, so the two match value for value.
 export async function* computePeaks(
   chunks: AsyncIterable<AudioChunk> | Iterable<AudioChunk>,
   samplesPerPeak: number,

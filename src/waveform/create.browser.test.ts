@@ -1,6 +1,7 @@
 import { beforeEach, expect, test } from 'vitest';
 import { page } from 'vitest/browser';
 import { createWaveform } from './create';
+import { styled } from './styled.fixture';
 
 const url = '/sine/separate/master.m3u8';
 const missing = '/missing/master.m3u8';
@@ -20,6 +21,26 @@ test('draws the sine with the playhead at the media time', async () => {
   await new Promise((resolve) => waveform.addEventListener('load', resolve));
 
   await expect.element(page.elementLocator(container.querySelector('canvas')!)).toMatchScreenshot('sine');
+});
+
+test('replaces its appearance, changes part of it, and follows the CSS variables of its container', async () => {
+  const waveform = createWaveform({ container, media, url, appearance: { gain: 0.1 } });
+  await new Promise((resolve) => waveform.addEventListener('load', resolve));
+  const canvas = page.elementLocator(container.querySelector('canvas')!);
+
+  waveform.setAppearance(styled);
+
+  await expect.element(canvas).toMatchScreenshot('styled');
+
+  waveform.setAppearance((appearance) => {
+    appearance.align = 'top';
+    appearance.gain /= 2;
+    appearance.bar.width = 2;
+    appearance.color = 'var(--scrubline-color)';
+  });
+  container.style.setProperty('--scrubline-color', 'green');
+
+  await expect.element(canvas).toMatchScreenshot('restyled');
 });
 
 test('fires error for a stream it cannot read, and reports it when nobody handles it', async () => {

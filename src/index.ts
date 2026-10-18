@@ -3,4 +3,4 @@ export type { AudioInfo } from './core/audio/types';
 export { peaks } from './waveform/peaks';
 export { columns } from './waveform/columns';
 export { createWaveform } from './waveform/create';
-export type { PeakBatch, Waveform, WaveformOptions } from './waveform/types';
+export type { FullAppearance, Gradient, Paint, PeakBatch, Waveform, WaveformAppearance, WaveformOptions } from './waveform/types';

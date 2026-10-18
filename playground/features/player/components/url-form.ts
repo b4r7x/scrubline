@@ -9,8 +9,7 @@ export function renderUrlForm(root: HTMLElement, onLoad: (url: string) => void):
   submit.type = 'submit';
   submit.textContent = 'Load';
 
-  // Keeps the chosen stream in ?url= so a reload after a code change loads it again.
-  // `/` and `:` stay unescaped so fixture paths read as /sine/muxed/master.m3u8.
+  // Kept in ?url= for reloads, with `/` and `:` unescaped so fixture paths stay readable.
   function load(url: string): void {
     const param = encodeURIComponent(url).replaceAll('%2F', '/').replaceAll('%3A', ':');
     history.replaceState(null, '', `?url=${param}`);

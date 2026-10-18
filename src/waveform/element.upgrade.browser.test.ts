@@ -1,20 +1,22 @@
 import { expect, test } from 'vitest';
 import { page } from 'vitest/browser';
+import { styled } from './styled.fixture';
 
 const url = '/sine/separate/master.m3u8';
 const missing = '/missing/master.m3u8';
 
 // Its own file, so nothing has defined the element yet.
-test('follows src and for set before it is defined', async () => {
+test('follows src, for and appearance set before it is defined', async () => {
   document.body.innerHTML = '<video id="player"></video><div style="width: 640px"></div>';
   document.querySelector('video')!.currentTime = 3;
   const waveform = document.createElement('scrubline-waveform');
   waveform.htmlFor = 'player';
   waveform.src = missing;
+  waveform.appearance = styled;
   document.querySelector('div')!.append(waveform);
   await import('./element');
   waveform.src = url;
   await new Promise((resolve) => waveform.addEventListener('load', resolve));
 
-  await expect.element(page.elementLocator(waveform.shadowRoot!.querySelector('canvas')!)).toMatchScreenshot('sine');
+  await expect.element(page.elementLocator(waveform.shadowRoot!.querySelector('canvas')!)).toMatchScreenshot('styled');
 });

@@ -25,7 +25,7 @@ A browser test imports the module and calls it, like a Node test. It fetches the
 
 When nobody calls `preventDefault()` on an `error` event, the error is reported, and Vitest fails the run on any reported error. A test that wants the report adds its own `error` listener on `window` and removes it at the end.
 
-Drawing is checked with screenshots. The tests of the waveform put it next to a `<video>` with no source (it keeps the `currentTime` it's given, so the playhead has a fixed place) and compare the canvas with `toMatchScreenshot('sine')`. The factory, the custom element and the React component are all compared with the same PNG, `screenshots/sine-chromium-darwin.png`, because they must draw the same thing. The PNGs are committed. There's one per platform, since macOS and Linux render a few pixels differently. So far there's only the macOS one. When the look changes on purpose, refresh them with `pnpm test --update`.
+Drawing is checked with screenshots. The tests of the waveform put it next to a `<video>` with no source (it keeps the `currentTime` it's given, so the playhead has a fixed place) and compare the canvas with `toMatchScreenshot('sine')`. The factory, the custom element and the React component are all compared with the same PNG, `screenshots/sine-chromium-darwin.png`, because they must draw the same thing. The same goes for `styled`, drawn with the appearance in `styled.fixture.ts`. `restyled` is what the factory draws after `setAppearance` changes part of `styled` and a CSS variable changes. The PNGs are committed. There's one per platform, since macOS and Linux render a few pixels differently. So far there's only the macOS one. When the look changes on purpose, refresh them with `pnpm test --update`.
 
 ## Fixtures
 

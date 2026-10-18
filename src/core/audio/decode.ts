@@ -1,8 +1,7 @@
 import { asc, AudioSampleSink, HLS_FORMATS, Input, UrlSource, type InputAudioTrack } from 'mediabunny';
 import type { AudioChunk, AudioInfo } from './types';
 
-// The lowest-bitrate audio track. A separate rendition has no bitrate and is then the only
-// audio track Mediabunny lists, so it wins; in a muxed stream it's the cheapest variant.
+// A separate audio rendition has no bitrate, but then it's the only audio track Mediabunny lists.
 async function audioTrack(input: Input, url: string): Promise<InputAudioTrack> {
   const track = await input.getPrimaryAudioTrack({
     sortBy: async (track) => asc(await track.getBitrate()),
@@ -13,6 +12,7 @@ async function audioTrack(input: Input, url: string): Promise<InputAudioTrack> {
   return track;
 }
 
+/** Decodes the lowest-bitrate audio track of an HLS stream, yielding PCM chunks as they decode. */
 export async function* decodeAudio(url: string): AsyncGenerator<AudioChunk> {
   const input = new Input({ source: new UrlSource(url), formats: HLS_FORMATS });
   try {
@@ -32,8 +32,7 @@ export async function* decodeAudio(url: string): AsyncGenerator<AudioChunk> {
   }
 }
 
-// What decodeAudio will give, without decoding: the duration from the playlists, the rest from the
-// first segment at most. Duration is in seconds.
+/** Returns the duration, sample rate and channel count of the stream's audio without decoding it. */
 export async function audioInfo(url: string): Promise<AudioInfo> {
   const input = new Input({ source: new UrlSource(url), formats: HLS_FORMATS });
   try {
