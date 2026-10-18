@@ -6,10 +6,6 @@ function chunk(...channels: number[][]): AudioChunk {
   return { timestamp: 0, sampleRate: 48000, channels: channels.map((values) => Float32Array.from(values)) };
 }
 
-function chunkAt(sampleRate: number, values: number[]): AudioChunk {
-  return { ...chunk(values), sampleRate };
-}
-
 async function allPeaks(chunks: AudioChunk[], samplesPerPeak: number): Promise<number[]> {
   const peaks: number[] = [];
   for await (const batch of computePeaks(chunks, samplesPerPeak)) {
@@ -39,7 +35,7 @@ test('averages the channels into one, like audiowaveform', async () => {
 
 test('tells the sample rate with every batch, so a pair can be placed in time', async () => {
   const sampleRates: number[] = [];
-  for await (const batch of computePeaks([chunkAt(44100, [0.25, -0.5, 0.75])], 2)) {
+  for await (const batch of computePeaks([{ ...chunk([0.25, -0.5, 0.75]), sampleRate: 44100 }], 2)) {
     sampleRates.push(batch.sampleRate);
   }
 

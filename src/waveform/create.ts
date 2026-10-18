@@ -1,21 +1,10 @@
 import { audioInfo } from '../core/audio/decode';
 import { columns } from './columns';
 import { peaks } from './peaks';
+import type { Waveform, WaveformOptions } from './types';
 
 const SAMPLES_PER_PEAK = 480;
 const HEIGHT = 100;
-
-export type WaveformOptions = {
-  container: HTMLElement;
-  media: HTMLMediaElement;
-  url: string;
-};
-
-export type Waveform = {
-  // Settles once the whole stream is drawn or the waveform is destroyed; rejects if it can't be decoded.
-  done: Promise<void>;
-  destroy(): void;
-};
 
 // Appends a canvas as wide as the container, draws the waveform of the stream's audio into it as
 // it decodes, and keeps a playhead on media.currentTime. Audio and media both start at 0.
@@ -30,24 +19,42 @@ export function createWaveform({ container, media, url }: WaveformOptions): Wave
   const pairs: number[] = [];
   let secondsPerPeak = 0;
   let duration = 0;
-  let destroyed = false;
+  let stopped = false;
+
+  const waveform = Object.assign(new EventTarget(), {
+    destroy() {
+      stopped = true;
+      canvas.remove();
+    },
+  });
 
   async function run(): Promise<void> {
-    // From the playlists, so the picture has its final scale while the decode fills it in.
-    duration = (await audioInfo(url)).duration;
-    for await (const batch of peaks(url, SAMPLES_PER_PEAK)) {
-      // Leaving the loop stops the decode.
-      if (destroyed) {
-        return;
+    try {
+      // From the playlists, so the picture has its final scale while the decode fills it in.
+      duration = (await audioInfo(url)).duration;
+      for await (const batch of peaks(url, SAMPLES_PER_PEAK)) {
+        // Leaving the loop stops the decode.
+        if (stopped) {
+          return;
+        }
+        secondsPerPeak = SAMPLES_PER_PEAK / batch.sampleRate;
+        pairs.push(...batch.data);
       }
-      secondsPerPeak = SAMPLES_PER_PEAK / batch.sampleRate;
-      pairs.push(...batch.data);
+    } catch (error) {
+      if (!stopped) {
+        stopped = true;
+        dispatchError(waveform, error);
+      }
+      return;
+    }
+    if (!stopped) {
+      waveform.dispatchEvent(new Event('load'));
     }
   }
 
   // Every frame, so the playhead moves smoothly. It's cheap: one bar per column, not per pair.
   function frame(): void {
-    if (destroyed) {
+    if (stopped) {
       return;
     }
     if (secondsPerPeak > 0) {
@@ -55,15 +62,17 @@ export function createWaveform({ container, media, url }: WaveformOptions): Wave
     }
     requestAnimationFrame(frame);
   }
-  requestAnimationFrame(frame);
 
-  return {
-    done: run(),
-    destroy() {
-      destroyed = true;
-      canvas.remove();
-    },
-  };
+  // It never rejects: a failure becomes the error event.
+  run();
+  requestAnimationFrame(frame);
+  return waveform;
+}
+
+export function dispatchError(target: EventTarget, error: unknown): void {
+  if (target.dispatchEvent(new ErrorEvent('error', { error, cancelable: true }))) {
+    reportError(error);
+  }
 }
 
 function draw(canvas: HTMLCanvasElement, bars: number[], playhead: number): void {

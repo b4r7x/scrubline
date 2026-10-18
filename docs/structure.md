@@ -13,16 +13,19 @@ src/                 the library
     peaks.test.ts
     columns.ts       columns(pairs, secondsPerPeak, duration, width): one min/max per pixel column
     columns.test.ts
-    create.ts        createWaveform({ container, media, url }): a canvas that fills in while it decodes, with a playhead
-    element.ts       <scrubline-waveform src for>: createWaveform as a custom element (`scrubline/element`), drawn again when src or for changes
-    react.tsx        <Waveform url media>: createWaveform as a React component (`scrubline/react`)
-    types.ts         PeakBatch
+    create.ts        createWaveform({ container, media, url }): a canvas that fills in while it decodes, with a playhead;
+                     an EventTarget that fires load or error, and destroy()
+    element.ts       <scrubline-waveform src for>: createWaveform as a custom element (`scrubline/element`) in a shadow root,
+                     drawn again when src or for changes, with load and error events like <img>
+    react.tsx        <Waveform url media onLoad onError>: createWaveform as a React component (`scrubline/react`)
+    types.ts         PeakBatch, WaveformOptions, Waveform and its events, WaveformProps
 playground/          dev page: hls.js player + the waveform of its audio; its own package
 e2e/                 Playwright tests of the library in Chromium (pnpm e2e), one folder per feature
   audio/decode.spec.ts
   audio/info.spec.ts
   waveform/peaks.spec.ts
-  waveform/waveform.spec.ts  screenshots of the three ways to put the waveform in a page, and of the element set up after it's in the page or inside a shadow root
+  waveform/waveform.spec.ts  screenshots of the three ways to put the waveform in a page, of the element set up
+                             in other orders or inside a shadow root; and what each does on an error
 fixtures/            small HLS streams made by ffmpeg, served by the playground at /
   generate.sh        rebuilds them (pnpm fixtures)
   sine/separate/     like the Shaka stream: fMP4, 3 video variants + one audio rendition
@@ -35,7 +38,7 @@ pnpm-workspace.yaml  the root package + playground/
 
 `src/thumbnails/` doesn't exist yet. Neither do the `scrubline/waveform` and `scrubline/thumbnails` entry points.
 
-The waveform comes in layers, and each one is public. `audioInfo`, `peaks` and `columns` only compute, so you can draw the data your own way. `createWaveform` puts them together on a canvas. The custom element and the React component wrap `createWaveform` and add nothing else.
+The waveform comes in layers, and each one is public. `audioInfo`, `peaks` and `columns` only compute, so you can draw the data your own way. `createWaveform` puts them together on a canvas. The custom element and the React component wrap `createWaveform`: they make a new one whenever their inputs change and pass on its `load` and `error` events, the React component as `onLoad` and `onError`.
 
 The custom element and React have their own entry points. Defining `<scrubline-waveform>` is a side effect, and `sideEffects` in `package.json` names only `element.ts`, so an app that imports just `scrubline` gets no element. Nor does it pull in React, which is an optional peer dependency. A Vite build of an app that imports only `peaks` has none of the drawing code in it.
 

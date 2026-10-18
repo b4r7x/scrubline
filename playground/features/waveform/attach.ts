@@ -10,13 +10,12 @@ export function attachWaveform(url: string, root: HTMLElement, video: HTMLVideoE
 
   const started = performance.now();
   const waveform = createWaveform({ container, media: video, url });
-  waveform.done.then(
-    () => {
-      el.textContent = `Waveform: drawn in ${((performance.now() - started) / 1000).toFixed(1)} s`;
-    },
-    (error: Error) => {
-      el.textContent = `Waveform: ${error.message}`;
-    },
-  );
+  waveform.addEventListener('load', () => {
+    el.textContent = `Waveform: drawn in ${((performance.now() - started) / 1000).toFixed(1)} s`;
+  });
+  waveform.addEventListener('error', (event) => {
+    event.preventDefault();
+    el.textContent = `Waveform: ${event.error.message}`;
+  });
   return waveform;
 }
