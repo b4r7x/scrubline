@@ -22,9 +22,7 @@ streams.json         test streams (label + URL): the two public ones and the two
 
 Group files by folder instead of prefixing their names. It's `core/audio/source.ts`, not `core/audio-source.ts`, so we don't end up with a pile of `audio-*` files. The folder already says it's audio.
 
-Unit tests sit next to the file they test: `source.test.ts` beside `source.ts`. A feature that needs a real browser (WebCodecs, a worker, real fetches) also gets a `*.spec.ts` in `e2e/`, in a folder named after it: `e2e/waveform/`, later `e2e/thumbnails/`. Those run the library against the fixtures and check what it returns. There are none yet, because nothing in `src/` needs a browser so far. Playwright starts the dev server on port 5180 by itself.
-
-The playground isn't tested. It's a tool for looking at streams, it doesn't ship, and when it breaks you see it the next time you open it.
+Unit tests sit next to the file they test. e2e specs go in `e2e/<feature>/`. The rest is in [testing.md](testing.md).
 
 `playground/` imports from `src/`, never the other way around. The playground isn't part of the package.
 
