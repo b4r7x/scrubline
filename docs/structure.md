@@ -10,8 +10,8 @@ playground/          dev page: hls.js player + playlist inspector + network log
 e2e/                 Playwright tests, run against the playground (pnpm e2e)
 fixtures/            small HLS streams made by ffmpeg, served by the playground at /
   generate.sh        rebuilds them (pnpm fixtures)
-  sine-separate/     like the Shaka stream: fMP4, 3 video variants + one audio rendition
-  sine-muxed/        like the Mux stream: TS, 3 variants with muxed audio
+  sine/separate/     like the Shaka stream: fMP4, 3 video variants + one audio rendition
+  sine/muxed/        like the Mux stream: TS, 3 variants with muxed audio
 docs/
 streams.json         test streams (label + URL): the two public ones and the two fixtures
 ```
