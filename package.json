@@ -4,9 +4,9 @@
   "description": "HLS → thumbnail sprites, WebVTT and waveform peaks in the browser",
   "scripts": {
     "dev": "vite",
-    "test": "vitest run --passWithNoTests",
+    "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "e2e": "playwright test --pass-with-no-tests",
+    "e2e": "playwright test",
     "fixtures": "sh fixtures/generate.sh"
   },
   "license": "MIT",

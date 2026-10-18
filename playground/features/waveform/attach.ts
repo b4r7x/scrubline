@@ -1,6 +1,5 @@
 import { createWaveform, type Waveform } from 'scrubline';
 
-// Returns the waveform so the next load can destroy it, which stops the old decode.
 export function attachWaveform(url: string, root: HTMLElement, video: HTMLVideoElement): Waveform {
   const el = document.createElement('p');
   el.textContent = 'Waveform: decoding…';

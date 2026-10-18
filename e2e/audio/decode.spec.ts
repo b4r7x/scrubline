@@ -32,7 +32,6 @@ for (const [fixture, onlyFetched] of [
         }
         return { end, sampleRate, channelCount, rms: Math.sqrt(sumOfSquares / values) };
       },
-      // `/@id/` makes the dev server resolve the bare name the way the playground's own imports are.
       { scrubline: '/@id/scrubline', url: `/sine/${fixture}/master.m3u8` },
     );
 

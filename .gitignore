@@ -11,9 +11,6 @@ playwright-report/
 blob-report/
 playwright/.cache/
 
-# bench: intermediate files (wav, temporary peaks, HAR)
-bench/tmp/
-
 # OS / editor noise
 .DS_Store
 *.log

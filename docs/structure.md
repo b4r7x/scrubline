@@ -23,7 +23,6 @@ playground/          dev page: hls.js player + the waveform of its audio; its ow
 e2e/                 Playwright tests of the library in Chromium (pnpm e2e), one folder per feature
   audio/decode.spec.ts
   audio/info.spec.ts
-  waveform/peaks.spec.ts
   waveform/waveform.spec.ts  screenshots of the three ways to put the waveform in a page, of the element set up
                              in other orders or inside a shadow root; and what each does on an error
 fixtures/            small HLS streams made by ffmpeg, served by the playground at /

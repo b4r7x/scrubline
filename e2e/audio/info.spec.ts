@@ -1,7 +1,5 @@
 import { expect, test } from '@playwright/test';
 
-// audioInfo reads the playlists and at most the first segment, so it says what the decode will give
-// without running it.
 for (const fixture of ['separate', 'muxed']) {
   test(`tells the duration, sample rate and channels of ${fixture} without decoding it`, async ({ page }) => {
     const fetched: string[] = [];
