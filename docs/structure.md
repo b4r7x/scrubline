@@ -44,7 +44,7 @@ playground/
   features/
     player/
       components/
-        url-form.ts      URL input + preset buttons from streams.json
+        url-form.ts      URL input + preset buttons from streams.json, the choice kept in ?url=
     audio-source/
       attach.ts          MANIFEST_PARSED → pickAudioSource from src/ → one line of text
 ```
