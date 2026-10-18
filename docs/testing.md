@@ -27,7 +27,7 @@ A feature gets an e2e test when Node can't run it: WebCodecs, workers, real fetc
 
 The spec opens a page from the dev server, imports the module inside the browser with `page.evaluate`, calls it and checks what came back. It imports the package by name through `/@id/scrubline`, so the dev server resolves it the same way it resolves the playground's imports. `decode.spec.ts` shows how. It doesn't click through the playground or read its text. That would break on every layout change and mostly test hls.js again.
 
-Drawing will be checked with screenshots. We haven't drawn anything yet, so this part is untried. A component that draws (say, a waveform on a canvas) is rendered alone on an empty page and compared with `toHaveScreenshot()`. The reference PNGs are committed next to the spec. Playwright keeps a separate one per platform, since macOS and Linux render a few pixels differently. When the look changes on purpose, refresh them with `pnpm e2e --update-snapshots`.
+Drawing is checked with screenshots. `e2e/waveform/waveform.spec.ts` puts the waveform alone on an empty page, next to a `<video>` with no source (it keeps the `currentTime` it's given, so the playhead has a fixed place), and compares the canvas with `toHaveScreenshot()`. The factory, the custom element and the React component are all compared with the same PNG, `sine.png`, because they must draw the same thing. The reference PNGs are committed next to the spec. Playwright keeps a separate one per platform, since macOS and Linux render a few pixels differently. So far there's only the macOS one. When the look changes on purpose, refresh them with `pnpm e2e --update-snapshots`.
 
 ## Fixtures
 
