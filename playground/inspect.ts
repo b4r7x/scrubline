@@ -1,5 +1,5 @@
 import type { ManifestParsedData, LevelLoadedData, AudioTrackLoadedData } from 'hls.js';
-import { pickAudioSource } from '../src/core/audio-source';
+import { pickAudioSource } from '../src/core/audio/source';
 import { table } from './table';
 
 const variantsEl = document.querySelector<HTMLDivElement>('#variants')!;

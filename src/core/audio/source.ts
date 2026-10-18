@@ -3,12 +3,6 @@ export type AudioSource<V, R> =
   | { kind: 'variant'; variant: V }
   | null;
 
-/**
- * Where the audio comes from: the first separate audio rendition if the
- * playlist has any, otherwise the lowest-bandwidth variant (audio muxed in).
- * A bandwidth tie goes to the variant that comes first. Returns null when
- * there are neither renditions nor variants.
- */
 export function pickAudioSource<V extends { bandwidth: number }, R>(
   variants: readonly V[],
   renditions: readonly R[],

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { pickAudioSource } from './audio-source';
+import { pickAudioSource } from './source';
 
 describe('pickAudioSource', () => {
   it('picks the separate audio rendition over any variant', () => {
