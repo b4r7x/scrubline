@@ -59,20 +59,29 @@ export type FullAppearance = { [K in keyof WaveformAppearance]-?: Required<NonNu
 export type WaveformOptions = {
   /** Element the waveform is appended to. It takes its width. */
   container: HTMLElement | ShadowRoot;
-  /** The playhead follows its currentTime. */
+  /** The playhead follows its currentTime, and a press, a drag or the arrow keys on the waveform set it. */
   media: HTMLMediaElement;
   url: string;
   appearance?: WaveformAppearance;
+  /** Shows the playhead but takes no seek. @default false */
+  readOnly?: boolean;
 };
+
+/** Fired before the waveform sets the media's currentTime to `time`. preventDefault() stops that. */
+export interface SeekEvent extends Event {
+  readonly time: number;
+}
 
 type WaveformEventMap = {
   load: Event;
   error: ErrorEvent;
+  seek: SeekEvent;
 };
 
 /**
  * A waveform being drawn. Fires `load` when the whole stream is drawn and `error` when it can't be
  * decoded. An `error` that no listener calls preventDefault() on is also reported as uncaught.
+ * Fires `seek` when it's pressed, dragged or keyed to a time.
  */
 export interface Waveform extends EventTarget {
   // The two signatures per method are how lib.dom types an EventTarget's own events.
@@ -101,7 +110,9 @@ export interface Waveform extends EventTarget {
    * copy of the current appearance to change: `setAppearance((a) => { a.bar.width = 3; })`.
    */
   setAppearance(appearance: WaveformAppearance | ((appearance: FullAppearance) => void)): void;
-  /** Stops decoding and removes the canvas. No events fire after this. */
+  /** Shows the playhead but takes no seek. Setting it doesn't recreate the waveform. */
+  readOnly: boolean;
+  /** Stops decoding and removes what it appended. No events fire after this. */
   destroy(): void;
 }
 
@@ -115,4 +126,8 @@ export type WaveformProps = {
   onLoad?: () => void;
   /** Called when the stream can't be decoded. The error is then not reported as uncaught. */
   onError?: (error: Error) => void;
+  /** Called instead of seeking the media. */
+  onSeek?: (time: number) => void;
+  /** Shows the playhead but takes no seek. Changing it doesn't recreate the waveform. @default false */
+  readOnly?: boolean;
 };

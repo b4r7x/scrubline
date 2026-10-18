@@ -4,12 +4,23 @@ import { peaks } from './peaks';
 import type { FullAppearance, Paint, Waveform, WaveformAppearance, WaveformOptions } from './types';
 
 const SAMPLES_PER_PEAK = 480;
+const SEEK_STEP = 5;
+const SLIDER_ATTRIBUTES = ['role', 'tabindex', 'aria-label', 'aria-valuemin', 'aria-valuemax', 'aria-valuenow', 'aria-valuetext'];
 
 type Colors = { bar: CanvasPaint; progress: CanvasPaint };
 type CanvasPaint = string | CanvasGradient;
 
-/** Draws the stream's waveform on a canvas appended to `container`, with a playhead following `media`. */
-export function createWaveform({ container, media, url, appearance: initial = {} }: WaveformOptions): Waveform {
+/**
+ * Draws the stream's waveform on a canvas appended to `container`, with a playhead following `media`.
+ * A press, a drag or the arrow keys on it seek `media`, unless `readOnly`.
+ */
+export function createWaveform({
+  container,
+  media,
+  url,
+  appearance: initial = {},
+  readOnly: initialReadOnly = false,
+}: WaveformOptions): Waveform {
   // The media can run a little past the audio, and the playhead with it.
   const root = document.createElement('div');
   root.style.cssText = 'position: relative; overflow: hidden';
@@ -42,8 +53,12 @@ export function createWaveform({ container, media, url, appearance: initial = {}
   let secondsPerPeak = 0;
   let duration = 0;
   let stopped = false;
+  let readOnly = false;
+  // The whole second aria-valuenow was last set to, so a frame writes ARIA only when it changes.
+  let second = -1;
 
-  const waveform = Object.assign(new EventTarget(), {
+  // A class, not Object.assign, because Object.assign would copy the readOnly getter's value.
+  const waveform = new (class extends EventTarget {
     setAppearance(next: WaveformAppearance | ((appearance: FullAppearance) => void)) {
       if (typeof next === 'function') {
         const copy = structuredClone(appearance);
@@ -55,12 +70,79 @@ export function createWaveform({ container, media, url, appearance: initial = {}
       read = style(appearance);
       colors = read();
       render();
-    },
+    }
+    get readOnly() {
+      return readOnly;
+    }
+    set readOnly(value: boolean) {
+      readOnly = value;
+      if (value) {
+        for (const name of SLIDER_ATTRIBUTES) {
+          root.removeAttribute(name);
+        }
+        root.style.touchAction = root.style.userSelect = root.style.cursor = '';
+      } else {
+        root.role = 'slider';
+        root.tabIndex = 0;
+        root.ariaLabel = 'Seek';
+        root.ariaValueMin = '0';
+        root.style.touchAction = root.style.userSelect = 'none';
+        root.style.cursor = 'pointer';
+        second = -1;
+      }
+    }
     destroy() {
       stopped = true;
       root.remove();
-    },
+    }
+  })();
+  waveform.readOnly = initialReadOnly;
+
+  root.addEventListener('pointerdown', (event) => {
+    if (!readOnly && event.button === 0) {
+      root.setPointerCapture(event.pointerId);
+      seekTo(event.clientX);
+    }
   });
+  root.addEventListener('pointermove', (event) => {
+    if (root.hasPointerCapture(event.pointerId)) {
+      seekTo(event.clientX);
+    }
+  });
+  root.addEventListener('keydown', (event) => {
+    let time: number;
+    if (event.key === 'ArrowLeft' || event.key === 'ArrowDown') {
+      time = media.currentTime - SEEK_STEP;
+    } else if (event.key === 'ArrowRight' || event.key === 'ArrowUp') {
+      time = media.currentTime + SEEK_STEP;
+    } else if (event.key === 'Home') {
+      time = 0;
+    } else if (event.key === 'End') {
+      time = duration;
+    } else {
+      return;
+    }
+    event.preventDefault();
+    seek(time);
+  });
+
+  function seekTo(clientX: number): void {
+    const { left, width } = root.getBoundingClientRect();
+    seek(((clientX - left) / width) * duration);
+  }
+
+  function seek(time: number): void {
+    // Before audioInfo there's no duration to clamp to.
+    if (duration === 0) {
+      return;
+    }
+    const event = Object.assign(new Event('seek', { cancelable: true }), {
+      time: Math.min(Math.max(time, 0), duration),
+    });
+    if (waveform.dispatchEvent(event)) {
+      media.currentTime = event.time;
+    }
+  }
 
   function style({ height, bar, progress: played, playhead: line }: FullAppearance): () => Colors {
     canvas.height = progress.height = height;
@@ -139,6 +221,12 @@ export function createWaveform({ container, media, url, appearance: initial = {}
       canvas.style.clipPath = `inset(0 0 0 ${x}px)`;
       progress.style.clipPath = `inset(0 ${canvas.width - x}px 0 0)`;
       playhead.style.transform = `translateX(${x}px)`;
+      if (!readOnly && Math.floor(media.currentTime) !== second) {
+        second = Math.floor(media.currentTime);
+        root.ariaValueMax = String(duration);
+        root.ariaValueNow = String(second);
+        root.ariaValueText = `${clock(media.currentTime)} of ${clock(duration)}`;
+      }
     }
     requestAnimationFrame(frame);
   }
@@ -167,6 +255,10 @@ function withDefaults({
     progress: { color: progressColor },
     playhead: { color: playheadColor, width: playheadWidth },
   };
+}
+
+function clock(seconds: number): string {
+  return `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`;
 }
 
 export function dispatchError(target: EventTarget, error: unknown): void {

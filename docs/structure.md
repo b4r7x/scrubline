@@ -14,18 +14,18 @@ src/                 the library
     peaks.test.ts
     columns.ts       columns(pairs, secondsPerPeak, duration, width): one min/max per pixel column
     columns.test.ts
-    create.ts        createWaveform({ container, media, url, appearance }): a canvas that fills in while it decodes, the played part and the playhead over it;
-                     an EventTarget that fires load or error, setAppearance() and destroy()
+    create.ts        createWaveform({ container, media, url, appearance, readOnly }): a canvas that fills in while it decodes, the played part and the playhead over it,
+                     a slider that seeks the media; an EventTarget that fires load, error or seek, setAppearance(), readOnly and destroy()
     create.browser.test.ts
     styled.fixture.ts  the appearance the styled screenshot is drawn with, shared by the browser tests
-    element.ts       <scrubline-waveform src for>: createWaveform as a custom element (`scrubline/element`) in a shadow root,
+    element.ts       <scrubline-waveform src for readonly>: createWaveform as a custom element (`scrubline/element`) in a shadow root,
                      drawn again when src or for changes, restyled through its appearance property,
-                     with load and error events like <img>
+                     with load and error events like <img>, and seek
     element.browser.test.ts
     element.upgrade.browser.test.ts  src, for and appearance set before the element is defined, in a file of its own
-    react.tsx        <Waveform url media appearance onLoad onError>: createWaveform as a React component (`scrubline/react`)
+    react.tsx        <Waveform url media appearance readOnly onLoad onError onSeek>: createWaveform as a React component (`scrubline/react`)
     react.browser.test.tsx
-    types.ts         PeakBatch, WaveformAppearance and FullAppearance with Paint and Gradient, WaveformOptions, Waveform and its events, WaveformProps
+    types.ts         PeakBatch, WaveformAppearance and FullAppearance with Paint and Gradient, WaveformOptions, Waveform and its events with SeekEvent, WaveformProps
 playground/          dev page: hls.js player + the waveform of its audio; its own package
 fixtures/            small HLS streams made by ffmpeg, served at / by the playground and the browser tests
   generate.sh        rebuilds them (pnpm fixtures)
@@ -41,9 +41,11 @@ pnpm-workspace.yaml  the root package + playground/
 
 `src/thumbnails/` doesn't exist yet. Neither do the `scrubline/waveform` and `scrubline/thumbnails` entry points.
 
-The waveform comes in layers, and each one is public. `audioInfo`, `peaks` and `columns` only compute, so you can draw the data your own way. `createWaveform` puts them together on a canvas. The custom element and the React component wrap `createWaveform`: they make a new one whenever `src`/`url` or the media changes, hand a new appearance to `setAppearance`, and pass on its `load` and `error` events, the React component as `onLoad` and `onError`.
+The waveform comes in layers, and each one is public. `audioInfo`, `peaks` and `columns` only compute, so you can draw the data your own way. `createWaveform` puts them together on a canvas. The custom element and the React component wrap `createWaveform`: they make a new one whenever `src`/`url` or the media changes, hand a new appearance to `setAppearance` and a new `readOnly` to `readOnly`, and pass on its `load`, `error` and `seek` events, the React component as `onLoad`, `onError` and `onSeek`.
 
-`load` comes once the whole stream is drawn, `error` when it can't be decoded. Unless a listener calls `preventDefault()`, the error is also reported like an uncaught one. React's `onError` takes it instead of the report. `destroy()` stops the decode and removes what it appended, and no event comes after it. The element draws once `src` and `for` are both set. It looks the media element up by id at that moment, in its own document or shadow root, so the `<video>` has to be there by then. A `for` that doesn't name a `<video>` or `<audio>` throws. In React, `media` can be null until the ref is set, and the component waits for it.
+`load` comes once the whole stream is drawn, `error` when it can't be decoded. Unless a listener calls `preventDefault()`, the error is also reported like an uncaught one. React's `onError` takes it instead of the report.
+
+The waveform is a `role="slider"` named "Seek". A press seeks the media to that spot, a drag keeps seeking while it moves, and the arrow keys step 5 s back or forward, Home and End go to the ends. Each one fires a cancelable `seek` with the `time` first, and the waveform sets `media.currentTime` only if no listener calls `preventDefault()`. That's for a player with its own seek API, or analytics. React's `onSeek` takes the seek, so the media isn't touched. `aria-valuetext` says where the media is, as "1:05 of 10:34". `readOnly` (the `readonly` attribute on the element) turns all of it off: the playhead still moves, but it's no slider, no Tab stop, and a touch scrolls the page again. Setting it doesn't decode again. `destroy()` stops the decode and removes what it appended, and no event comes after it. The element draws once `src` and `for` are both set. It looks the media element up by id at that moment, in its own document or shadow root, so the `<video>` has to be there by then. A `for` that doesn't name a `<video>` or `<audio>` throws. In React, `media` can be null until the ref is set, and the component waits for it.
 
 The custom element and React have their own entry points. Defining `<scrubline-waveform>` is a side effect, and `sideEffects` in `package.json` names only `element.ts`, so an app that imports just `scrubline` gets no element. Nor does it pull in React, which is an optional peer dependency. A Vite build of an app that imports only `peaks` has none of the drawing code in it.
 

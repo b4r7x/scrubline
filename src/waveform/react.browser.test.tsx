@@ -1,6 +1,6 @@
 import { createRoot } from 'react-dom/client';
 import { beforeEach, expect, test } from 'vitest';
-import { page } from 'vitest/browser';
+import { page, userEvent } from 'vitest/browser';
 import { Waveform } from './react';
 import { styled } from './styled.fixture';
 
@@ -29,6 +29,29 @@ test('draws with the appearance it is given', async () => {
   );
 
   await expect.element(page.elementLocator(container)).toMatchScreenshot('styled');
+});
+
+test('passes a seek to onSeek instead of seeking the media', async () => {
+  const root = createRoot(container);
+  await new Promise<void>((resolve) => root.render(<Waveform url={url} media={media} onLoad={resolve} />));
+  const time = new Promise((resolve) => root.render(<Waveform url={url} media={media} onSeek={resolve} />));
+
+  page.getByRole('slider', { name: 'Seek' }).element().focus();
+  await userEvent.keyboard('{Home}');
+
+  expect(await time).toBe(0);
+  expect(media.currentTime).toBe(3);
+});
+
+test('takes no seek while readOnly', async () => {
+  await new Promise<void>((resolve) =>
+    createRoot(container).render(<Waveform url={url} media={media} readOnly onLoad={resolve} />),
+  );
+
+  await page.elementLocator(container).click({ position: { x: 160, y: 50 } });
+
+  expect(page.getByRole('slider').query()).toBeNull();
+  expect(media.currentTime).toBe(3);
 });
 
 test('passes an error to onError instead of reporting it', async () => {

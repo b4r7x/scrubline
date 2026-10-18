@@ -1,16 +1,17 @@
 import { createWaveform, dispatchError } from './create';
-import type { Waveform, WaveformAppearance } from './types';
+import type { SeekEvent, Waveform, WaveformAppearance } from './types';
 
 // Custom elements are inline by default, and :host's display would override [hidden].
 const styles = new CSSStyleSheet();
 styles.replaceSync(':host { display: block } :host([hidden]) { display: none }');
 
 /**
- * `<scrubline-waveform src for>`: createWaveform as a custom element. `for` is the id of the
- * `<video>` or `<audio>` to follow. Fires `load` and `error` like `<img>`.
+ * `<scrubline-waveform src for readonly>`: createWaveform as a custom element. `for` is the id of
+ * the `<video>` or `<audio>` to follow. Fires `load` and `error` like `<img>`, and `seek` like
+ * createWaveform.
  */
 class WaveformElement extends HTMLElement {
-  static observedAttributes = ['src', 'for'];
+  static observedAttributes = ['src', 'for', 'readonly'];
 
   #root: ShadowRoot;
   #connected = false;
@@ -39,6 +40,15 @@ class WaveformElement extends HTMLElement {
     this.setAttribute('for', value);
   }
 
+  /** Shows the playhead but takes no seek. Setting it doesn't recreate the waveform. */
+  get readOnly(): boolean {
+    return this.hasAttribute('readonly');
+  }
+
+  set readOnly(value: boolean) {
+    this.toggleAttribute('readonly', value);
+  }
+
   /** Not reflected to an attribute. Setting it restyles the waveform without recreating it. */
   get appearance(): WaveformAppearance {
     return this.#appearance;
@@ -51,7 +61,7 @@ class WaveformElement extends HTMLElement {
 
   connectedCallback(): void {
     // A property set before the upgrade shadows the setter, so it's set again through it.
-    for (const name of ['src', 'htmlFor', 'appearance'] as const) {
+    for (const name of ['src', 'htmlFor', 'readOnly', 'appearance'] as const) {
       if (Object.hasOwn(this, name)) {
         const value = this[name];
         Reflect.deleteProperty(this, name);
@@ -68,8 +78,12 @@ class WaveformElement extends HTMLElement {
   }
 
   // On upgrade this runs before connectedCallback, which draws once for all attributes.
-  attributeChangedCallback(): void {
-    if (this.#connected) {
+  attributeChangedCallback(name: string): void {
+    if (name === 'readonly') {
+      if (this.#waveform) {
+        this.#waveform.readOnly = this.readOnly;
+      }
+    } else if (this.#connected) {
       this.#draw();
     }
   }
@@ -84,13 +98,52 @@ class WaveformElement extends HTMLElement {
     if (!(media instanceof HTMLMediaElement)) {
       throw new Error(`<scrubline-waveform for="${this.htmlFor}"> needs the id of a <video> or <audio>`);
     }
-    this.#waveform = createWaveform({ container: this.#root, media, url: this.src, appearance: this.#appearance });
+    this.#waveform = createWaveform({
+      container: this.#root,
+      media,
+      url: this.src,
+      appearance: this.#appearance,
+      readOnly: this.readOnly,
+    });
     this.#waveform.addEventListener('load', () => this.dispatchEvent(new Event('load')));
     this.#waveform.addEventListener('error', (event) => {
       event.preventDefault();
       dispatchError(this, event.error);
     });
+    this.#waveform.addEventListener('seek', (event) => {
+      if (!this.dispatchEvent(Object.assign(new Event('seek', { cancelable: true }), { time: event.time }))) {
+        event.preventDefault();
+      }
+    });
   }
+}
+
+interface WaveformElementEventMap extends HTMLElementEventMap {
+  seek: SeekEvent;
+}
+
+// Declaration merging adds the seek event to the element's addEventListener.
+interface WaveformElement {
+  addEventListener<K extends keyof WaveformElementEventMap>(
+    type: K,
+    listener: (this: WaveformElement, event: WaveformElementEventMap[K]) => void,
+    options?: boolean | AddEventListenerOptions,
+  ): void;
+  addEventListener(
+    type: string,
+    listener: EventListenerOrEventListenerObject,
+    options?: boolean | AddEventListenerOptions,
+  ): void;
+  removeEventListener<K extends keyof WaveformElementEventMap>(
+    type: K,
+    listener: (this: WaveformElement, event: WaveformElementEventMap[K]) => void,
+    options?: boolean | EventListenerOptions,
+  ): void;
+  removeEventListener(
+    type: string,
+    listener: EventListenerOrEventListenerObject,
+    options?: boolean | EventListenerOptions,
+  ): void;
 }
 
 customElements.define('scrubline-waveform', WaveformElement);

@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { createWaveform } from './create';
-import type { Waveform as WaveformInstance, WaveformProps } from './types';
+import type { SeekEvent, Waveform as WaveformInstance, WaveformProps } from './types';
 
 /** createWaveform as a React component, recreated when `url` or `media` changes and destroyed on unmount. */
-export function Waveform({ url, media, appearance, onLoad, onError }: WaveformProps) {
+export function Waveform({ url, media, appearance, readOnly = false, onLoad, onError, onSeek }: WaveformProps) {
   const container = useRef<HTMLDivElement>(null);
   const [waveform, setWaveform] = useState<WaveformInstance | null>(null);
 
@@ -20,6 +20,12 @@ export function Waveform({ url, media, appearance, onLoad, onError }: WaveformPr
   useEffect(() => {
     waveform?.setAppearance(appearance ?? {});
   }, [waveform, appearance]);
+
+  useEffect(() => {
+    if (waveform !== null) {
+      waveform.readOnly = readOnly;
+    }
+  }, [waveform, readOnly]);
 
   useEffect(() => {
     if (waveform === null || onLoad === undefined) {
@@ -40,6 +46,18 @@ export function Waveform({ url, media, appearance, onLoad, onError }: WaveformPr
     waveform.addEventListener('error', listener);
     return () => waveform.removeEventListener('error', listener);
   }, [waveform, onError]);
+
+  useEffect(() => {
+    if (waveform === null || onSeek === undefined) {
+      return;
+    }
+    const listener = (event: SeekEvent) => {
+      event.preventDefault();
+      onSeek(event.time);
+    };
+    waveform.addEventListener('seek', listener);
+    return () => waveform.removeEventListener('seek', listener);
+  }, [waveform, onSeek]);
 
   return <div ref={container} />;
 }

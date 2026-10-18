@@ -1,5 +1,5 @@
 import { beforeEach, expect, test } from 'vitest';
-import { page } from 'vitest/browser';
+import { page, userEvent } from 'vitest/browser';
 import './element';
 
 const url = '/sine/separate/master.m3u8';
@@ -31,6 +31,38 @@ test('lets CSS style its playhead', async () => {
   await new Promise((resolve) => waveform.addEventListener('load', resolve));
 
   await expect.element(page.elementLocator(waveform)).toMatchScreenshot('playhead-css');
+});
+
+test('fires seek, and keeps the media where it is when that is cancelled', async () => {
+  container.innerHTML = `<scrubline-waveform src="${url}" for="player"></scrubline-waveform>`;
+  const waveform = container.querySelector('scrubline-waveform')!;
+  await new Promise((resolve) => waveform.addEventListener('load', resolve));
+  let time: number | undefined;
+  waveform.addEventListener('seek', (event) => {
+    event.preventDefault();
+    time = event.time;
+  });
+
+  page.getByRole('slider', { name: 'Seek' }).element().focus();
+  await userEvent.keyboard('{Home}');
+
+  expect(time).toBe(0);
+  expect(document.querySelector('video')!.currentTime).toBe(3);
+});
+
+test('takes no seek while readonly', async () => {
+  container.innerHTML = `<scrubline-waveform src="${url}" for="player" readonly></scrubline-waveform>`;
+  const waveform = container.querySelector('scrubline-waveform')!;
+  await new Promise((resolve) => waveform.addEventListener('load', resolve));
+
+  expect(page.getByRole('slider').query()).toBeNull();
+
+  waveform.readOnly = false;
+  page.getByRole('slider', { name: 'Seek' }).element().focus();
+  await userEvent.keyboard('{Home}');
+
+  expect(waveform.hasAttribute('readonly')).toBe(false);
+  expect(document.querySelector('video')!.currentTime).toBe(0);
 });
 
 test('fires error for a stream it cannot read, and reports it and a wrong for when nobody handles them', async () => {
