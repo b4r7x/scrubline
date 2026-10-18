@@ -20,27 +20,27 @@ test('draws the sine with the playhead at the media time', async () => {
   const waveform = createWaveform({ container, media, url });
   await new Promise((resolve) => waveform.addEventListener('load', resolve));
 
-  await expect.element(page.elementLocator(container.querySelector('canvas')!)).toMatchScreenshot('sine');
+  await expect.element(page.elementLocator(container)).toMatchScreenshot('sine');
 });
 
 test('replaces its appearance, changes part of it, and follows the CSS variables of its container', async () => {
   const waveform = createWaveform({ container, media, url, appearance: { gain: 0.1 } });
   await new Promise((resolve) => waveform.addEventListener('load', resolve));
-  const canvas = page.elementLocator(container.querySelector('canvas')!);
+  const drawn = page.elementLocator(container);
 
   waveform.setAppearance(styled);
 
-  await expect.element(canvas).toMatchScreenshot('styled');
+  await expect.element(drawn).toMatchScreenshot('styled');
 
   waveform.setAppearance((appearance) => {
     appearance.align = 'top';
     appearance.gain /= 2;
     appearance.bar.width = 2;
-    appearance.color = 'var(--scrubline-color)';
+    appearance.bar.color = 'var(--scrubline-color)';
   });
   container.style.setProperty('--scrubline-color', 'green');
 
-  await expect.element(canvas).toMatchScreenshot('restyled');
+  await expect.element(drawn).toMatchScreenshot('restyled');
 });
 
 test('fires error for a stream it cannot read, and reports it when nobody handles it', async () => {
@@ -57,7 +57,7 @@ test('fires error for a stream it cannot read, and reports it when nobody handle
   expect(reported).toBe(fired);
 });
 
-test('removes its canvas on destroy, and fires no error after it', async () => {
+test('removes what it appended on destroy, and fires no error after it', async () => {
   const waveform = createWaveform({ container, media, url: missing });
   let fired = false;
   waveform.addEventListener('error', () => {
@@ -83,5 +83,5 @@ test('removes its canvas on destroy, and fires no error after it', async () => {
   );
 
   expect(fired).toBe(false);
-  expect(container.querySelectorAll('canvas')).toHaveLength(1);
+  expect(container.children).toHaveLength(1);
 });

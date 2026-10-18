@@ -20,7 +20,17 @@ test('draws the sine with the playhead of the <video> it is for, found next to i
   const waveform = root.querySelector('scrubline-waveform')!;
   await new Promise((resolve) => waveform.addEventListener('load', resolve));
 
-  await expect.element(page.elementLocator(waveform.shadowRoot!.querySelector('canvas')!)).toMatchScreenshot('sine');
+  await expect.element(page.elementLocator(waveform)).toMatchScreenshot('sine');
+});
+
+test('lets CSS style its playhead', async () => {
+  container.innerHTML = `
+    <style>scrubline-waveform::part(playhead) { box-shadow: 0 0 0 2px gold }</style>
+    <scrubline-waveform src="${url}" for="player"></scrubline-waveform>`;
+  const waveform = container.querySelector('scrubline-waveform')!;
+  await new Promise((resolve) => waveform.addEventListener('load', resolve));
+
+  await expect.element(page.elementLocator(waveform)).toMatchScreenshot('playhead-css');
 });
 
 test('fires error for a stream it cannot read, and reports it and a wrong for when nobody handles them', async () => {

@@ -14,7 +14,7 @@ src/                 the library
     peaks.test.ts
     columns.ts       columns(pairs, secondsPerPeak, duration, width): one min/max per pixel column
     columns.test.ts
-    create.ts        createWaveform({ container, media, url, appearance }): a canvas that fills in while it decodes, with a playhead;
+    create.ts        createWaveform({ container, media, url, appearance }): a canvas that fills in while it decodes, the played part and the playhead over it;
                      an EventTarget that fires load or error, setAppearance() and destroy()
     create.browser.test.ts
     styled.fixture.ts  the appearance the styled screenshot is drawn with, shared by the browser tests
@@ -25,13 +25,13 @@ src/                 the library
     element.upgrade.browser.test.ts  src, for and appearance set before the element is defined, in a file of its own
     react.tsx        <Waveform url media appearance onLoad onError>: createWaveform as a React component (`scrubline/react`)
     react.browser.test.tsx
-    types.ts         PeakBatch, WaveformAppearance with Paint and Gradient, WaveformOptions, Waveform and its events, WaveformProps
+    types.ts         PeakBatch, WaveformAppearance and FullAppearance with Paint and Gradient, WaveformOptions, Waveform and its events, WaveformProps
 playground/          dev page: hls.js player + the waveform of its audio; its own package
 fixtures/            small HLS streams made by ffmpeg, served at / by the playground and the browser tests
   generate.sh        rebuilds them (pnpm fixtures)
   sine/separate/     like the Shaka stream: fMP4, 3 video variants + one audio rendition
   sine/muxed/        like the Mux stream: TS, 3 variants with muxed audio
-screenshots/         the pictures the waveform tests compare against: sine (the defaults), styled, restyled
+screenshots/         the pictures the waveform tests compare against: sine (the defaults), styled, restyled, playhead-css
 docs/
   appearance.md      the appearance options, their defaults and the CSS variables
 streams.json         test streams (label + URL): the two public ones and the two fixtures
@@ -43,7 +43,7 @@ pnpm-workspace.yaml  the root package + playground/
 
 The waveform comes in layers, and each one is public. `audioInfo`, `peaks` and `columns` only compute, so you can draw the data your own way. `createWaveform` puts them together on a canvas. The custom element and the React component wrap `createWaveform`: they make a new one whenever `src`/`url` or the media changes, hand a new appearance to `setAppearance`, and pass on its `load` and `error` events, the React component as `onLoad` and `onError`.
 
-`load` comes once the whole stream is drawn, `error` when it can't be decoded. Unless a listener calls `preventDefault()`, the error is also reported like an uncaught one. React's `onError` takes it instead of the report. `destroy()` stops the decode and removes the canvas, and no event comes after it. The element draws once `src` and `for` are both set. It looks the media element up by id at that moment, in its own document or shadow root, so the `<video>` has to be there by then. A `for` that doesn't name a `<video>` or `<audio>` throws. In React, `media` can be null until the ref is set, and the component waits for it.
+`load` comes once the whole stream is drawn, `error` when it can't be decoded. Unless a listener calls `preventDefault()`, the error is also reported like an uncaught one. React's `onError` takes it instead of the report. `destroy()` stops the decode and removes what it appended, and no event comes after it. The element draws once `src` and `for` are both set. It looks the media element up by id at that moment, in its own document or shadow root, so the `<video>` has to be there by then. A `for` that doesn't name a `<video>` or `<audio>` throws. In React, `media` can be null until the ref is set, and the component waits for it.
 
 The custom element and React have their own entry points. Defining `<scrubline-waveform>` is a side effect, and `sideEffects` in `package.json` names only `element.ts`, so an app that imports just `scrubline` gets no element. Nor does it pull in React, which is an optional peer dependency. A Vite build of an app that imports only `peaks` has none of the drawing code in it.
 

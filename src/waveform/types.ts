@@ -17,12 +17,18 @@ export type Gradient = {
 export type WaveformAppearance = {
   /** Height of the canvas. @default 100 */
   height?: number;
-  /** Color of the bars. @default 'var(--scrubline-color, currentColor)' */
-  color?: Paint;
-  /** Color of the bars left of the playhead. @default 'var(--scrubline-progress-color, var(--scrubline-color, currentColor))' */
-  progressColor?: Paint;
-  /** @default { width: 1, gap: 0, radius: 0, minHeight: 0 } */
-  bar?: { width?: number; gap?: number; radius?: number; minHeight?: number };
+  bar?: {
+    /** @default 1 */
+    width?: number;
+    /** Space between bars. @default 0 */
+    gap?: number;
+    /** Corner radius. @default 0 */
+    radius?: number;
+    /** Silence still gets a bar this tall. @default 0 */
+    minHeight?: number;
+    /** @default 'var(--scrubline-color, currentColor)' */
+    color?: Paint;
+  };
   /**
    * Where the bars grow from. center draws the max above the middle and the min below it; top and
    * bottom draw the larger of the two from that edge.
@@ -33,15 +39,25 @@ export type WaveformAppearance = {
   normalize?: boolean;
   /** Multiplies the height of every bar. @default 1 */
   gain?: number;
-  /** @default { color: 'var(--scrubline-playhead-color, red)', width: 1 } */
-  playhead?: { color?: string; width?: number };
+  /** The bars left of the playhead, drawn over the others. */
+  progress?: {
+    /** @default 'var(--scrubline-progress-color, var(--scrubline-color, currentColor))' */
+    color?: Paint;
+  };
+  /** A line at the media time: an element with `part="playhead"` over the canvas. */
+  playhead?: {
+    /** @default 'var(--scrubline-playhead-color, red)' */
+    color?: string;
+    /** `0` hides it. @default 1 */
+    width?: number;
+  };
 };
 
 /** The appearance with every option filled in. */
 export type FullAppearance = { [K in keyof WaveformAppearance]-?: Required<NonNullable<WaveformAppearance[K]>> };
 
 export type WaveformOptions = {
-  /** Element the canvas is appended to. The canvas takes its width. */
+  /** Element the waveform is appended to. It takes its width. */
   container: HTMLElement | ShadowRoot;
   /** The playhead follows its currentTime. */
   media: HTMLMediaElement;

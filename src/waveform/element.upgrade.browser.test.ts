@@ -18,5 +18,5 @@ test('follows src, for and appearance set before it is defined', async () => {
   waveform.src = url;
   await new Promise((resolve) => waveform.addEventListener('load', resolve));
 
-  await expect.element(page.elementLocator(waveform.shadowRoot!.querySelector('canvas')!)).toMatchScreenshot('styled');
+  await expect.element(page.elementLocator(waveform)).toMatchScreenshot('styled');
 });

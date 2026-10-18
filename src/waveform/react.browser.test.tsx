@@ -20,7 +20,7 @@ beforeEach(() => {
 test('draws the sine with the playhead at the media time', async () => {
   await new Promise<void>((resolve) => createRoot(container).render(<Waveform url={url} media={media} onLoad={resolve} />));
 
-  await expect.element(page.elementLocator(container.querySelector('canvas')!)).toMatchScreenshot('sine');
+  await expect.element(page.elementLocator(container)).toMatchScreenshot('sine');
 });
 
 test('draws with the appearance it is given', async () => {
@@ -28,7 +28,7 @@ test('draws with the appearance it is given', async () => {
     createRoot(container).render(<Waveform url={url} media={media} appearance={styled} onLoad={resolve} />),
   );
 
-  await expect.element(page.elementLocator(container.querySelector('canvas')!)).toMatchScreenshot('styled');
+  await expect.element(page.elementLocator(container)).toMatchScreenshot('styled');
 });
 
 test('passes an error to onError instead of reporting it', async () => {

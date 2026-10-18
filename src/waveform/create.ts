@@ -5,25 +5,37 @@ import type { FullAppearance, Paint, Waveform, WaveformAppearance, WaveformOptio
 
 const SAMPLES_PER_PEAK = 480;
 
-type Colors = { wave: CanvasPaint; progress: CanvasPaint; playhead: CanvasPaint };
+type Colors = { bar: CanvasPaint; progress: CanvasPaint };
 type CanvasPaint = string | CanvasGradient;
 
 /** Draws the stream's waveform on a canvas appended to `container`, with a playhead following `media`. */
 export function createWaveform({ container, media, url, appearance: initial = {} }: WaveformOptions): Waveform {
+  // The media can run a little past the audio, and the playhead with it.
+  const root = document.createElement('div');
+  root.style.cssText = 'position: relative; overflow: hidden';
   const canvas = document.createElement('canvas');
   canvas.style.display = 'block';
   canvas.style.width = '100%';
+  // The same bars in the progress color, clipped at the playhead, so a frame moves clips and draws nothing.
+  const progress = document.createElement('canvas');
+  progress.style.cssText = 'position: absolute; top: 0; left: 0; width: 100%';
+  const playhead = document.createElement('div');
+  playhead.part = 'playhead';
+  playhead.style.cssText = 'position: absolute; top: 0; left: 0; height: 100%; pointer-events: none';
   // A canvas can't resolve var() or currentColor, so hidden spans do; their 1 ms transition flags a change.
   const sensors = document.createElement('div');
   sensors.style.cssText = 'position: absolute; visibility: hidden';
-  container.append(canvas, sensors);
-  canvas.width = canvas.clientWidth;
+  root.append(canvas, progress, playhead, sensors);
+  container.append(root);
+  canvas.width = progress.width = canvas.clientWidth;
   const context = canvas.getContext('2d')!;
+  const progressContext = progress.getContext('2d')!;
   let appearance = withDefaults(initial);
   let read = style(appearance);
   let colors = read();
   sensors.addEventListener('transitionend', () => {
     colors = read();
+    render();
   });
 
   const pairs: number[] = [];
@@ -42,21 +54,22 @@ export function createWaveform({ container, media, url, appearance: initial = {}
       }
       read = style(appearance);
       colors = read();
+      render();
     },
     destroy() {
       stopped = true;
-      canvas.remove();
-      sensors.remove();
+      root.remove();
     },
   });
 
-  function style({ height, color, progressColor, playhead }: FullAppearance): () => Colors {
-    canvas.height = height;
+  function style({ height, bar, progress: played, playhead: line }: FullAppearance): () => Colors {
+    canvas.height = progress.height = height;
+    playhead.style.background = line.color;
+    playhead.style.width = `${line.width}px`;
     sensors.replaceChildren();
-    const wave = paint(color);
-    const progress = paint(progressColor);
-    const head = paint(playhead.color);
-    return () => ({ wave: wave(), progress: progress(), playhead: head() });
+    const barPaint = paint(bar.color);
+    const progressPaint = paint(played.color);
+    return () => ({ bar: barPaint(), progress: progressPaint() });
   }
 
   function paint(value: Paint): () => CanvasPaint {
@@ -95,6 +108,7 @@ export function createWaveform({ container, media, url, appearance: initial = {}
         }
         secondsPerPeak = SAMPLES_PER_PEAK / batch.sampleRate;
         pairs.push(...batch.data);
+        render();
       }
     } catch (error) {
       if (!stopped) {
@@ -108,14 +122,23 @@ export function createWaveform({ container, media, url, appearance: initial = {}
     }
   }
 
+  function render(): void {
+    if (secondsPerPeak > 0) {
+      const { width, gap } = appearance.bar;
+      const count = Math.floor((canvas.width + gap) / (width + gap));
+      draw(context, progressContext, columns(pairs, secondsPerPeak, duration, count), appearance, colors);
+    }
+  }
+
   function frame(): void {
     if (stopped) {
       return;
     }
-    if (secondsPerPeak > 0) {
-      const { width, gap } = appearance.bar;
-      const count = Math.floor((canvas.width + gap) / (width + gap));
-      draw(context, columns(pairs, secondsPerPeak, duration, count), media.currentTime / duration, appearance, colors);
+    if (duration > 0) {
+      const x = Math.floor((media.currentTime / duration) * canvas.width);
+      canvas.style.clipPath = `inset(0 0 0 ${x}px)`;
+      progress.style.clipPath = `inset(0 ${canvas.width - x}px 0 0)`;
+      playhead.style.transform = `translateX(${x}px)`;
     }
     requestAnimationFrame(frame);
   }
@@ -128,22 +151,20 @@ export function createWaveform({ container, media, url, appearance: initial = {}
 
 function withDefaults({
   height = 100,
-  color = 'var(--scrubline-color, currentColor)',
-  progressColor = 'var(--scrubline-progress-color, var(--scrubline-color, currentColor))',
-  bar: { width = 1, gap = 0, radius = 0, minHeight = 0 } = {},
+  bar: { width = 1, gap = 0, radius = 0, minHeight = 0, color = 'var(--scrubline-color, currentColor)' } = {},
   align = 'center',
   normalize = false,
   gain = 1,
+  progress: { color: progressColor = 'var(--scrubline-progress-color, var(--scrubline-color, currentColor))' } = {},
   playhead: { color: playheadColor = 'var(--scrubline-playhead-color, red)', width: playheadWidth = 1 } = {},
 }: WaveformAppearance): FullAppearance {
   return {
     height,
-    color,
-    progressColor,
-    bar: { width, gap, radius, minHeight },
+    bar: { width, gap, radius, minHeight, color },
     align,
     normalize,
     gain,
+    progress: { color: progressColor },
     playhead: { color: playheadColor, width: playheadWidth },
   };
 }
@@ -156,23 +177,20 @@ export function dispatchError(target: EventTarget, error: unknown): void {
 
 function draw(
   context: CanvasRenderingContext2D,
+  progressContext: CanvasRenderingContext2D,
   bars: number[],
-  playhead: number,
-  { bar, align, normalize, gain, playhead: { width: playheadWidth } }: FullAppearance,
+  { bar, align, normalize, gain }: FullAppearance,
   colors: Colors,
 ): void {
   const { width, height } = context.canvas;
   const { width: barWidth, gap, radius, minHeight } = bar;
-  context.clearRect(0, 0, width, height);
 
   let peak = 0;
   for (const value of bars) {
     peak = Math.max(peak, Math.abs(value));
   }
   const scale = normalize && peak > 0 ? gain / peak : gain;
-  const playheadX = Math.floor(playhead * width);
-  const unplayed = new Path2D();
-  const played = new Path2D();
+  const path = new Path2D();
   for (let i = 0; i < bars.length / 2; i++) {
     const min = bars[2 * i] * scale;
     const max = bars[2 * i + 1] * scale;
@@ -181,13 +199,12 @@ function draw(
     const y =
       align === 'center' ? ((1 - max) * height) / 2 - (drawn - size) / 2 : align === 'top' ? 0 : height - drawn;
     const x = i * (barWidth + gap);
-    (x < playheadX ? played : unplayed).roundRect(x, y, barWidth, drawn, radius);
+    path.roundRect(x, y, barWidth, drawn, radius);
   }
-  context.fillStyle = colors.wave;
-  context.fill(unplayed);
-  context.fillStyle = colors.progress;
-  context.fill(played);
-
-  context.fillStyle = colors.playhead;
-  context.fillRect(playheadX, 0, playheadWidth, height);
+  context.clearRect(0, 0, width, height);
+  context.fillStyle = colors.bar;
+  context.fill(path);
+  progressContext.clearRect(0, 0, width, height);
+  progressContext.fillStyle = colors.progress;
+  progressContext.fill(path);
 }
