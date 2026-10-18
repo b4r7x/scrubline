@@ -9,5 +9,5 @@
     "isolatedModules": true,
     "skipLibCheck": true
   },
-  "include": ["src", "playground"]
+  "include": ["src", "playground", "vite.config.ts"]
 }
