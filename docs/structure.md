@@ -7,8 +7,9 @@ src/                 the library
       source.ts      pickAudioSource: separate audio rendition, else lowest variant
       source.test.ts
 playground/          dev page: hls.js player + playlist inspector + network log
+e2e/                 Playwright tests, run against the playground (pnpm e2e)
 docs/
-streams.json         test streams (label + URL), read by the playground, later bench and e2e
+streams.json         test streams (label + URL), read by the playground and e2e, later bench
 ```
 
 `src/waveform/` and `src/thumbnails/` don't exist yet. Same for the `scrubline/waveform` and `scrubline/thumbnails` entry points.
@@ -17,7 +18,7 @@ streams.json         test streams (label + URL), read by the playground, later b
 
 Group files by folder instead of prefixing their names. It's `core/audio/source.ts`, not `core/audio-source.ts`, so we don't end up with a pile of `audio-*` files. The folder already says it's audio.
 
-Tests sit next to the file they test: `source.test.ts` beside `source.ts`.
+Unit tests sit next to the file they test: `source.test.ts` beside `source.ts`. Browser tests go in `e2e/` as `*.spec.ts`. Playwright starts the playground on port 5180 by itself.
 
 `playground/` imports from `src/`, never the other way around. The playground isn't part of the package.
 

@@ -5,7 +5,8 @@
   "scripts": {
     "dev": "vite",
     "test": "vitest run --passWithNoTests",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "e2e": "playwright test"
   },
   "license": "MIT",
   "devEngines": {
@@ -20,6 +21,7 @@
     "hls.js": "^1.7.3"
   },
   "devDependencies": {
+    "@playwright/test": "^1.64.1",
     "typescript": "^7.0.2",
     "vite": "^8.3.4",
     "vitest": "^5.0.5"
