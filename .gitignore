@@ -5,11 +5,8 @@ dist/
 coverage/
 *.tsbuildinfo
 
-# Playwright (e2e)
-test-results/
-playwright-report/
-blob-report/
-playwright/.cache/
+# Vitest browser mode: screenshots of failed tests
+.vitest/
 
 # OS / editor noise
 .DS_Store

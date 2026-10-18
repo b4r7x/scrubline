@@ -1,9 +1,9 @@
 # Testing
 
 ```
-pnpm test            unit tests, once
-pnpm exec vitest     unit tests in watch mode, rerun on every save
-pnpm e2e             Playwright in Chromium, starts the dev server on port 5180 by itself
+pnpm test                          every test once, in Node and in Chromium
+pnpm exec vitest                   the same in watch mode, rerun on every save
+pnpm exec vitest --project node    only the Node ones
 pnpm typecheck
 ```
 
@@ -17,21 +17,19 @@ One behavior, one test. Two tests that would fail for the same reason get merged
 
 Mock only what's outside the process: the network or the clock. Our own modules are imported as they are.
 
-## Unit first
+## Node first, the browser when Node can't
 
-Every change in `src/` starts with a unit test next to the file it tests. They run in Node with Vitest, which only looks at `src/**/*.test.ts`. If Node can't run the code at all, as with `decode.ts` (no WebCodecs in Node), the e2e spec is the first test.
+Every change in `src/` starts with a test next to the file it tests. Vitest runs `*.test.ts` in Node and `*.browser.test.ts(x)` in Chromium, through Playwright. A test goes to the browser only when Node can't run the code: WebCodecs, `ErrorEvent`, `reportError`, the DOM, a canvas, real fetches of HLS segments. `decode.ts`, `create.ts`, `element.ts` and `react.tsx` are tested there. `peaks.ts` and `columns.ts` are plain math, so they stay in Node.
 
-## e2e only when it needs a browser
+A browser test imports the module and calls it, like a Node test. It fetches the fixtures from `/sine/…`, which the test server serves from `fixtures/`. To check what a call fetched, it reads `performance.getEntriesByType('resource')`, as `decode.browser.test.ts` does.
 
-A feature gets an e2e test when Node can't run it: WebCodecs, workers, real fetches of HLS segments. The spec goes in `e2e/` in a folder named after the feature, e.g. `e2e/audio/decode.spec.ts`.
+When nobody calls `preventDefault()` on an `error` event, the error is reported, and Vitest fails the run on any reported error. A test that wants the report adds its own `error` listener on `window` and removes it at the end.
 
-The spec opens a page from the dev server, imports the module inside the browser with `page.evaluate`, calls it and checks what came back. It imports the package by name through `/@id/scrubline`, so the dev server resolves it the same way it resolves the playground's imports. `decode.spec.ts` shows how. It doesn't click through the playground or read its text. That would break on every layout change and mostly test hls.js again.
-
-Drawing is checked with screenshots. `e2e/waveform/waveform.spec.ts` puts the waveform alone on an empty page, next to a `<video>` with no source (it keeps the `currentTime` it's given, so the playhead has a fixed place), and compares the canvas with `toHaveScreenshot()`. The factory, the custom element and the React component are all compared with the same PNG, `sine.png`, because they must draw the same thing. The reference PNGs are committed next to the spec. Playwright keeps a separate one per platform, since macOS and Linux render a few pixels differently. So far there's only the macOS one. When the look changes on purpose, refresh them with `pnpm e2e --update-snapshots`.
+Drawing is checked with screenshots. The tests of the waveform put it next to a `<video>` with no source (it keeps the `currentTime` it's given, so the playhead has a fixed place) and compare the canvas with `toMatchScreenshot('sine')`. The factory, the custom element and the React component are all compared with the same PNG, `screenshots/sine-chromium-darwin.png`, because they must draw the same thing. The PNGs are committed. There's one per platform, since macOS and Linux render a few pixels differently. So far there's only the macOS one. When the look changes on purpose, refresh them with `pnpm test --update`.
 
 ## Fixtures
 
-Tests use the streams in `fixtures/sine/`, not the public ones. Both start from the same 6 s of a 440 Hz sine at amplitude 0.5, so the expected result is known up front. They aren't encoded the same, though. `separate` has its audio at 128k. `muxed` gets picked at its lowest variant, which carries 64k audio. So results from the two should be close, not equal: compare with a tolerance. The 64k one overshoots to a peak of 0.7, so `decode.spec.ts` checks the RMS (0.5 / √2) instead of the peak.
+Tests use the streams in `fixtures/sine/`, not the public ones. Both start from the same 6 s of a 440 Hz sine at amplitude 0.5, so the expected result is known up front. They aren't encoded the same, though. `separate` has its audio at 128k. `muxed` gets picked at its lowest variant, which carries 64k audio. So results from the two should be close, not equal: compare with a tolerance. The 64k one overshoots to a peak of 0.7, so `decode.browser.test.ts` checks the RMS (0.5 / √2) instead of the peak.
 
 ## The playground isn't tested
 

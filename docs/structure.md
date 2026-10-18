@@ -7,6 +7,7 @@ src/                 the library
     audio/
       decode.ts      decodeAudio(url): picks the audio track, yields decoded PCM chunks
                      audioInfo(url): that track's duration, sample rate and channels, without decoding
+      decode.browser.test.ts
       types.ts       AudioChunk, AudioInfo
   waveform/
     peaks.ts         peaks(url, samplesPerPeak): min/max pairs as audiowaveform makes them, in batches with the sample rate
@@ -15,20 +16,20 @@ src/                 the library
     columns.test.ts
     create.ts        createWaveform({ container, media, url }): a canvas that fills in while it decodes, with a playhead;
                      an EventTarget that fires load or error, and destroy()
+    create.browser.test.ts
     element.ts       <scrubline-waveform src for>: createWaveform as a custom element (`scrubline/element`) in a shadow root,
                      drawn again when src or for changes, with load and error events like <img>
+    element.browser.test.ts
+    element.upgrade.browser.test.ts  src and for set before the element is defined, in a file of its own
     react.tsx        <Waveform url media onLoad onError>: createWaveform as a React component (`scrubline/react`)
+    react.browser.test.tsx
     types.ts         PeakBatch, WaveformOptions, Waveform and its events, WaveformProps
 playground/          dev page: hls.js player + the waveform of its audio; its own package
-e2e/                 Playwright tests of the library in Chromium (pnpm e2e), one folder per feature
-  audio/decode.spec.ts
-  audio/info.spec.ts
-  waveform/waveform.spec.ts  screenshots of the three ways to put the waveform in a page, of the element set up
-                             in other orders or inside a shadow root; and what each does on an error
-fixtures/            small HLS streams made by ffmpeg, served by the playground at /
+fixtures/            small HLS streams made by ffmpeg, served at / by the playground and the browser tests
   generate.sh        rebuilds them (pnpm fixtures)
   sine/separate/     like the Shaka stream: fMP4, 3 video variants + one audio rendition
   sine/muxed/        like the Mux stream: TS, 3 variants with muxed audio
+screenshots/         sine-chromium-darwin.png, the picture the waveform tests compare against
 docs/
 streams.json         test streams (label + URL): the two public ones and the two fixtures
 package.json         the scrubline package; `exports` has `scrubline`, `scrubline/element` and `scrubline/react`
@@ -45,7 +46,7 @@ The custom element and React have their own entry points. Defining `<scrubline-w
 
 Group files by folder instead of prefixing their names. It's `core/audio/decode.ts`, not `core/audio-decode.ts`, so we don't end up with a pile of `audio-*` files. The folder already says it's audio.
 
-Unit tests sit next to the file they test. e2e specs go in `e2e/<feature>/`. The rest is in [testing.md](testing.md).
+Tests sit next to the file they test, in Node or in the browser. The rest is in [testing.md](testing.md).
 
 The playground is a separate package in the pnpm workspace. It depends on `scrubline` (`workspace:*`) and imports it by name, `import { decodeAudio } from 'scrubline'`, like an app that installed it. It never reaches into `src/` by path, and `src/` never imports the playground. That also keeps `hls.js` in the playground's dependencies: the library doesn't use it.
 
