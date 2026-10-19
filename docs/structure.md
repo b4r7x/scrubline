@@ -7,6 +7,7 @@ src/                 the library
     audio/
       decode.ts      decodeAudio(url): picks the audio track, yields decoded PCM chunks
                      audioInfo(url): that track's duration, sample rate and channels, without decoding
+                     openAudio(url): both from one read of the playlists, for createWaveform
       decode.browser.test.ts
       types.ts       AudioChunk, AudioInfo
   waveform/

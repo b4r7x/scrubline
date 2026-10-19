@@ -1,6 +1,6 @@
-import { audioInfo } from '../core/audio/decode';
+import { openAudio } from '../core/audio/decode';
 import { columns } from './columns';
-import { peaks } from './peaks';
+import { computePeaks } from './peaks';
 import type { FullAppearance, Paint, Waveform, WaveformAppearance, WaveformOptions } from './types';
 
 const SAMPLES_PER_PEAK = 480;
@@ -134,7 +134,7 @@ export function createWaveform({
   }
 
   function seek(time: number): void {
-    // Before audioInfo there's no duration to clamp to.
+    // Before the playlists are read there's no duration to clamp to.
     if (duration === 0) {
       return;
     }
@@ -184,8 +184,9 @@ export function createWaveform({
 
   async function run(): Promise<void> {
     try {
-      duration = (await audioInfo(url)).duration;
-      for await (const batch of peaks(url, SAMPLES_PER_PEAK)) {
+      const audio = await openAudio(url);
+      duration = audio.info.duration;
+      for await (const batch of computePeaks(audio.chunks, SAMPLES_PER_PEAK)) {
         // Leaving the loop stops the decode.
         if (stopped) {
           return;

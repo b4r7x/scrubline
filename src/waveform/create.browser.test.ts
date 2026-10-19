@@ -33,6 +33,19 @@ test('has the whole waveform drawn when load fires', async () => {
   expect(canvas.toDataURL()).toBe(atLoad);
 });
 
+test('fetches each playlist once', async () => {
+  const start = performance.now();
+  const waveform = createWaveform({ container, media, url });
+  await new Promise((resolve) => waveform.addEventListener('load', resolve));
+
+  const playlists = performance
+    .getEntriesByType('resource')
+    .filter((entry) => entry.startTime >= start && entry.name.endsWith('.m3u8'))
+    .map((entry) => entry.name);
+  expect(playlists.length).toBeGreaterThan(0);
+  expect(playlists).toEqual([...new Set(playlists)]);
+});
+
 test('replaces its appearance, changes part of it, and follows the CSS variables of its container', async () => {
   const waveform = createWaveform({ container, media, url, appearance: { gain: 0.1 } });
   await new Promise((resolve) => waveform.addEventListener('load', resolve));
