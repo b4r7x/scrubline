@@ -32,14 +32,17 @@ test('draws with the appearance it is given', async () => {
 });
 
 test('passes a seek to onSeek instead of seeking the media', async () => {
-  const root = createRoot(container);
-  await new Promise<void>((resolve) => root.render(<Waveform url={url} media={media} onLoad={resolve} />));
-  const time = new Promise((resolve) => root.render(<Waveform url={url} media={media} onSeek={resolve} />));
+  let time: number | undefined;
+  await new Promise<void>((resolve) =>
+    createRoot(container).render(
+      <Waveform url={url} media={media} onLoad={resolve} onSeek={(seeked) => (time = seeked)} />,
+    ),
+  );
 
   page.getByRole('slider', { name: 'Seek' }).element().focus();
   await userEvent.keyboard('{Home}');
 
-  expect(await time).toBe(0);
+  expect(time).toBe(0);
   expect(media.currentTime).toBe(3);
 });
 
