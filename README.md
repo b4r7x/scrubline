@@ -39,7 +39,7 @@ Output formats must be standard so the library can replace a server-side step wi
 4. Everything in a Web Worker, results streamed (first thumbnails after ~1 s).
 5. Live: incremental per new segment.
 
-Demux + decode: **Mediabunny** (MPL-2.0) + WebCodecs. All code touching Mediabunny lives in one module, so it can later be swapped for our own demuxer without changing the API.
+Demux + decode: **Mediabunny** (MPL-2.0) + WebCodecs. All code touching Mediabunny lives in `src/core/audio/`, so it can later be swapped for our own demuxer without changing the API.
 
 ## Estimates for a 1h recording
 
