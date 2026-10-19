@@ -5,7 +5,7 @@ src/                 the library
   index.ts           what `scrubline` exports: audioInfo, decodeAudio, peaks, columns, createWaveform
   core/              shared by waveform and thumbnails
     audio/
-      decode.ts      decodeAudio(url): picks the audio track, yields decoded PCM chunks
+      decode.ts      decodeAudio(url): picks the audio track, yields decoded PCM chunks, fetching a VOD's segments 4 ahead
                      audioInfo(url): that track's duration, sample rate and channels, without decoding
                      openAudio(url): both from one read of the playlists, for createWaveform
       decode.browser.test.ts

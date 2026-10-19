@@ -2,18 +2,21 @@ import { expect, test } from 'vitest';
 import { audioInfo, decodeAudio } from './decode';
 
 // Not cleared between tests: a request the test before left in flight can land after the clear.
-function fetched(start: number): string[] {
-  return performance
-    .getEntriesByType('resource')
-    .filter((entry) => entry.startTime >= start)
-    .map((entry) => new URL(entry.name).pathname);
+function requests(start: number): PerformanceResourceTiming[] {
+  return (performance.getEntriesByType('resource') as PerformanceResourceTiming[]).filter((entry) => entry.startTime >= start);
 }
+
+function fetched(start: number): string[] {
+  return requests(start).map((entry) => new URL(entry.name).pathname);
+}
+
+const segment = /\/s\d+\.(m4s|ts)$/;
 
 for (const [fixture, onlyFetched] of [
   ['separate', 'audio'],
   ['muxed', '90p'],
 ]) {
-  test(`decodes the sine from ${fixture}, fetching only ${onlyFetched}/`, async () => {
+  test(`decodes the sine from ${fixture}, fetching only ${onlyFetched}/, each segment once and ahead`, async () => {
     const start = performance.now();
     const url = `/sine/${fixture}/master.m3u8`;
     let end = 0;
@@ -42,6 +45,14 @@ for (const [fixture, onlyFetched] of [
     for (const path of segments) {
       expect(path).toMatch(`/sine/${fixture}/${onlyFetched}/`);
     }
+    expect(segments).toEqual([...new Set(segments)]);
+    const timings = requests(start)
+      .filter((entry) => segment.test(entry.name))
+      .sort((a, b) => a.startTime - b.startTime);
+    expect(timings.length).toBeGreaterThan(1);
+    for (let i = 1; i < timings.length; i++) {
+      expect(timings[i].startTime).toBeLessThan(timings[i - 1].responseEnd);
+    }
   });
 
   test(`tells the duration, sample rate and channels of ${fixture} without decoding it`, async () => {
@@ -51,7 +62,8 @@ for (const [fixture, onlyFetched] of [
     expect(info.duration).toBeCloseTo(6, 1);
     expect(info.sampleRate).toBe(48000);
     expect(info.channels).toBe(2);
-    const segments = fetched(start).filter((path) => /\/s\d+\.(m4s|ts)$/.test(path));
+    const segments = fetched(start).filter((path) => segment.test(path));
     expect(segments.length).toBeLessThanOrEqual(1);
   });
+
 }
