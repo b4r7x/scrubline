@@ -1,3 +1,4 @@
+import { type Bar, bars } from './bars';
 import { columns } from './columns';
 import type { FullAppearance, Paint, Waveform, WaveformAppearance, WaveformOptions } from './types';
 import type { Message, Request } from './worker';
@@ -216,7 +217,13 @@ export function createWaveform({
     if (secondsPerPeak > 0) {
       const { width, gap } = appearance.bar;
       const count = Math.floor((canvas.width + gap) / (width + gap));
-      draw(context, progressContext, columns(pairs, secondsPerPeak, duration, count), appearance, colors);
+      draw(
+        context,
+        progressContext,
+        bars(columns(pairs, secondsPerPeak, duration, count), appearance),
+        appearance.bar,
+        colors,
+      );
     }
   }
 
@@ -282,33 +289,19 @@ export function dispatchError(target: EventTarget, error: unknown): void {
 function draw(
   context: CanvasRenderingContext2D,
   progressContext: CanvasRenderingContext2D,
-  bars: number[],
-  { bar, align, normalize, gain }: FullAppearance,
+  bars: Bar[],
+  { width, radius }: FullAppearance['bar'],
   colors: Colors,
 ): void {
-  const { width, height } = context.canvas;
-  const { width: barWidth, gap, radius, minHeight } = bar;
-
-  let peak = 0;
-  for (const value of bars) {
-    peak = Math.max(peak, Math.abs(value));
-  }
-  const scale = normalize && peak > 0 ? gain / peak : gain;
   const path = new Path2D();
-  for (let i = 0; i < bars.length / 2; i++) {
-    const min = bars[2 * i] * scale;
-    const max = bars[2 * i + 1] * scale;
-    const size = align === 'center' ? ((max - min) * height) / 2 : Math.max(-min, max) * height;
-    const drawn = Math.max(size, minHeight);
-    const y =
-      align === 'center' ? ((1 - max) * height) / 2 - (drawn - size) / 2 : align === 'top' ? 0 : height - drawn;
-    const x = i * (barWidth + gap);
-    path.roundRect(x, y, barWidth, drawn, radius);
+  for (const { x, y, height } of bars) {
+    path.roundRect(x, y, width, height, radius);
   }
-  context.clearRect(0, 0, width, height);
+  const { canvas } = context;
+  context.clearRect(0, 0, canvas.width, canvas.height);
   context.fillStyle = colors.bar;
   context.fill(path);
-  progressContext.clearRect(0, 0, width, height);
+  progressContext.clearRect(0, 0, canvas.width, canvas.height);
   progressContext.fillStyle = colors.progress;
   progressContext.fill(path);
 }

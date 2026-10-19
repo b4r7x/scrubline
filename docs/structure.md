@@ -20,6 +20,8 @@ src/                 the library
     peaks.test.ts
     columns.ts       columns(pairs, secondsPerPeak, duration, width): one min/max per pixel column
     columns.test.ts
+    bars.ts          bars(columns, appearance): where each bar goes on the canvas, for align, minHeight, normalize and gain
+    bars.test.ts
     worker.ts        decodes and computes the peaks off the page's thread, posting the duration, the batches and done or the error;
                      takes the peaks from cache.ts instead when the version matches
     cache.ts         the peaks of a VOD in IndexedDB, one entry per URL and samplesPerPeak, with the version they were computed from
