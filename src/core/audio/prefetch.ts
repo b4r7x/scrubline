@@ -1,4 +1,5 @@
 import { BufferSource, CustomPathedSource, UrlSource } from 'mediabunny';
+import { readPlaylist } from '../hls/playlist';
 
 // Mediabunny asks for a segment only once it has read the one before, so each round trip adds up.
 const AHEAD = 4;
@@ -15,22 +16,16 @@ export function prefetchingSource(url: string): { source: CustomPathedSource; ve
 
   function parse(text: string, base: string): void {
     read.push(`${base}\n${text}`);
-    const master = text.includes('#EXT-X-STREAM-INF');
-    const uris: string[] = [];
-    for (const line of text.split('\n')) {
-      const uri = master && line.startsWith('#EXT-X-MEDIA:') ? /URI="([^"]+)"/.exec(line)?.[1] : line.trim();
-      if (uri && !uri.startsWith('#')) {
-        uris.push(new URL(uri, base).href);
-      }
-    }
-    if (master) {
-      for (const uri of uris) {
+    const playlist = readPlaylist(text, base);
+    if (playlist.master) {
+      for (const uri of playlist.playlists) {
         playlists.add(uri);
       }
-    } else if (!text.includes('#EXT-X-ENDLIST')) {
+    } else if (playlist.live) {
       live = true;
-    } else if (!text.includes('#EXT-X-BYTERANGE')) {
-      uris.forEach((uri, i) => ahead.set(uri, uris.slice(i + 1, i + 1 + AHEAD)));
+    } else if (!playlist.byteRanges) {
+      const { segments } = playlist;
+      segments.forEach((uri, i) => ahead.set(uri, segments.slice(i + 1, i + 1 + AHEAD)));
     }
   }
 

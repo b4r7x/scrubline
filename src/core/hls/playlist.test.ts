@@ -1,0 +1,82 @@
+import { expect, test } from 'vitest';
+import { readPlaylist } from './playlist';
+
+const base = 'https://cdn.example/stream/master.m3u8';
+
+test('lists the variants and the audio renditions of a master, against where it was fetched from', () => {
+  const playlist = readPlaylist(
+    `#EXTM3U
+#EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID="audio",NAME="en",URI="audio/playlist.m3u8"
+#EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID="muxed",NAME="en"
+#EXT-X-STREAM-INF:BANDWIDTH=366352,AUDIO="audio"
+360p/playlist.m3u8
+
+#EXT-X-STREAM-INF:BANDWIDTH=53471,AUDIO="audio"
+https://other.example/90p.m3u8
+`,
+    base,
+  );
+
+  expect(playlist).toEqual({
+    master: true,
+    playlists: [
+      'https://cdn.example/stream/audio/playlist.m3u8',
+      'https://cdn.example/stream/360p/playlist.m3u8',
+      'https://other.example/90p.m3u8',
+    ],
+  });
+});
+
+test('gives the segments of a VOD in order, without its init segment, whatever its line endings', () => {
+  const playlist = readPlaylist(
+    `#EXTM3U\r
+#EXT-X-TARGETDURATION:2\r
+#EXT-X-MAP:URI="init_0.mp4"\r
+#EXTINF:2.005333,\r
+s0.m4s\r
+\r
+#EXTINF:2.005333,\r
+s1.m4s\r
+#EXT-X-ENDLIST\r
+`,
+    'https://cdn.example/stream/audio/playlist.m3u8',
+  );
+
+  expect(playlist).toEqual({
+    master: false,
+    segments: ['https://cdn.example/stream/audio/s0.m4s', 'https://cdn.example/stream/audio/s1.m4s'],
+    live: false,
+    byteRanges: false,
+  });
+});
+
+test('tells a live playlist by its missing end', () => {
+  const playlist = readPlaylist(
+    `#EXTM3U
+#EXT-X-TARGETDURATION:2
+#EXTINF:2,
+s7.ts
+`,
+    base,
+  );
+
+  expect(playlist).toMatchObject({ master: false, live: true });
+});
+
+test('tells a playlist whose segments are byte ranges of one file', () => {
+  const playlist = readPlaylist(
+    `#EXTM3U
+#EXT-X-TARGETDURATION:2
+#EXTINF:2,
+#EXT-X-BYTERANGE:1000@0
+all.ts
+#EXTINF:2,
+#EXT-X-BYTERANGE:1000@1000
+all.ts
+#EXT-X-ENDLIST
+`,
+    base,
+  );
+
+  expect(playlist).toMatchObject({ master: false, live: false, byteRanges: true });
+});

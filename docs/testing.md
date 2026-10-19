@@ -17,9 +17,11 @@ One behavior, one test. Two tests that would fail for the same reason get merged
 
 Mock only what's outside the process: the network or the clock. Our own modules are imported as they are.
 
+What a test calls is a module's exports, and that module doesn't have to be one the library exports. Logic with branches, like reading a playlist, goes in a plain function in a file of its own, apart from the code that fetches and decodes. Then Node tests it fast, case by case, as `playlist.test.ts` does. The browser tests check that the parts work together, without a test per branch. If a branch can't be tested without the network or a decoder, that's the sign to move it out.
+
 ## Node first, the browser when Node can't
 
-Every change in `src/` starts with a test next to the file it tests. Vitest runs `*.test.ts` in Node and `*.browser.test.ts(x)` in Chromium, through Playwright. A test goes to the browser only when Node can't run the code: WebCodecs, `ErrorEvent`, `reportError`, the DOM, a canvas, real fetches of HLS segments. `decode.ts`, `create.ts`, `element.ts` and `react.tsx` are tested there. `peaks.ts` and `columns.ts` are plain math, so they stay in Node.
+Every change in `src/` starts with a test next to the file it tests. Vitest runs `*.test.ts` in Node and `*.browser.test.ts(x)` in Chromium, through Playwright. A test goes to the browser only when Node can't run the code: WebCodecs, `ErrorEvent`, `reportError`, the DOM, a canvas, real fetches of HLS segments. `decode.ts`, `create.ts`, `element.ts` and `react.tsx` are tested there. `peaks.ts`, `columns.ts` and `playlist.ts` are plain logic, so they stay in Node.
 
 A browser test imports the module and calls it, like a Node test. It fetches the fixtures from `/sine/…`, which the test server serves from `fixtures/`. To check what a call fetched, it reads `performance.getEntriesByType('resource')`, as `decode.browser.test.ts` does. The waveform fetches from a worker, which that list doesn't show. So `create.browser.test.ts` uses `commands.recordFetches()` and `commands.recordedFetches()`, two commands in `vite.config.ts` that list what Playwright saw the page fetch, the worker included.
 

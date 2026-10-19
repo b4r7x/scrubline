@@ -12,6 +12,9 @@ src/                 the library
       decode.browser.test.ts
       prefetch.ts    the source decode.ts reads through: fetches a VOD's segments 4 ahead and keeps the playlists it read
       types.ts       AudioChunk, AudioInfo
+    hls/
+      playlist.ts    readPlaylist(text, base): what a playlist lists, and whether it's live or in byte ranges, for prefetch.ts
+      playlist.test.ts
   waveform/
     peaks.ts         peaks(url, samplesPerPeak): min/max pairs as audiowaveform makes them, in batches with the sample rate
     peaks.test.ts
