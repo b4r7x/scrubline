@@ -1,7 +1,6 @@
-import { openAudio } from '../core/audio/decode';
 import { columns } from './columns';
-import { computePeaks } from './peaks';
 import type { FullAppearance, Paint, Waveform, WaveformAppearance, WaveformOptions } from './types';
+import type { Message, Request } from './worker';
 
 const SAMPLES_PER_PEAK = 480;
 const SEEK_STEP = 5;
@@ -95,6 +94,7 @@ export function createWaveform({
     }
     destroy() {
       stopped = true;
+      worker.terminate();
       root.remove();
     }
   })();
@@ -182,31 +182,31 @@ export function createWaveform({
     return span;
   }
 
-  async function run(): Promise<void> {
-    try {
-      const audio = await openAudio(url);
-      duration = audio.info.duration;
-      for await (const batch of computePeaks(audio.chunks, SAMPLES_PER_PEAK)) {
-        // Leaving the loop stops the decode.
-        if (stopped) {
-          return;
-        }
-        secondsPerPeak = SAMPLES_PER_PEAK / batch.sampleRate;
-        pairs.push(...batch.data);
-        dirty = true;
-      }
-    } catch (error) {
-      if (!stopped) {
-        stopped = true;
-        dispatchError(waveform, error);
-      }
-      return;
-    }
-    if (!stopped) {
+  // Once terminated, by destroy() or here, it sends nothing more.
+  const worker = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' });
+  worker.onmessage = ({ data: message }: MessageEvent<Message>) => {
+    if ('duration' in message) {
+      duration = message.duration;
+    } else if ('data' in message) {
+      secondsPerPeak = SAMPLES_PER_PEAK / message.sampleRate;
+      pairs.push(...message.data);
+      dirty = true;
+    } else if ('error' in message) {
+      fail(message.error);
+    } else {
+      worker.terminate();
       // Now, not on the next frame: load means drawn, and a hidden tab runs no frames.
       render();
       waveform.dispatchEvent(new Event('load'));
     }
+  };
+  // A script that fails to load fires a plain Event, with no message to pass on.
+  worker.onerror = () => fail(new Error(`The waveform's worker didn't start`));
+
+  function fail(error: unknown): void {
+    worker.terminate();
+    stopped = true;
+    dispatchError(waveform, error);
   }
 
   function render(): void {
@@ -240,8 +240,8 @@ export function createWaveform({
     requestAnimationFrame(frame);
   }
 
-  // It never rejects: a failure becomes the error event.
-  run();
+  // The worker's location is its script, so a relative URL is resolved here.
+  worker.postMessage({ url: new URL(url, document.baseURI).href, samplesPerPeak: SAMPLES_PER_PEAK } satisfies Request);
   requestAnimationFrame(frame);
   return waveform;
 }

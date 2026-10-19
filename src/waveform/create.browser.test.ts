@@ -2,6 +2,7 @@ import { beforeEach, expect, test } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import { audioInfo } from '../core/audio/decode';
 import { createWaveform } from './create';
+import type { Waveform } from './types';
 import { styled } from './styled.fixture';
 
 const url = '/sine/separate/master.m3u8';
@@ -33,17 +34,24 @@ test('has the whole waveform drawn when load fires', async () => {
   expect(canvas.toDataURL()).toBe(atLoad);
 });
 
-test('fetches each playlist once', async () => {
+test('keeps decoding while the page is busy', async () => {
+  // Busy the way an app is: long tasks with a short break between them.
+  const task = 100;
+  let busy = true;
+  (async () => {
+    while (busy) {
+      const end = performance.now() + task;
+      while (performance.now() < end);
+      await new Promise((resolve) => setTimeout(resolve));
+    }
+  })();
   const start = performance.now();
-  const waveform = createWaveform({ container, media, url });
+  const waveform = createWaveform({ container, media, url, readOnly: true });
   await new Promise((resolve) => waveform.addEventListener('load', resolve));
+  busy = false;
 
-  const playlists = performance
-    .getEntriesByType('resource')
-    .filter((entry) => entry.startTime >= start && entry.name.endsWith('.m3u8'))
-    .map((entry) => entry.name);
-  expect(playlists.length).toBeGreaterThan(0);
-  expect(playlists).toEqual([...new Set(playlists)]);
+  // On the page's thread the decode moves on only in the breaks, and this short sine needs more than 10.
+  expect(performance.now() - start).toBeLessThan(6 * task);
 });
 
 test('replaces its appearance, changes part of it, and follows the CSS variables of its container', async () => {
@@ -163,30 +171,26 @@ test('fires error for a stream it cannot read, and reports it when nobody handle
 });
 
 test('removes what it appended on destroy, and fires no error after it', async () => {
+  const failed = (waveform: Waveform) =>
+    new Promise<void>((resolve) =>
+      waveform.addEventListener('error', (event) => {
+        event.preventDefault();
+        resolve();
+      }),
+    );
+  const start = performance.now();
+  await failed(createWaveform({ container, media, url: missing }));
+  const failsIn = performance.now() - start;
+  container.replaceChildren();
+
   const waveform = createWaveform({ container, media, url: missing });
   let fired = false;
-  waveform.addEventListener('error', () => {
+  failed(waveform).then(() => {
     fired = true;
   });
-  const answered = new Promise<void>((resolve) =>
-    new PerformanceObserver((list, observer) => {
-      if (list.getEntriesByName(new URL(missing, location.href).href).length > 0) {
-        observer.disconnect();
-        resolve();
-      }
-    }).observe({ type: 'resource' }),
-  );
   waveform.destroy();
-  // Made once the destroyed one has its 404, so the error that one would fire comes first.
-  await answered;
-  const next = createWaveform({ container, media, url: missing });
-  await new Promise<void>((resolve) =>
-    next.addEventListener('error', (event) => {
-      event.preventDefault();
-      resolve();
-    }),
-  );
+  await new Promise((resolve) => setTimeout(resolve, 3 * failsIn + 100));
 
   expect(fired).toBe(false);
-  expect(container.children).toHaveLength(1);
+  expect(container.children).toHaveLength(0);
 });

@@ -7,7 +7,7 @@ src/                 the library
     audio/
       decode.ts      decodeAudio(url): picks the audio track, yields decoded PCM chunks, fetching a VOD's segments 4 ahead
                      audioInfo(url): that track's duration, sample rate and channels, without decoding
-                     openAudio(url): both from one read of the playlists, for createWaveform
+                     openAudio(url): both from one read of the playlists, for the waveform's worker
       decode.browser.test.ts
       types.ts       AudioChunk, AudioInfo
   waveform/
@@ -15,7 +15,8 @@ src/                 the library
     peaks.test.ts
     columns.ts       columns(pairs, secondsPerPeak, duration, width): one min/max per pixel column
     columns.test.ts
-    create.ts        createWaveform({ container, media, url, appearance, readOnly }): a canvas that fills in while it decodes, the played part and the playhead over it,
+    worker.ts        decodes and computes the peaks off the page's thread, posting the duration, the batches and done or the error
+    create.ts        createWaveform({ container, media, url, appearance, readOnly }): a canvas that fills in while worker.ts decodes, the played part and the playhead over it,
                      a slider that seeks the media; an EventTarget that fires load, error or seek, setAppearance(), readOnly and destroy()
     create.browser.test.ts
     styled.fixture.ts  the appearance the styled screenshot is drawn with, shared by the browser tests

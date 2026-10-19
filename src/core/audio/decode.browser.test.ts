@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { audioInfo, decodeAudio } from './decode';
+import { audioInfo, decodeAudio, openAudio } from './decode';
 
 // Not cleared between tests: a request the test before left in flight can land after the clear.
 function requests(start: number): PerformanceResourceTiming[] {
@@ -66,4 +66,17 @@ for (const [fixture, onlyFetched] of [
     expect(segments.length).toBeLessThanOrEqual(1);
   });
 
+  test(`reads the info and the audio of ${fixture} with one fetch of each playlist`, async () => {
+    const start = performance.now();
+    const audio = await openAudio(`/sine/${fixture}/master.m3u8`);
+    let end = 0;
+    for await (const chunk of audio.chunks) {
+      end = chunk.timestamp + chunk.channels[0].length / chunk.sampleRate;
+    }
+
+    expect(audio.info.duration).toBeCloseTo(end, 1);
+    const playlists = fetched(start).filter((path) => path.endsWith('.m3u8'));
+    expect(playlists.length).toBeGreaterThan(1);
+    expect(playlists).toEqual([...new Set(playlists)]);
+  });
 }
