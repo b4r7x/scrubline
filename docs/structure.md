@@ -7,7 +7,8 @@ src/                 the library
     audio/
       decode.ts      decodeAudio(url): picks the audio track, yields decoded PCM chunks, fetching a VOD's segments 4 ahead
                      audioInfo(url): that track's duration, sample rate and channels, without decoding
-                     openAudio(url): both from one read of the playlists, for the waveform's worker
+                     openAudio(url): the duration and the chunks from one read of the playlists, with those playlists as the
+                     version of a VOD, for the waveform's worker
       decode.browser.test.ts
       types.ts       AudioChunk, AudioInfo
   waveform/
@@ -15,7 +16,9 @@ src/                 the library
     peaks.test.ts
     columns.ts       columns(pairs, secondsPerPeak, duration, width): one min/max per pixel column
     columns.test.ts
-    worker.ts        decodes and computes the peaks off the page's thread, posting the duration, the batches and done or the error
+    worker.ts        decodes and computes the peaks off the page's thread, posting the duration, the batches and done or the error;
+                     takes the peaks from cache.ts instead when the version matches
+    cache.ts         the peaks of a VOD in IndexedDB, one entry per URL and samplesPerPeak, with the version they were computed from
     create.ts        createWaveform({ container, media, url, appearance, readOnly }): a canvas that fills in while worker.ts decodes, the played part and the playhead over it,
                      a slider that seeks the media; an EventTarget that fires load, error or seek, setAppearance(), readOnly and destroy()
     create.browser.test.ts
@@ -45,7 +48,7 @@ pnpm-workspace.yaml  the root package + playground/
 
 The waveform comes in layers, and each one is public. `audioInfo`, `peaks` and `columns` only compute, so you can draw the data your own way. `createWaveform` puts them together on a canvas. The custom element and the React component wrap `createWaveform`: they make a new one whenever `src`/`url` or the media changes, hand a new appearance to `setAppearance` and a new `readOnly` to `readOnly`, and pass on its `load`, `error` and `seek` events, the React component as `onLoad`, `onError` and `onSeek`.
 
-`load` comes once the whole stream is drawn, `error` when it can't be decoded. Unless a listener calls `preventDefault()`, the error is also reported like an uncaught one. React's `onError` takes it instead of the report.
+`load` comes once the whole stream is drawn, `error` when it can't be decoded. A VOD drawn before is drawn again from IndexedDB, after fetching only its playlists. If they changed, it's decoded again. Live streams aren't cached. Unless a listener calls `preventDefault()`, the error is also reported like an uncaught one. React's `onError` takes it instead of the report.
 
 The waveform is a `role="slider"` named "Seek". A press seeks the media to that spot, a drag keeps seeking while it moves, and the arrow keys step 5 s back or forward, Home and End go to the ends. Each one fires a cancelable `seek` with the `time` first, and the waveform sets `media.currentTime` only if no listener calls `preventDefault()`. That's for a player with its own seek API, or analytics. React's `onSeek` takes the seek, so the media isn't touched. `aria-valuetext` says where the media is, as "1:05 of 10:34". `readOnly` (the `readonly` attribute on the element) turns all of it off: the playhead still moves, but it's no slider, no Tab stop, and a touch scrolls the page again. Setting it doesn't decode again. `destroy()` stops the decode and removes what it appended, and no event comes after it. The element draws once `src` and `for` are both set. It looks the media element up by id at that moment, in its own document or shadow root, so the `<video>` has to be there by then. A `for` that doesn't name a `<video>` or `<audio>` throws. In React, `media` can be null until the ref is set, and the component waits for it.
 

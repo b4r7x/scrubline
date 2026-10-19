@@ -1,9 +1,16 @@
 import { beforeEach, expect, test } from 'vitest';
-import { page, userEvent } from 'vitest/browser';
+import { commands, page, userEvent } from 'vitest/browser';
 import { audioInfo } from '../core/audio/decode';
 import { createWaveform } from './create';
 import type { Waveform } from './types';
 import { styled } from './styled.fixture';
+
+declare module 'vitest/browser' {
+  interface BrowserCommands {
+    recordFetches: () => Promise<void>;
+    recordedFetches: () => Promise<string[]>;
+  }
+}
 
 const url = '/sine/separate/master.m3u8';
 const missing = '/missing/master.m3u8';
@@ -11,7 +18,11 @@ const missing = '/missing/master.m3u8';
 let container: HTMLElement;
 let media: HTMLVideoElement;
 
-beforeEach(() => {
+beforeEach(async () => {
+  // Nothing cached from an earlier test.
+  for (const { name } of await indexedDB.databases()) {
+    await new Promise((resolve) => (indexedDB.deleteDatabase(name!).onsuccess = resolve));
+  }
   document.body.innerHTML = '<video></video><div style="width: 640px"></div>';
   media = document.querySelector('video')!;
   media.currentTime = 3;
@@ -34,6 +45,22 @@ test('has the whole waveform drawn when load fires', async () => {
   expect(canvas.toDataURL()).toBe(atLoad);
 });
 
+test('draws a stream it has drawn before from its playlists alone', async () => {
+  const first = createWaveform({ container, media, url });
+  await new Promise((resolve) => first.addEventListener('load', resolve));
+  const drawn = container.querySelector('canvas')!.toDataURL();
+  first.destroy();
+
+  await commands.recordFetches();
+  const again = createWaveform({ container, media, url });
+  await new Promise((resolve) => again.addEventListener('load', resolve));
+
+  expect(container.querySelector('canvas')!.toDataURL()).toBe(drawn);
+  const fetched = (await commands.recordedFetches()).filter((path) => path.startsWith('/sine/'));
+  expect(fetched.length).toBeGreaterThan(0);
+  expect(fetched.filter((path) => !path.endsWith('.m3u8'))).toEqual([]);
+});
+
 test('keeps decoding while the page is busy', async () => {
   // Busy the way an app is: long tasks with a short break between them.
   const task = 100;
@@ -46,7 +73,8 @@ test('keeps decoding while the page is busy', async () => {
     }
   })();
   const start = performance.now();
-  const waveform = createWaveform({ container, media, url, readOnly: true });
+  // Not the stream the other files draw, which they could cache while this one runs.
+  const waveform = createWaveform({ container, media, url: '/sine/muxed/master.m3u8', readOnly: true });
   await new Promise((resolve) => waveform.addEventListener('load', resolve));
   busy = false;
 

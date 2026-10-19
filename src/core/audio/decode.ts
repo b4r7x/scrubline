@@ -13,18 +13,18 @@ import type { AudioChunk, AudioInfo } from './types';
 // Mediabunny asks for a segment only once it has read the one before, so each round trip adds up.
 const AHEAD = 4;
 
-function openInput(url: string): Input {
-  return new Input({ source: prefetchingSource(url), formats: HLS_FORMATS });
-}
-
 // Fetches the segments of a VOD playlist AHEAD at a time. Live playlists, byte ranges, init segments and keys
-// go through UrlSource, as Mediabunny would fetch them itself.
-function prefetchingSource(url: string): CustomPathedSource {
+// go through UrlSource, as Mediabunny would fetch them itself. version() gives the playlists read so far,
+// or undefined when one of them is live.
+function prefetchingSource(url: string): { source: CustomPathedSource; version: () => string | undefined } {
   const playlists = new Set<string>();
+  const read: string[] = [];
+  let live = false;
   const ahead = new Map<string, string[]>();
   const prefetched = new Map<string, Promise<ArrayBuffer>>();
 
-  function read(text: string, base: string): void {
+  function parse(text: string, base: string): void {
+    read.push(`${base}\n${text}`);
     const master = text.includes('#EXT-X-STREAM-INF');
     const uris: string[] = [];
     for (const line of text.split('\n')) {
@@ -37,7 +37,9 @@ function prefetchingSource(url: string): CustomPathedSource {
       for (const uri of uris) {
         playlists.add(uri);
       }
-    } else if (text.includes('#EXT-X-ENDLIST') && !text.includes('#EXT-X-BYTERANGE')) {
+    } else if (!text.includes('#EXT-X-ENDLIST')) {
+      live = true;
+    } else if (!text.includes('#EXT-X-BYTERANGE')) {
       uris.forEach((uri, i) => ahead.set(uri, uris.slice(i + 1, i + 1 + AHEAD)));
     }
   }
@@ -47,7 +49,7 @@ function prefetchingSource(url: string): CustomPathedSource {
     if (isRoot || playlists.has(href)) {
       const response = await fetchOk(href);
       const bytes = await response.arrayBuffer();
-      read(new TextDecoder().decode(bytes), response.url);
+      parse(new TextDecoder().decode(bytes), response.url);
       if (isRoot) {
         source.rootPath = response.url;
       }
@@ -70,7 +72,7 @@ function prefetchingSource(url: string): CustomPathedSource {
     prefetched.delete(href);
     return new BufferSource(await bytes);
   });
-  return source;
+  return { source, version: () => (live ? undefined : read.join('\n')) };
 }
 
 async function fetchOk(href: string): Promise<Response> {
@@ -92,12 +94,20 @@ async function audioTrack(input: Input, url: string): Promise<InputAudioTrack> {
   return track;
 }
 
-async function trackInfo(track: InputAudioTrack, url: string): Promise<AudioInfo> {
+async function trackDuration(track: InputAudioTrack, url: string): Promise<number> {
   const duration = await track.getDurationFromMetadata();
   if (duration === null) {
     throw new Error(`No duration in the playlists of ${url}`);
   }
-  return { duration, sampleRate: await track.getSampleRate(), channels: await track.getNumberOfChannels() };
+  return duration;
+}
+
+async function trackInfo(track: InputAudioTrack, url: string): Promise<AudioInfo> {
+  return {
+    duration: await trackDuration(track, url),
+    sampleRate: await track.getSampleRate(),
+    channels: await track.getNumberOfChannels(),
+  };
 }
 
 async function* samples(track: InputAudioTrack): AsyncGenerator<AudioChunk> {
@@ -115,7 +125,7 @@ async function* samples(track: InputAudioTrack): AsyncGenerator<AudioChunk> {
 
 /** Decodes the lowest-bitrate audio track of an HLS stream, yielding PCM chunks as they decode. */
 export async function* decodeAudio(url: string): AsyncGenerator<AudioChunk> {
-  const input = openInput(url);
+  const input = new Input({ source: prefetchingSource(url).source, formats: HLS_FORMATS });
   try {
     yield* samples(await audioTrack(input, url));
   } finally {
@@ -134,12 +144,19 @@ export async function audioInfo(url: string): Promise<AudioInfo> {
   }
 }
 
-// audioInfo and decodeAudio on one Input, so the playlists are fetched once; it closes when the chunks end.
-export async function openAudio(url: string): Promise<{ info: AudioInfo; chunks: AsyncGenerator<AudioChunk> }> {
-  const input = openInput(url);
+// The duration and decodeAudio on one Input, so the playlists are fetched once. The duration and version come
+// from the playlists alone, and the Input closes when the chunks end or on close().
+export async function openAudio(url: string): Promise<{
+  duration: number;
+  version: string | undefined;
+  chunks: AsyncGenerator<AudioChunk>;
+  close: () => void;
+}> {
+  const { source, version } = prefetchingSource(url);
+  const input = new Input({ source, formats: HLS_FORMATS });
   try {
     const track = await audioTrack(input, url);
-    const info = await trackInfo(track, url);
+    const duration = await trackDuration(track, url);
     async function* chunks(): AsyncGenerator<AudioChunk> {
       try {
         yield* samples(track);
@@ -147,7 +164,7 @@ export async function openAudio(url: string): Promise<{ info: AudioInfo; chunks:
         input.dispose();
       }
     }
-    return { info, chunks: chunks() };
+    return { duration, version: version(), chunks: chunks(), close: () => input.dispose() };
   } catch (error) {
     input.dispose();
     throw error;

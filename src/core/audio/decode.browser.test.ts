@@ -66,7 +66,7 @@ for (const [fixture, onlyFetched] of [
     expect(segments.length).toBeLessThanOrEqual(1);
   });
 
-  test(`reads the info and the audio of ${fixture} with one fetch of each playlist`, async () => {
+  test(`reads the duration and the audio of ${fixture} with one fetch of each playlist`, async () => {
     const start = performance.now();
     const audio = await openAudio(`/sine/${fixture}/master.m3u8`);
     let end = 0;
@@ -74,7 +74,7 @@ for (const [fixture, onlyFetched] of [
       end = chunk.timestamp + chunk.channels[0].length / chunk.sampleRate;
     }
 
-    expect(audio.info.duration).toBeCloseTo(end, 1);
+    expect(audio.duration).toBeCloseTo(end, 1);
     const playlists = fetched(start).filter((path) => path.endsWith('.m3u8'));
     expect(playlists.length).toBeGreaterThan(1);
     expect(playlists).toEqual([...new Set(playlists)]);

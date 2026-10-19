@@ -189,7 +189,10 @@ export function createWaveform({
       duration = message.duration;
     } else if ('data' in message) {
       secondsPerPeak = SAMPLES_PER_PEAK / message.sampleRate;
-      pairs.push(...message.data);
+      // A cached waveform comes in one batch, too long to spread into push.
+      for (const value of message.data) {
+        pairs.push(value);
+      }
       dirty = true;
     } else if ('error' in message) {
       fail(message.error);

@@ -21,7 +21,9 @@ Mock only what's outside the process: the network or the clock. Our own modules 
 
 Every change in `src/` starts with a test next to the file it tests. Vitest runs `*.test.ts` in Node and `*.browser.test.ts(x)` in Chromium, through Playwright. A test goes to the browser only when Node can't run the code: WebCodecs, `ErrorEvent`, `reportError`, the DOM, a canvas, real fetches of HLS segments. `decode.ts`, `create.ts`, `element.ts` and `react.tsx` are tested there. `peaks.ts` and `columns.ts` are plain math, so they stay in Node.
 
-A browser test imports the module and calls it, like a Node test. It fetches the fixtures from `/sine/…`, which the test server serves from `fixtures/`. To check what a call fetched, it reads `performance.getEntriesByType('resource')`, as `decode.browser.test.ts` does.
+A browser test imports the module and calls it, like a Node test. It fetches the fixtures from `/sine/…`, which the test server serves from `fixtures/`. To check what a call fetched, it reads `performance.getEntriesByType('resource')`, as `decode.browser.test.ts` does. The waveform fetches from a worker, which that list doesn't show. So `create.browser.test.ts` uses `commands.recordFetches()` and `commands.recordedFetches()`, two commands in `vite.config.ts` that list what Playwright saw the page fetch, the worker included.
+
+The waveform caches its peaks in IndexedDB, and all the test files share it. `create.browser.test.ts` deletes it before each test. A test that has to decode should use a stream the other files don't draw, or one of them could cache it while the test runs.
 
 When nobody calls `preventDefault()` on an `error` event, the error is reported, and Vitest fails the run on any reported error. A test that wants the report adds its own `error` listener on `window` and removes it at the end.
 

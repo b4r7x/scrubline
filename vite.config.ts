@@ -1,5 +1,8 @@
 import { playwright } from '@vitest/browser-playwright';
+import type { Page } from 'playwright';
 import { defineConfig } from 'vitest/config';
+
+const fetches = new WeakMap<Page, string[]>();
 
 export default defineConfig({
   root: 'playground',
@@ -27,6 +30,16 @@ export default defineConfig({
             // The default 414 px would cut off the 640 px canvas.
             viewport: { width: 1280, height: 720 },
             instances: [{ browser: 'chromium' }],
+            // The page's resource timing misses what a worker fetches, and Playwright sees it.
+            commands: {
+              recordFetches: ({ page }) => {
+                if (!fetches.has(page)) {
+                  page.on('request', (request) => fetches.get(page)!.push(new URL(request.url()).pathname));
+                }
+                fetches.set(page, []);
+              },
+              recordedFetches: ({ page }) => fetches.get(page),
+            },
             // No test file name in the path, so all three share one picture.
             expect: {
               toMatchScreenshot: {
