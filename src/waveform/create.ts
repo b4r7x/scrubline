@@ -53,6 +53,8 @@ export function createWaveform({
   let secondsPerPeak = 0;
   let duration = 0;
   let stopped = false;
+  // Batches come one per audio frame; drawing each would redraw the whole waveform thousands of times.
+  let dirty = false;
   let readOnly = false;
   // The whole second aria-valuenow was last set to, so a frame writes ARIA only when it changes.
   let second = -1;
@@ -190,7 +192,7 @@ export function createWaveform({
         }
         secondsPerPeak = SAMPLES_PER_PEAK / batch.sampleRate;
         pairs.push(...batch.data);
-        render();
+        dirty = true;
       }
     } catch (error) {
       if (!stopped) {
@@ -200,6 +202,8 @@ export function createWaveform({
       return;
     }
     if (!stopped) {
+      // Now, not on the next frame: load means drawn, and a hidden tab runs no frames.
+      render();
       waveform.dispatchEvent(new Event('load'));
     }
   }
@@ -215,6 +219,10 @@ export function createWaveform({
   function frame(): void {
     if (stopped) {
       return;
+    }
+    if (dirty) {
+      dirty = false;
+      render();
     }
     if (duration > 0) {
       const x = Math.floor((media.currentTime / duration) * canvas.width);

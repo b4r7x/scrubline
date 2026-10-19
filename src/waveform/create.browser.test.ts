@@ -24,6 +24,15 @@ test('draws the sine with the playhead at the media time', async () => {
   await expect.element(page.elementLocator(container)).toMatchScreenshot('sine');
 });
 
+test('has the whole waveform drawn when load fires', async () => {
+  const waveform = createWaveform({ container, media, url });
+  const canvas = container.querySelector('canvas')!;
+  const atLoad = await new Promise((resolve) => waveform.addEventListener('load', () => resolve(canvas.toDataURL())));
+  await new Promise(requestAnimationFrame);
+
+  expect(canvas.toDataURL()).toBe(atLoad);
+});
+
 test('replaces its appearance, changes part of it, and follows the CSS variables of its container', async () => {
   const waveform = createWaveform({ container, media, url, appearance: { gain: 0.1 } });
   await new Promise((resolve) => waveform.addEventListener('load', resolve));
