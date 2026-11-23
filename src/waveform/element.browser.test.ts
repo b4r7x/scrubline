@@ -23,6 +23,19 @@ test('draws the sine with the playhead of the <video> it is for, found next to i
   await expect.element(page.elementLocator(waveform)).toMatchScreenshot('sine');
 });
 
+test('decodes in the worker it is given after it started drawing', async () => {
+  container.innerHTML = `<scrubline-waveform src="${url}" for="player"></scrubline-waveform>`;
+  const waveform = container.querySelector('scrubline-waveform')!;
+  let made = 0;
+  waveform.worker = () => {
+    made++;
+    return new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' });
+  };
+  await new Promise((resolve) => waveform.addEventListener('load', resolve));
+
+  expect(made).toBe(1);
+});
+
 test('lets CSS style its playhead', async () => {
   container.innerHTML = `
     <style>scrubline-waveform::part(playhead) { box-shadow: 0 0 0 2px gold }</style>

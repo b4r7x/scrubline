@@ -1,7 +1,8 @@
 import { type Bar, bars } from './bars';
 import { columns } from './columns';
 import type { FullAppearance, Paint, Waveform, WaveformAppearance, WaveformOptions } from './types';
-import type { Message, Request } from './worker';
+import type { Message } from './load';
+import type { Request } from './worker';
 
 const SAMPLES_PER_PEAK = 480;
 const SEEK_STEP = 5;
@@ -20,6 +21,7 @@ export function createWaveform({
   url,
   appearance: initial = {},
   readOnly: initialReadOnly = false,
+  worker: makeWorker,
 }: WaveformOptions): Waveform {
   // The media can run a little past the audio, and the playhead with it.
   const root = document.createElement('div');
@@ -95,7 +97,7 @@ export function createWaveform({
     }
     destroy() {
       stopped = true;
-      worker.terminate();
+      worker?.terminate();
       root.remove();
     }
   })();
@@ -183,9 +185,7 @@ export function createWaveform({
     return span;
   }
 
-  // Once terminated, by destroy() or here, it sends nothing more.
-  const worker = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' });
-  worker.onmessage = ({ data: message }: MessageEvent<Message>) => {
+  function receive(message: Message): void {
     if ('duration' in message) {
       duration = message.duration;
     } else if ('data' in message) {
@@ -198,17 +198,15 @@ export function createWaveform({
     } else if ('error' in message) {
       fail(message.error);
     } else {
-      worker.terminate();
+      worker?.terminate();
       // Now, not on the next frame: load means drawn, and a hidden tab runs no frames.
       render();
       waveform.dispatchEvent(new Event('load'));
     }
-  };
-  // A script that fails to load fires a plain Event, with no message to pass on.
-  worker.onerror = () => fail(new Error(`The waveform's worker didn't start`));
+  }
 
   function fail(error: unknown): void {
-    worker.terminate();
+    worker?.terminate();
     stopped = true;
     dispatchError(waveform, error);
   }
@@ -250,8 +248,37 @@ export function createWaveform({
     requestAnimationFrame(frame);
   }
 
-  // The worker's location is its script, so a relative URL is resolved here.
-  worker.postMessage({ url: new URL(url, document.baseURI).href, samplesPerPeak: SAMPLES_PER_PEAK } satisfies Request);
+  async function decodeOnPage(href: string): Promise<void> {
+    try {
+      // Not imported up top, so a page that plugs in the worker doesn't load Mediabunny.
+      const { loadPeaks } = await import('./load');
+      for await (const message of loadPeaks(href, SAMPLES_PER_PEAK)) {
+        // Leaving the loop ends the decode.
+        if (stopped) {
+          return;
+        }
+        receive(message);
+      }
+    } catch (error) {
+      // The chunk with the decoding didn't load, or drawing what came threw.
+      if (!stopped) {
+        fail(error);
+      }
+    }
+  }
+
+  // The worker's location is its script, so a relative URL is resolved here, and both ways cache under one key.
+  const href = new URL(url, document.baseURI).href;
+  // Once terminated, by destroy() or on load or error, it sends nothing more.
+  const worker = makeWorker?.();
+  if (worker) {
+    worker.onmessage = ({ data }: MessageEvent<Message>) => receive(data);
+    // A script that fails to load fires a plain Event, with no message to pass on.
+    worker.onerror = () => fail(new Error(`The waveform's worker didn't start`));
+    worker.postMessage({ url: href, samplesPerPeak: SAMPLES_PER_PEAK } satisfies Request);
+  } else {
+    decodeOnPage(href);
+  }
   requestAnimationFrame(frame);
   return waveform;
 }

@@ -14,6 +14,7 @@ declare module 'vitest/browser' {
 
 const url = '/sine/separate/master.m3u8';
 const missing = '/missing/master.m3u8';
+const worker = () => new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' });
 
 let container: HTMLElement;
 let media: HTMLVideoElement;
@@ -29,8 +30,11 @@ beforeEach(async () => {
   container = document.querySelector('div')!;
 });
 
-test('draws the sine with the playhead at the media time', async () => {
-  const waveform = createWaveform({ container, media, url });
+test.each([
+  ['on the page', undefined],
+  ['in a worker', worker],
+])('draws the sine with the playhead at the media time, decoding %s', async (_, worker) => {
+  const waveform = createWaveform({ container, media, url, worker });
   await new Promise((resolve) => waveform.addEventListener('load', resolve));
 
   await expect.element(page.elementLocator(container)).toMatchScreenshot('sine');
@@ -61,7 +65,7 @@ test('draws a stream it has drawn before from its playlists alone', async () => 
   expect(fetched.filter((path) => !path.endsWith('.m3u8'))).toEqual([]);
 });
 
-test('keeps decoding while the page is busy', async () => {
+test('keeps decoding in a worker while the page is busy', async () => {
   // Busy the way an app is: long tasks with a short break between them.
   const task = 100;
   let busy = true;
@@ -74,7 +78,7 @@ test('keeps decoding while the page is busy', async () => {
   })();
   const start = performance.now();
   // Not the stream the other files draw, which they could cache while this one runs.
-  const waveform = createWaveform({ container, media, url: '/sine/muxed/master.m3u8', readOnly: true });
+  const waveform = createWaveform({ container, media, url: '/sine/muxed/master.m3u8', readOnly: true, worker });
   await new Promise((resolve) => waveform.addEventListener('load', resolve));
   busy = false;
 

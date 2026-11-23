@@ -36,7 +36,7 @@ Output formats must be standard so the library can replace a server-side step wi
 1. Master playlist → pick the **lowest-quality rendition** for thumbnails and the **separate audio rendition** for the waveform (we assume our playlists have both — to be confirmed).
 2. Thumbnails: keyframe timestamps → decode only those → compose the sprite on an `OffscreenCanvas`.
 3. Waveform: decode audio → min/max per bucket.
-4. Everything in a Web Worker, results streamed (first thumbnails after ~1 s).
+4. Results streamed (first thumbnails after ~1 s). The waveform decodes on the page's thread unless you plug in its Web Worker, `scrubline/worker` (see [docs/worker.md](docs/worker.md)).
 5. Live: incremental per new segment.
 
 Demux + decode: **Mediabunny** (MPL-2.0) + WebCodecs. All code touching Mediabunny lives in `src/core/audio/`, so it can later be swapped for our own demuxer without changing the API.

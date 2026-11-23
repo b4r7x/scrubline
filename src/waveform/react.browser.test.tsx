@@ -31,6 +31,19 @@ test('draws with the appearance it is given', async () => {
   await expect.element(page.elementLocator(container)).toMatchScreenshot('styled');
 });
 
+test('decodes in the worker it is given', async () => {
+  let made = 0;
+  const worker = () => {
+    made++;
+    return new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' });
+  };
+  await new Promise<void>((resolve) =>
+    createRoot(container).render(<Waveform url={url} media={media} worker={worker} onLoad={resolve} />),
+  );
+
+  expect(made).toBe(1);
+});
+
 test('passes a seek to onSeek instead of seeking the media', async () => {
   let time: number | undefined;
   await new Promise<void>((resolve) =>

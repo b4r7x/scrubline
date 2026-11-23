@@ -17,6 +17,7 @@ class WaveformElement extends HTMLElement {
   #connected = false;
   #waveform: Waveform | null = null;
   #appearance: WaveformAppearance = {};
+  #worker: (() => Worker) | undefined;
 
   constructor() {
     super();
@@ -59,9 +60,21 @@ class WaveformElement extends HTMLElement {
     this.#waveform?.setAppearance(value);
   }
 
+  /** As in createWaveform. Not reflected to an attribute. Setting it draws the waveform again. */
+  get worker(): (() => Worker) | undefined {
+    return this.#worker;
+  }
+
+  set worker(value: (() => Worker) | undefined) {
+    this.#worker = value;
+    if (this.#connected) {
+      this.#draw();
+    }
+  }
+
   connectedCallback(): void {
     // A property set before the upgrade shadows the setter, so it's set again through it.
-    for (const name of ['src', 'htmlFor', 'readOnly', 'appearance'] as const) {
+    for (const name of ['src', 'htmlFor', 'readOnly', 'appearance', 'worker'] as const) {
       if (Object.hasOwn(this, name)) {
         const value = this[name];
         Reflect.deleteProperty(this, name);
@@ -104,6 +117,7 @@ class WaveformElement extends HTMLElement {
       url: this.src,
       appearance: this.#appearance,
       readOnly: this.readOnly,
+      worker: this.#worker,
     });
     this.#waveform.addEventListener('load', () => this.dispatchEvent(new Event('load')));
     this.#waveform.addEventListener('error', (event) => {

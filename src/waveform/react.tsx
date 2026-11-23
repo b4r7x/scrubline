@@ -3,15 +3,16 @@ import { createWaveform } from './create';
 import type { SeekEvent, Waveform as WaveformInstance, WaveformProps } from './types';
 
 /** createWaveform as a React component, recreated when `url` or `media` changes and destroyed on unmount. */
-export function Waveform({ url, media, appearance, readOnly = false, onLoad, onError, onSeek }: WaveformProps) {
+export function Waveform({ url, media, appearance, readOnly = false, worker, onLoad, onError, onSeek }: WaveformProps) {
   const container = useRef<HTMLDivElement>(null);
   const [waveform, setWaveform] = useState<WaveformInstance | null>(null);
 
+  // Leaves worker out, so an inline function doesn't recreate the waveform on every render.
   useEffect(() => {
     if (container.current === null || media === null) {
       return;
     }
-    const created = createWaveform({ container: container.current, media, url });
+    const created = createWaveform({ container: container.current, media, url, worker });
     setWaveform(created);
     return () => created.destroy();
   }, [url, media]);

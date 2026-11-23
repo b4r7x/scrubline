@@ -1,4 +1,6 @@
+/// <reference types="vite/client" />
 import { createWaveform, type Paint, type Waveform, type WaveformAppearance } from 'scrubline';
+import ScrublineWorker from 'scrubline/worker?worker';
 
 const rectified: Paint = { direction: 'horizontal', stops: [[0, '#3a6'], [1, '#36a']] };
 const presets: Record<string, WaveformAppearance> = {
@@ -28,26 +30,59 @@ const presets: Record<string, WaveformAppearance> = {
   },
 };
 
-export function attachWaveform(url: string, root: HTMLElement, video: HTMLVideoElement): Waveform {
+// Kept across streams, so both ways can be timed on each.
+let inWorker = true;
+
+export function attachWaveform(url: string, root: HTMLElement, video: HTMLVideoElement): () => void {
   const el = document.createElement('p');
-  el.textContent = 'Waveform: decoding…';
   const select = document.createElement('select');
   for (const name of Object.keys(presets)) {
     select.append(new Option(name));
   }
+  const worker = document.createElement('input');
+  worker.type = 'checkbox';
+  worker.checked = inWorker;
+  const label = document.createElement('label');
+  label.append(worker, ' Decode in a worker');
+  // A stream drawn before comes from IndexedDB in a fraction of a second, either way.
+  const forget = document.createElement('button');
+  forget.type = 'button';
+  forget.textContent = 'Clear cache and redraw';
   const container = document.createElement('div');
   container.style.width = `${video.width}px`;
-  root.append(el, select, container);
+  root.append(el, select, label, forget, container);
 
-  const started = performance.now();
-  const waveform = createWaveform({ container, media: video, url });
+  let waveform: Waveform;
+  function draw(): void {
+    el.textContent = 'Waveform: decoding…';
+    const way = inWorker ? 'in a worker' : 'on the page';
+    const started = performance.now();
+    waveform = createWaveform({
+      container,
+      media: video,
+      url,
+      appearance: presets[select.value],
+      worker: inWorker ? () => new ScrublineWorker() : undefined,
+    });
+    waveform.addEventListener('load', () => {
+      el.textContent = `Waveform: drawn ${way} in ${((performance.now() - started) / 1000).toFixed(1)} s`;
+    });
+    waveform.addEventListener('error', (event) => {
+      event.preventDefault();
+      el.textContent = `Waveform: ${event.error.message}`;
+    });
+  }
+
   select.addEventListener('change', () => waveform.setAppearance(presets[select.value]));
-  waveform.addEventListener('load', () => {
-    el.textContent = `Waveform: drawn in ${((performance.now() - started) / 1000).toFixed(1)} s`;
+  worker.addEventListener('change', () => {
+    inWorker = worker.checked;
+    waveform.destroy();
+    draw();
   });
-  waveform.addEventListener('error', (event) => {
-    event.preventDefault();
-    el.textContent = `Waveform: ${event.error.message}`;
+  forget.addEventListener('click', () => {
+    waveform.destroy();
+    indexedDB.deleteDatabase('scrubline').onsuccess = draw;
   });
-  return waveform;
+  draw();
+  return () => waveform.destroy();
 }

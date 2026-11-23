@@ -65,6 +65,12 @@ export type WaveformOptions = {
   appearance?: WaveformAppearance;
   /** Shows the playhead but takes no seek. @default false */
   readOnly?: boolean;
+  /**
+   * Makes a worker from `scrubline/worker` to decode and compute the peaks off the page's thread.
+   * Called once per waveform, which terminates the worker on load, error or destroy(). Without it,
+   * that work runs on the page's thread. See docs/worker.md.
+   */
+  worker?: () => Worker;
 };
 
 /** Fired before the waveform sets the media's currentTime to `time`. preventDefault() stops that. */
@@ -130,4 +136,6 @@ export type WaveformProps = {
   onSeek?: (time: number) => void;
   /** Shows the playhead but takes no seek. Changing it doesn't recreate the waveform. @default false */
   readOnly?: boolean;
+  /** As in createWaveform. Taken when the waveform is created, so a new function doesn't recreate it. */
+  worker?: () => Worker;
 };

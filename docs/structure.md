@@ -8,7 +8,7 @@ src/                 the library
       decode.ts      decodeAudio(url): picks the audio track, yields decoded PCM chunks
                      audioInfo(url): that track's duration, sample rate and channels, without decoding
                      openAudio(url): the duration and the chunks from one read of the playlists, with those playlists as the
-                     version of a VOD, for the waveform's worker
+                     version of a VOD, for the waveform
       decode.browser.test.ts
       prefetch.ts    the source decode.ts reads through: fetches a VOD's segments 4 ahead and keeps the playlists it read
       types.ts       AudioChunk, AudioInfo
@@ -22,19 +22,22 @@ src/                 the library
     columns.test.ts
     bars.ts          bars(columns, appearance): where each bar goes on the canvas, for align, minHeight, normalize and gain
     bars.test.ts
-    worker.ts        decodes and computes the peaks off the page's thread, posting the duration, the batches and done or the error;
+    load.ts          loadPeaks(url, samplesPerPeak): yields the duration, the batches and done or the error, for create.ts or worker.ts;
                      takes the peaks from cache.ts instead when the version matches
+    worker.ts        the worker (`scrubline/worker`): posts what loadPeaks yields, off the page's thread
     cache.ts         the peaks of a VOD in IndexedDB, one entry per URL and samplesPerPeak, with the version they were computed from
-    create.ts        createWaveform({ container, media, url, appearance, readOnly }): a canvas that fills in while worker.ts decodes, the played part and the playhead over it,
+    create.ts        createWaveform({ container, media, url, appearance, readOnly, worker }): a canvas that fills in while load.ts decodes, on the page
+                     or in the worker given, the played part and the playhead over it,
                      a slider that seeks the media; an EventTarget that fires load, error or seek, setAppearance(), readOnly and destroy()
     create.browser.test.ts
+    create.csp.browser.test.ts  draws where the page may not start workers, in a file of its own
     styled.fixture.ts  the appearance the styled screenshot is drawn with, shared by the browser tests
     element.ts       <scrubline-waveform src for readonly>: createWaveform as a custom element (`scrubline/element`) in a shadow root,
-                     drawn again when src or for changes, restyled through its appearance property,
+                     drawn again when src, for or its worker property changes, restyled through its appearance property,
                      with load and error events like <img>, and seek
     element.browser.test.ts
-    element.upgrade.browser.test.ts  src, for and appearance set before the element is defined, in a file of its own
-    react.tsx        <Waveform url media appearance readOnly onLoad onError onSeek>: createWaveform as a React component (`scrubline/react`)
+    element.upgrade.browser.test.ts  src, for, appearance and worker set before the element is defined, in a file of its own
+    react.tsx        <Waveform url media appearance readOnly worker onLoad onError onSeek>: createWaveform as a React component (`scrubline/react`)
     react.browser.test.tsx
     types.ts         PeakBatch, WaveformAppearance and FullAppearance with Paint and Gradient, WaveformOptions, Waveform and its events with SeekEvent, WaveformProps
 playground/          dev page: hls.js player + the waveform of its audio; its own package
@@ -45,8 +48,9 @@ fixtures/            small HLS streams made by ffmpeg, served at / by the playgr
 screenshots/         the pictures the waveform tests compare against: sine (the defaults), styled, restyled, playhead-css
 docs/
   appearance.md      the appearance options, their defaults and the CSS variables
+  worker.md          when to plug in the worker and how to start it with each bundler
 streams.json         test streams (label + URL): the two public ones and the two fixtures
-package.json         the scrubline package; `exports` has `scrubline`, `scrubline/element` and `scrubline/react`
+package.json         the scrubline package; `exports` has `scrubline`, `scrubline/element`, `scrubline/react` and `scrubline/worker`
 pnpm-workspace.yaml  the root package + playground/
 ```
 
@@ -58,7 +62,9 @@ The waveform comes in layers, and each one is public. `audioInfo`, `peaks` and `
 
 The waveform is a `role="slider"` named "Seek". A press seeks the media to that spot, a drag keeps seeking while it moves, and the arrow keys step 5 s back or forward, Home and End go to the ends. Each one fires a cancelable `seek` with the `time` first, and the waveform sets `media.currentTime` only if no listener calls `preventDefault()`. That's for a player with its own seek API, or analytics. React's `onSeek` takes the seek, so the media isn't touched. `aria-valuetext` says where the media is, as "1:05 of 10:34". `readOnly` (the `readonly` attribute on the element) turns all of it off: the playhead still moves, but it's no slider, no Tab stop, and a touch scrolls the page again. Setting it doesn't decode again. `destroy()` stops the decode and removes what it appended, and no event comes after it. The element draws once `src` and `for` are both set. It looks the media element up by id at that moment, in its own document or shadow root, so the `<video>` has to be there by then. A `for` that doesn't name a `<video>` or `<audio>` throws. In React, `media` can be null until the ref is set, and the component waits for it.
 
-The custom element and React have their own entry points. Defining `<scrubline-waveform>` is a side effect, and `sideEffects` in `package.json` names only `element.ts`, so an app that imports just `scrubline` gets no element. Nor does it pull in React, which is an optional peer dependency. A Vite build of an app that imports only `peaks` has none of the drawing code in it.
+The custom element and React have their own entry points. Defining `<scrubline-waveform>` is a side effect, and `sideEffects` in `package.json` names only `element.ts` and `worker.ts`, so an app that imports just `scrubline` gets no element. Nor does it pull in React, which is an optional peer dependency. A Vite build of an app that imports only `peaks` has none of the drawing code in it.
+
+The worker is an entry point too, `scrubline/worker`, which the app starts itself and hands to the waveform as `worker`. The library never starts one on its own, so it needs nothing from the bundler. Without it, `create.ts` loads `load.ts` with `import()`, and with it that chunk, Mediabunny included, is never fetched. More in [worker.md](worker.md).
 
 ## How we keep it
 
@@ -91,12 +97,13 @@ playground/
     audio/
       attach.ts          audioInfo from scrubline: duration, sample rate, channels
     waveform/
-      attach.ts          createWaveform from scrubline under the player, following its playback, with a select of appearance presets
+      attach.ts          createWaveform from scrubline under the player, following its playback, with a select of appearance presets,
+                         a checkbox for the worker from scrubline/worker and a button that clears the cache, to time both ways
 ```
 
 ### Rules
 
-A feature is one panel. Its `attach.ts` exports `attachX(url, root)`, plus the `<video>` if the panel follows playback, as the waveform does. That function builds the panel's DOM and keeps its state in a closure. Loading a new URL destroys the old `Hls`, clears `#panels` and attaches everything again, so there's no reset code. A panel that keeps working after it's drawn returns something `main.ts` can destroy on the next load, the way the waveform returns its `Waveform`.
+A feature is one panel. Its `attach.ts` exports `attachX(url, root)`, plus the `<video>` if the panel follows playback, as the waveform does. That function builds the panel's DOM and keeps its state in a closure. Loading a new URL destroys the old `Hls`, clears `#panels` and attaches everything again, so there's no reset code. A panel that keeps working after it's drawn returns something `main.ts` can destroy on the next load, the way the waveform returns a function that destroys its `Waveform`.
 
 A feature only gets the folders it needs: `components/` for DOM, `utils/` for plain logic, `types.ts` for its types.
 

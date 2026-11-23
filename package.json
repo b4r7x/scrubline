@@ -20,10 +20,12 @@
   "exports": {
     ".": "./src/index.ts",
     "./element": "./src/waveform/element.ts",
-    "./react": "./src/waveform/react.tsx"
+    "./react": "./src/waveform/react.tsx",
+    "./worker": "./src/waveform/worker.ts"
   },
   "sideEffects": [
-    "./src/waveform/element.ts"
+    "./src/waveform/element.ts",
+    "./src/waveform/worker.ts"
   ],
   "dependencies": {
     "mediabunny": "^1.61.6"
