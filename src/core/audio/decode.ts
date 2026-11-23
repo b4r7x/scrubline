@@ -60,8 +60,7 @@ export async function audioInfo(url: string): Promise<AudioInfo> {
   }
 }
 
-// The duration and decodeAudio on one Input, so the playlists are fetched once. The duration and version come
-// from the playlists alone, and the Input closes when the chunks end or on close().
+// decodeAudio and the duration on one Input, so each playlist is fetched once; the duration and version need no segment.
 export async function openAudio(url: string): Promise<{
   duration: number;
   version: string | undefined;

@@ -34,8 +34,7 @@ export async function* computePeaks(
 
 type Bucket = { min: number; max: number; count: number };
 
-// Not in the generator: Firefox and Safari run loops in an async generator several times slower.
-// The channels are summed one at a time, not frame by frame, which is about twice as fast again.
+// Outside the generator, where Firefox and Safari loop several times slower; channel by channel, twice as fast again.
 function bucketPairs(channels: Float32Array[], sums: Float64Array, bucket: Bucket, samplesPerPeak: number): number[] {
   const length = channels[0].length;
   sums.fill(0, 0, length);

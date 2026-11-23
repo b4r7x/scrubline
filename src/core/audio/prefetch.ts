@@ -4,9 +4,7 @@ import { readPlaylist } from '../hls/playlist';
 // Mediabunny asks for a segment only once it has read the one before, so each round trip adds up.
 const AHEAD = 4;
 
-// Fetches the segments of a VOD playlist AHEAD at a time. Live playlists, byte ranges, init segments and keys
-// go through UrlSource, as Mediabunny would fetch them itself. version() gives the playlists read so far,
-// or undefined when one of them is live.
+// Fetches a VOD's segments AHEAD at a time; live playlists, byte ranges, init segments and keys go through UrlSource.
 export function prefetchingSource(url: string): { source: CustomPathedSource; version: () => string | undefined } {
   const playlists = new Set<string>();
   const read: string[] = [];
