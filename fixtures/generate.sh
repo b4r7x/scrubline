@@ -1,8 +1,9 @@
 #!/bin/sh
-# Generates the HLS fixtures: 6 s of a 440 Hz sine (amplitude 0.5, stereo, 48 kHz)
+# Generates the HLS fixtures with ffmpeg and audiowaveform: 6 s of a 440 Hz sine (amplitude 0.5, stereo, 48 kHz)
 # over a test pattern, packaged like the two real example streams.
-#   sine/separate/  like Shaka: fMP4, 3 video-only variants + one audio rendition
-#   sine/muxed/     like Mux: TS, 3 variants with muxed audio, lowest bandwidth not listed first
+#   sine/separate/     like Shaka: fMP4, 3 video-only variants + one audio rendition
+#   sine/muxed/        like Mux: TS, 3 variants with muxed audio, lowest bandwidth not listed first
+#   sine/*/peaks.json  audiowaveform's peaks of the audio peaks() decodes there, for peaks.browser.test.ts
 set -eu
 cd "$(dirname "$0")"
 
@@ -42,3 +43,10 @@ mkdir -p sine/separate sine/muxed
     -var_stream_map "v:0,a:0,name:180p v:1,a:1,name:90p v:2,a:2,name:360p" \
     "%v/playlist.m3u8"
 )
+
+# The rendition peaks() decodes: the audio one, and in the muxed stream the lowest variant.
+for rendition in separate/audio muxed/90p; do
+  ffmpeg -loglevel error -i "sine/$rendition/playlist.m3u8" -map 0:a -c:a pcm_s16le sine/peaks.wav
+  audiowaveform -q -i sine/peaks.wav -o "sine/${rendition%/*}/peaks.json" -z 480 -b 16
+  rm sine/peaks.wav
+done

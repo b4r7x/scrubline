@@ -16,9 +16,10 @@ src/                 the library
       playlist.ts    readPlaylist(text, base): what a playlist lists, and whether it's live or in byte ranges, for prefetch.ts
       playlist.test.ts
   waveform/
-    data/            what `scrubline` exports that only computes and draws nothing; tested in Node
+    data/            what `scrubline` exports that only computes and draws nothing; tested in Node, `peaks()` in Chromium
       peaks.ts       peaks(url, samplesPerPeak): min/max pairs as audiowaveform makes them, in batches with the sample rate
       peaks.test.ts
+      peaks.browser.test.ts  peaks() on both fixtures against audiowaveform's peaks.json
       columns.ts     columns(pairs, secondsPerPeak, duration, width): one min/max per pixel column
       columns.test.ts
     load/            decodes, computes and caches the peaks, on the page's thread or in the worker
@@ -51,9 +52,10 @@ src/                 the library
     types.ts         PeakBatch, WaveformAppearance and FullAppearance with Paint and Gradient, WaveformOptions, Waveform and its events with SeekEvent, WaveformProps
 playground/          dev page: hls.js player + the waveform of its audio; its own package
 fixtures/            small HLS streams made by ffmpeg, served at / by the playground and the browser tests
-  generate.sh        rebuilds them (pnpm fixtures)
+  generate.sh        rebuilds them with ffmpeg and audiowaveform (pnpm fixtures)
   sine/separate/     like the Shaka stream: fMP4, 3 video variants + one audio rendition
   sine/muxed/        like the Mux stream: TS, 3 variants with muxed audio
+  sine/*/peaks.json  audiowaveform's peaks of the audio the library decodes in that stream
 screenshots/         the pictures the waveform tests compare against: sine (the defaults), styled, restyled, playhead-css
 docs/
   appearance.md      the appearance options, their defaults and the CSS variables

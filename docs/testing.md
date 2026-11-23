@@ -21,7 +21,7 @@ What a test calls is a module's exports, and that module doesn't have to be one 
 
 ## Node first, the browser when Node can't
 
-Every change in `src/` starts with a test next to the file it tests. Vitest runs `*.test.ts` in Node and `*.browser.test.ts(x)` in Chromium, through Playwright. A test goes to the browser only when Node can't run the code: WebCodecs, `ErrorEvent`, `reportError`, the DOM, a canvas, real fetches of HLS segments. `decode.ts`, `create.ts`, `element.ts` and `react.tsx` are tested there. `peaks.ts`, `columns.ts`, `bars.ts`, `appearance.ts`, `slider.ts` and `playlist.ts` are plain logic, so they stay in Node.
+Every change in `src/` starts with a test next to the file it tests. Vitest runs `*.test.ts` in Node and `*.browser.test.ts(x)` in Chromium, through Playwright. A test goes to the browser only when Node can't run the code: WebCodecs, `ErrorEvent`, `reportError`, the DOM, a canvas, real fetches of HLS segments. `decode.ts`, `create.ts`, `element.ts`, `react.tsx` and `peaks()` are tested there. `computePeaks` in `peaks.ts`, `columns.ts`, `bars.ts`, `appearance.ts`, `slider.ts` and `playlist.ts` are plain logic, so they stay in Node.
 
 A browser test imports the module and calls it, like a Node test. It fetches the fixtures from `/sine/…`, which the test server serves from `fixtures/`. To check what a call fetched, it reads `performance.getEntriesByType('resource')`, as `decode.browser.test.ts` does. A waveform given a worker fetches from it, which that list doesn't show. For that, `commands.recordFetches()` and `commands.recordedFetches()` in `vite.config.ts` list what Playwright saw the page fetch, the worker included. `create.browser.test.ts` checks with them what a cached waveform fetches.
 
@@ -37,7 +37,7 @@ Seeking is tested the way a user does it. The test finds the waveform with `page
 
 ## Fixtures
 
-Tests use the streams in `fixtures/sine/`, not the public ones. Both start from the same 6 s of a 440 Hz sine at amplitude 0.5, so the expected result is known up front. They aren't encoded the same, though. `separate` has its audio at 128k. `muxed` gets picked at its lowest variant, which carries 64k audio. So results from the two should be close, not equal: compare with a tolerance. The 64k one overshoots to a peak of 0.7, so `decode.browser.test.ts` checks the RMS (0.5 / √2) instead of the peak.
+Tests use the streams in `fixtures/sine/`, not the public ones. Both start from the same 6 s of a 440 Hz sine at amplitude 0.5, so the expected result is known up front. They aren't encoded the same, though. `separate` has its audio at 128k. `muxed` gets picked at its lowest variant, which carries 64k audio. So results from the two should be close, not equal: compare with a tolerance. The 64k one overshoots to a peak of 0.7, so `decode.browser.test.ts` checks the RMS (0.5 / √2) instead of the peak. Next to each master, `peaks.json` is what audiowaveform makes of the rendition the library decodes there, through ffmpeg to a 16-bit WAV, at 480 samples per peak. `peaks.browser.test.ts` checks `peaks()` against it value by value, within two 16-bit steps: ffmpeg rounds each channel to 16 bits before audiowaveform averages them.
 
 ## The playground isn't tested
 
