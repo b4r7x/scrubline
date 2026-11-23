@@ -41,8 +41,9 @@ src/                 the library
                      with load and error events like <img>, and seek
       element.browser.test.ts
       element.upgrade.browser.test.ts  src, for, appearance and worker set before the element is defined, in a file of its own
-    react.tsx        <Waveform url media appearance readOnly worker onLoad onError onSeek>: createWaveform as a React component (`scrubline/react`)
-    react.browser.test.tsx
+    react/           the React component, `scrubline/react`
+      react.tsx      <Waveform url media appearance readOnly worker onLoad onError onSeek>: createWaveform as a React component
+      react.browser.test.tsx
     types.ts         PeakBatch, WaveformAppearance and FullAppearance with Paint and Gradient, WaveformOptions, Waveform and its events with SeekEvent, WaveformProps
 playground/          dev page: hls.js player + the waveform of its audio; its own package
 fixtures/            small HLS streams made by ffmpeg, served at / by the playground and the browser tests
@@ -60,7 +61,7 @@ pnpm-workspace.yaml  the root package + playground/
 
 `src/thumbnails/` doesn't exist yet. Neither do the `scrubline/waveform` and `scrubline/thumbnails` entry points.
 
-The waveform comes in layers, and each one is public. `audioInfo`, `peaks` and `columns` only compute, so you can draw the data your own way. `createWaveform` puts them together on a canvas. The custom element and the React component wrap `createWaveform`: they make a new one whenever `src`/`url` or the media changes, hand a new appearance to `setAppearance` and a new `readOnly` to `readOnly`, and pass on its `load`, `error` and `seek` events, the React component as `onLoad`, `onError` and `onSeek`.
+The waveform comes in layers, and each one is public. In `src/waveform/` each layer has a folder: `data/`, `load/` for decoding and caching on the page or in the worker, `draw/`, `element/` and `react/`, with the types they share in `types.ts`. `audioInfo`, `peaks` and `columns` only compute, so you can draw the data your own way. `createWaveform` puts them together on a canvas. The custom element and the React component wrap `createWaveform`: they make a new one whenever `src`/`url` or the media changes, hand a new appearance to `setAppearance` and a new `readOnly` to `readOnly`, and pass on its `load`, `error` and `seek` events, the React component as `onLoad`, `onError` and `onSeek`.
 
 `load` comes once the whole stream is drawn, `error` when it can't be decoded. A VOD drawn before is drawn again from IndexedDB, after fetching only its playlists. If they changed, it's decoded again. Live streams aren't cached. Unless a listener calls `preventDefault()`, the error is also reported like an uncaught one. React's `onError` takes it instead of the report.
 

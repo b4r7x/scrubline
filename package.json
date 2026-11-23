@@ -20,7 +20,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./element": "./src/waveform/element/element.ts",
-    "./react": "./src/waveform/react.tsx",
+    "./react": "./src/waveform/react/react.tsx",
     "./worker": "./src/waveform/load/worker.ts"
   },
   "sideEffects": [
