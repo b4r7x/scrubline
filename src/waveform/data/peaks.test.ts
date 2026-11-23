@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import type { AudioChunk } from '../core/audio/types';
+import type { AudioChunk } from '../../core/audio/types';
 import { computePeaks } from './peaks';
 
 function chunk(...channels: number[][]): AudioChunk {

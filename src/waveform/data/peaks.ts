@@ -1,6 +1,6 @@
-import { decodeAudio } from '../core/audio/decode';
-import type { AudioChunk } from '../core/audio/types';
-import type { PeakBatch } from './types';
+import { decodeAudio } from '../../core/audio/decode';
+import type { AudioChunk } from '../../core/audio/types';
+import type { PeakBatch } from '../types';
 
 /** Yields min/max pairs of the stream's audio, one per samplesPerPeak frames, in batches as it decodes. */
 export function peaks(url: string, samplesPerPeak: number): AsyncGenerator<PeakBatch> {

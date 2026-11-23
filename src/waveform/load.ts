@@ -1,6 +1,6 @@
 import { openAudio } from '../core/audio/decode';
 import { readPeaks, writePeaks } from './cache';
-import { computePeaks } from './peaks';
+import { computePeaks } from './data/peaks';
 import type { PeakBatch } from './types';
 
 export type Message = { duration: number } | PeakBatch | { done: true } | { error: unknown };

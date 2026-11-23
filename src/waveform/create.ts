@@ -1,5 +1,5 @@
 import { type Bar, bars } from './bars';
-import { columns } from './columns';
+import { columns } from './data/columns';
 import type { FullAppearance, Paint, Waveform, WaveformAppearance, WaveformOptions } from './types';
 import type { Message } from './load';
 import type { Request } from './worker';

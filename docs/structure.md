@@ -16,10 +16,11 @@ src/                 the library
       playlist.ts    readPlaylist(text, base): what a playlist lists, and whether it's live or in byte ranges, for prefetch.ts
       playlist.test.ts
   waveform/
-    peaks.ts         peaks(url, samplesPerPeak): min/max pairs as audiowaveform makes them, in batches with the sample rate
-    peaks.test.ts
-    columns.ts       columns(pairs, secondsPerPeak, duration, width): one min/max per pixel column
-    columns.test.ts
+    data/            what `scrubline` exports that only computes and draws nothing; tested in Node
+      peaks.ts       peaks(url, samplesPerPeak): min/max pairs as audiowaveform makes them, in batches with the sample rate
+      peaks.test.ts
+      columns.ts     columns(pairs, secondsPerPeak, duration, width): one min/max per pixel column
+      columns.test.ts
     bars.ts          bars(columns, appearance): where each bar goes on the canvas, for align, minHeight, normalize and gain
     bars.test.ts
     load.ts          loadPeaks(url, samplesPerPeak): yields the duration, the batches and done or the error, for create.ts or worker.ts;
