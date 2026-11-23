@@ -16,7 +16,7 @@ test('follows src, for, appearance and worker set before it is defined', async (
   let made = 0;
   waveform.worker = () => {
     made++;
-    return new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' });
+    return new Worker(new URL('./load/worker.ts', import.meta.url), { type: 'module' });
   };
   document.querySelector('div')!.append(waveform);
   await import('./element');

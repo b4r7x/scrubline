@@ -1,4 +1,4 @@
-import type { PeakBatch } from './types';
+import type { PeakBatch } from '../types';
 
 type Entry = { version: string; peaks: PeakBatch };
 

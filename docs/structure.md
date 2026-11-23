@@ -23,10 +23,11 @@ src/                 the library
       columns.test.ts
     bars.ts          bars(columns, appearance): where each bar goes on the canvas, for align, minHeight, normalize and gain
     bars.test.ts
-    load.ts          loadPeaks(url, samplesPerPeak): yields the duration, the batches and done or the error, for create.ts or worker.ts;
+    load/            decodes, computes and caches the peaks, on the page's thread or in the worker
+      load.ts        loadPeaks(url, samplesPerPeak): yields the duration, the batches and done or the error, for create.ts or worker.ts;
                      takes the peaks from cache.ts instead when the version matches
-    worker.ts        the worker (`scrubline/worker`): posts what loadPeaks yields, off the page's thread
-    cache.ts         the peaks of a VOD in IndexedDB, one entry per URL and samplesPerPeak, with the version they were computed from
+      worker.ts      the worker (`scrubline/worker`): posts what loadPeaks yields, off the page's thread
+      cache.ts       the peaks of a VOD in IndexedDB, one entry per URL and samplesPerPeak, with the version they were computed from
     create.ts        createWaveform({ container, media, url, appearance, readOnly, worker }): a canvas that fills in while load.ts decodes, on the page
                      or in the worker given, the played part and the playhead over it,
                      a slider that seeks the media; an EventTarget that fires load, error or seek, setAppearance(), readOnly and destroy()

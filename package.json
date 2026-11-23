@@ -21,11 +21,11 @@
     ".": "./src/index.ts",
     "./element": "./src/waveform/element.ts",
     "./react": "./src/waveform/react.tsx",
-    "./worker": "./src/waveform/worker.ts"
+    "./worker": "./src/waveform/load/worker.ts"
   },
   "sideEffects": [
     "./src/waveform/element.ts",
-    "./src/waveform/worker.ts"
+    "./src/waveform/load/worker.ts"
   ],
   "dependencies": {
     "mediabunny": "^1.61.6"

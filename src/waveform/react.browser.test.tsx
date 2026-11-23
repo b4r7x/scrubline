@@ -35,7 +35,7 @@ test('decodes in the worker it is given', async () => {
   let made = 0;
   const worker = () => {
     made++;
-    return new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' });
+    return new Worker(new URL('./load/worker.ts', import.meta.url), { type: 'module' });
   };
   await new Promise<void>((resolve) =>
     createRoot(container).render(<Waveform url={url} media={media} worker={worker} onLoad={resolve} />),
