@@ -29,7 +29,7 @@ test('decodes in the worker it is given after it started drawing', async () => {
   let made = 0;
   waveform.worker = () => {
     made++;
-    return new Worker(new URL('./load/worker.ts', import.meta.url), { type: 'module' });
+    return new Worker(new URL('../load/worker.ts', import.meta.url), { type: 'module' });
   };
   await new Promise((resolve) => waveform.addEventListener('load', resolve));
 

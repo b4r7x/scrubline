@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import { page } from 'vitest/browser';
-import { styled } from './draw/styled.fixture';
+import { styled } from '../draw/styled.fixture';
 
 const url = '/sine/separate/master.m3u8';
 const missing = '/missing/master.m3u8';
@@ -16,7 +16,7 @@ test('follows src, for, appearance and worker set before it is defined', async (
   let made = 0;
   waveform.worker = () => {
     made++;
-    return new Worker(new URL('./load/worker.ts', import.meta.url), { type: 'module' });
+    return new Worker(new URL('../load/worker.ts', import.meta.url), { type: 'module' });
   };
   document.querySelector('div')!.append(waveform);
   await import('./element');

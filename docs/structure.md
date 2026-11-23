@@ -35,11 +35,12 @@ src/                 the library
       bars.ts        bars(columns, appearance): where each bar goes on the canvas, for align, minHeight, normalize and gain
       bars.test.ts
       styled.fixture.ts  the appearance the styled screenshot is drawn with, shared by the browser tests
-    element.ts       <scrubline-waveform src for readonly>: createWaveform as a custom element (`scrubline/element`) in a shadow root,
+    element/         the custom element, `scrubline/element`
+      element.ts     <scrubline-waveform src for readonly>: createWaveform as a custom element in a shadow root,
                      drawn again when src, for or its worker property changes, restyled through its appearance property,
                      with load and error events like <img>, and seek
-    element.browser.test.ts
-    element.upgrade.browser.test.ts  src, for, appearance and worker set before the element is defined, in a file of its own
+      element.browser.test.ts
+      element.upgrade.browser.test.ts  src, for, appearance and worker set before the element is defined, in a file of its own
     react.tsx        <Waveform url media appearance readOnly worker onLoad onError onSeek>: createWaveform as a React component (`scrubline/react`)
     react.browser.test.tsx
     types.ts         PeakBatch, WaveformAppearance and FullAppearance with Paint and Gradient, WaveformOptions, Waveform and its events with SeekEvent, WaveformProps
