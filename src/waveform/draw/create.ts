@@ -1,12 +1,12 @@
 import { type Bar, bars } from './bars';
 import { withDefaults } from './appearance';
+import { keyTime, valueText } from './slider';
 import { columns } from '../data/columns';
 import type { FullAppearance, Paint, Waveform, WaveformAppearance, WaveformOptions } from '../types';
 import type { Message } from '../load/load';
 import type { Request } from '../load/worker';
 
 const SAMPLES_PER_PEAK = 480;
-const SEEK_STEP = 5;
 const SLIDER_ATTRIBUTES = ['role', 'tabindex', 'aria-label', 'aria-valuemin', 'aria-valuemax', 'aria-valuenow', 'aria-valuetext'];
 
 type Colors = { bar: CanvasPaint; progress: CanvasPaint };
@@ -116,20 +116,11 @@ export function createWaveform({
     }
   });
   root.addEventListener('keydown', (event) => {
-    let time: number;
-    if (event.key === 'ArrowLeft' || event.key === 'ArrowDown') {
-      time = media.currentTime - SEEK_STEP;
-    } else if (event.key === 'ArrowRight' || event.key === 'ArrowUp') {
-      time = media.currentTime + SEEK_STEP;
-    } else if (event.key === 'Home') {
-      time = 0;
-    } else if (event.key === 'End') {
-      time = duration;
-    } else {
-      return;
+    const time = keyTime(event.key, media.currentTime, duration);
+    if (time !== undefined) {
+      event.preventDefault();
+      seek(time);
     }
-    event.preventDefault();
-    seek(time);
   });
 
   function seekTo(clientX: number): void {
@@ -243,7 +234,7 @@ export function createWaveform({
         second = Math.floor(media.currentTime);
         root.ariaValueMax = String(duration);
         root.ariaValueNow = String(second);
-        root.ariaValueText = `${clock(media.currentTime)} of ${clock(duration)}`;
+        root.ariaValueText = valueText(media.currentTime, duration);
       }
     }
     requestAnimationFrame(frame);
@@ -282,10 +273,6 @@ export function createWaveform({
   }
   requestAnimationFrame(frame);
   return waveform;
-}
-
-function clock(seconds: number): string {
-  return `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`;
 }
 
 export function dispatchError(target: EventTarget, error: unknown): void {

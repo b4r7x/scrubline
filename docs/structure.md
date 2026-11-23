@@ -36,6 +36,8 @@ src/                 the library
       bars.test.ts
       appearance.ts  withDefaults(appearance): the appearance with every option left out set to its default
       appearance.test.ts
+      slider.ts      keyTime(key, time, duration), valueText(time, duration): the time a key seeks to, and "1:05 of 10:34"
+      slider.test.ts
       styled.fixture.ts  the appearance the styled screenshot is drawn with, shared by the browser tests
     element/         the custom element, `scrubline/element`
       element.ts     <scrubline-waveform src for readonly>: createWaveform as a custom element in a shadow root,
