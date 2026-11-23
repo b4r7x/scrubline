@@ -21,14 +21,6 @@ async function trackDuration(track: InputAudioTrack, url: string): Promise<numbe
   return duration;
 }
 
-async function trackInfo(track: InputAudioTrack, url: string): Promise<AudioInfo> {
-  return {
-    duration: await trackDuration(track, url),
-    sampleRate: await track.getSampleRate(),
-    channels: await track.getNumberOfChannels(),
-  };
-}
-
 async function* samples(track: InputAudioTrack): AsyncGenerator<AudioChunk> {
   for await (const sample of new AudioSampleSink(track).samples()) {
     const channels: Float32Array[] = [];
@@ -57,7 +49,12 @@ export async function audioInfo(url: string): Promise<AudioInfo> {
   // Without prefetching: it reads one segment at most.
   const input = new Input({ source: new UrlSource(url), formats: HLS_FORMATS });
   try {
-    return await trackInfo(await audioTrack(input, url), url);
+    const track = await audioTrack(input, url);
+    return {
+      duration: await trackDuration(track, url),
+      sampleRate: await track.getSampleRate(),
+      channels: await track.getNumberOfChannels(),
+    };
   } finally {
     input.dispose();
   }
