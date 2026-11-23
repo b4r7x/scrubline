@@ -2,7 +2,7 @@ import { createRoot } from 'react-dom/client';
 import { beforeEach, expect, test } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import { Waveform } from './react';
-import { styled } from './styled.fixture';
+import { styled } from './draw/styled.fixture';
 
 const url = '/sine/separate/master.m3u8';
 const missing = '/missing/master.m3u8';

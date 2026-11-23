@@ -1,4 +1,4 @@
-import { createWaveform, dispatchError } from './create';
+import { createWaveform, dispatchError } from './draw/create';
 import type { SeekEvent, Waveform, WaveformAppearance } from './types';
 
 // Custom elements are inline by default, and :host's display would override [hidden].

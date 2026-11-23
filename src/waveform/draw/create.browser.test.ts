@@ -1,8 +1,8 @@
 import { beforeEach, expect, test } from 'vitest';
 import { commands, page, userEvent } from 'vitest/browser';
-import { audioInfo } from '../core/audio/decode';
+import { audioInfo } from '../../core/audio/decode';
 import { createWaveform } from './create';
-import type { Waveform } from './types';
+import type { Waveform } from '../types';
 import { styled } from './styled.fixture';
 
 declare module 'vitest/browser' {
@@ -14,7 +14,7 @@ declare module 'vitest/browser' {
 
 const url = '/sine/separate/master.m3u8';
 const missing = '/missing/master.m3u8';
-const worker = () => new Worker(new URL('./load/worker.ts', import.meta.url), { type: 'module' });
+const worker = () => new Worker(new URL('../load/worker.ts', import.meta.url), { type: 'module' });
 
 let container: HTMLElement;
 let media: HTMLVideoElement;

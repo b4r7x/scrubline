@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import { page } from 'vitest/browser';
-import { styled } from './styled.fixture';
+import { styled } from './draw/styled.fixture';
 
 const url = '/sine/separate/master.m3u8';
 const missing = '/missing/master.m3u8';

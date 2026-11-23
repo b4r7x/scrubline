@@ -1,4 +1,4 @@
-import type { FullAppearance } from './types';
+import type { FullAppearance } from '../types';
 
 export type Bar = { x: number; y: number; height: number };
 

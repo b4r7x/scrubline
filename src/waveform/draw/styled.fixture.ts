@@ -1,4 +1,4 @@
-import type { WaveformAppearance } from './types';
+import type { WaveformAppearance } from '../types';
 
 export const styled: WaveformAppearance = {
   height: 60,

@@ -1,8 +1,8 @@
 import { type Bar, bars } from './bars';
-import { columns } from './data/columns';
-import type { FullAppearance, Paint, Waveform, WaveformAppearance, WaveformOptions } from './types';
-import type { Message } from './load/load';
-import type { Request } from './load/worker';
+import { columns } from '../data/columns';
+import type { FullAppearance, Paint, Waveform, WaveformAppearance, WaveformOptions } from '../types';
+import type { Message } from '../load/load';
+import type { Request } from '../load/worker';
 
 const SAMPLES_PER_PEAK = 480;
 const SEEK_STEP = 5;
@@ -251,7 +251,7 @@ export function createWaveform({
   async function decodeOnPage(href: string): Promise<void> {
     try {
       // Not imported up top, so a page that plugs in the worker doesn't load Mediabunny.
-      const { loadPeaks } = await import('./load/load');
+      const { loadPeaks } = await import('../load/load');
       for await (const message of loadPeaks(href, SAMPLES_PER_PEAK)) {
         // Leaving the loop ends the decode.
         if (stopped) {
