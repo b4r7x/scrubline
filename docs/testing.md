@@ -21,7 +21,7 @@ What a test calls is a module's exports, and that module doesn't have to be one 
 
 ## Node first, the browser when Node can't
 
-Every change in `src/` starts with a test next to the file it tests. Vitest runs `*.test.ts` in Node and `*.browser.test.ts(x)` in Chromium, through Playwright. A test goes to the browser only when Node can't run the code: WebCodecs, `ErrorEvent`, `reportError`, the DOM, a canvas, real fetches of HLS segments. `decode.ts`, `create.ts`, `element.ts` and `react.tsx` are tested there. `peaks.ts`, `columns.ts`, `bars.ts` and `playlist.ts` are plain logic, so they stay in Node.
+Every change in `src/` starts with a test next to the file it tests. Vitest runs `*.test.ts` in Node and `*.browser.test.ts(x)` in Chromium, through Playwright. A test goes to the browser only when Node can't run the code: WebCodecs, `ErrorEvent`, `reportError`, the DOM, a canvas, real fetches of HLS segments. `decode.ts`, `create.ts`, `element.ts` and `react.tsx` are tested there. `peaks.ts`, `columns.ts`, `bars.ts`, `appearance.ts` and `playlist.ts` are plain logic, so they stay in Node.
 
 A browser test imports the module and calls it, like a Node test. It fetches the fixtures from `/sine/…`, which the test server serves from `fixtures/`. To check what a call fetched, it reads `performance.getEntriesByType('resource')`, as `decode.browser.test.ts` does. A waveform given a worker fetches from it, which that list doesn't show. For that, `commands.recordFetches()` and `commands.recordedFetches()` in `vite.config.ts` list what Playwright saw the page fetch, the worker included. `create.browser.test.ts` checks with them what a cached waveform fetches.
 

@@ -34,6 +34,8 @@ src/                 the library
       create.csp.browser.test.ts  draws where the page may not start workers, in a file of its own
       bars.ts        bars(columns, appearance): where each bar goes on the canvas, for align, minHeight, normalize and gain
       bars.test.ts
+      appearance.ts  withDefaults(appearance): the appearance with every option left out set to its default
+      appearance.test.ts
       styled.fixture.ts  the appearance the styled screenshot is drawn with, shared by the browser tests
     element/         the custom element, `scrubline/element`
       element.ts     <scrubline-waveform src for readonly>: createWaveform as a custom element in a shadow root,
