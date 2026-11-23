@@ -9,10 +9,10 @@ export function Waveform({ url, media, appearance, readOnly = false, worker, onL
 
   // Leaves worker out, so an inline function doesn't recreate the waveform on every render.
   useEffect(() => {
-    if (container.current === null || media === null) {
+    if (media === null) {
       return;
     }
-    const created = createWaveform({ container: container.current, media, url, worker });
+    const created = createWaveform({ container: container.current!, media, url, worker });
     setWaveform(created);
     return () => created.destroy();
   }, [url, media]);
