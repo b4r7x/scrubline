@@ -1,4 +1,4 @@
-import { type Bar, bars } from './bars';
+import { bars } from './bars';
 import { withDefaults } from './appearance';
 import { keyTime, valueText } from './slider';
 import { columns } from '../data/columns';
@@ -204,15 +204,18 @@ export function createWaveform({
 
   function render(): void {
     if (secondsPerPeak > 0) {
-      const { width, gap } = appearance.bar;
+      const { width, gap, radius } = appearance.bar;
       const count = Math.floor((canvas.width + gap) / (width + gap));
-      draw(
-        context,
-        progressContext,
-        bars(columns(pairs, secondsPerPeak, duration, count), appearance),
-        appearance.bar,
-        colors,
-      );
+      const path = new Path2D();
+      for (const { x, y, height } of bars(columns(pairs, secondsPerPeak, duration, count), appearance)) {
+        path.roundRect(x, y, width, height, radius);
+      }
+      context.clearRect(0, 0, canvas.width, canvas.height);
+      context.fillStyle = colors.bar;
+      context.fill(path);
+      progressContext.clearRect(0, 0, canvas.width, canvas.height);
+      progressContext.fillStyle = colors.progress;
+      progressContext.fill(path);
     }
   }
 
@@ -278,24 +281,4 @@ export function dispatchError(target: EventTarget, error: unknown): void {
   if (target.dispatchEvent(new ErrorEvent('error', { error, cancelable: true }))) {
     reportError(error);
   }
-}
-
-function draw(
-  context: CanvasRenderingContext2D,
-  progressContext: CanvasRenderingContext2D,
-  bars: Bar[],
-  { width, radius }: FullAppearance['bar'],
-  colors: Colors,
-): void {
-  const path = new Path2D();
-  for (const { x, y, height } of bars) {
-    path.roundRect(x, y, width, height, radius);
-  }
-  const { canvas } = context;
-  context.clearRect(0, 0, canvas.width, canvas.height);
-  context.fillStyle = colors.bar;
-  context.fill(path);
-  progressContext.clearRect(0, 0, canvas.width, canvas.height);
-  progressContext.fillStyle = colors.progress;
-  progressContext.fill(path);
 }

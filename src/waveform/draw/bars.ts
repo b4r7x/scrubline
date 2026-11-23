@@ -1,6 +1,6 @@
 import type { FullAppearance } from '../types';
 
-export type Bar = { x: number; y: number; height: number };
+type Bar = { x: number; y: number; height: number };
 
 // One bar per min/max column, in canvas pixels.
 export function bars(columns: number[], { height, bar, align, normalize, gain }: FullAppearance): Bar[] {
