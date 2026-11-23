@@ -1,4 +1,4 @@
-export type Playlist =
+type Playlist =
   | { master: true; playlists: string[] }
   | { master: false; segments: string[]; live: boolean; byteRanges: boolean };
 
