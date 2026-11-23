@@ -28,8 +28,7 @@ export function createWaveform({
   const root = document.createElement('div');
   root.style.cssText = 'position: relative; overflow: hidden';
   const canvas = document.createElement('canvas');
-  canvas.style.display = 'block';
-  canvas.style.width = '100%';
+  canvas.style.cssText = 'display: block; width: 100%';
   // The same bars in the progress color, clipped at the playhead, so a frame moves clips and draws nothing.
   const progress = document.createElement('canvas');
   progress.style.cssText = 'position: absolute; top: 0; left: 0; width: 100%';
