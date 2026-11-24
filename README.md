@@ -41,7 +41,7 @@ Output formats must be standard so the library can replace a server-side step wi
 
 Demux + decode: **Mediabunny** (MPL-2.0) + WebCodecs. All code touching Mediabunny lives in `src/core/audio/`, so it can later be swapped for our own demuxer without changing the API.
 
-## Estimates for a 1h recording
+## What a 1h recording costs
 
 CPU (estimates, except peaks): keyframes every 10 s ~1–3 s, audio decode a few s, peaks **~0.26 s (measured, M4, Node 22)**.
 
@@ -51,8 +51,11 @@ Network dominates:
 |---|---|---|---|
 | 1080p 3 Mbps, muxed (naive) | ~1.35 GB | ~1.8 min | ~9 min |
 | 360p 500 kbps (thumbnails) | ~225 MB | ~18 s | ~1.5 min |
-| audio 128 kbps (waveform) | ~58 MB | ~5 s | ~23 s |
+| audio 128 kbps, separate (waveform, measured on Shaka) | 58 MB | 16 s | 49 s |
+| lowest variant 283 kbps, muxed (waveform, measured on Mux) | 127 MB | 15 s | 53 s |
 | 360p segment heads only (Range) + audio | ~tens to 100 MB (estimate) | a few s | ~30–40 s |
+
+The two measured rows are an hour of what peaks() took in Chromium on the example streams (the time and megabytes per minute of audio × 60, at 5 runs per speed), from [docs/benchmarks.md](docs/benchmarks.md). They count decoding as well as the download. The other rows are download estimates. At 20 Mbps the separate stream took about twice its download time, 5.0 s for 6 MB that take 2.4 s at that speed, while the muxed one stayed close to it, 9.4 s for 9.0 s.
 
 ## Phases
 

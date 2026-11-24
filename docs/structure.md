@@ -74,6 +74,7 @@ bench/               times peaks() in Chromium on the streams in streams.json (p
   results/           one JSON file per full run (pnpm bench with no argument), named <date>-<commit>: what ran it and every line;
                      the same run writes docs/benchmarks.md from it with report.ts
 docs/
+  benchmarks.md      what peaks() costs on the streams in streams.json, written by a full pnpm bench
   appearance.md      the appearance options, their defaults and the CSS variables
   worker.md          when to plug in the worker and how to start it with each bundler
 streams.json         test streams (label + URL): the two public ones and the two fixtures
