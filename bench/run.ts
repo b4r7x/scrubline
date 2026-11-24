@@ -1,7 +1,9 @@
 // Run with `pnpm bench [part of a label]`. Node strips the types; tsc skips this file, as there's no @types/node.
-import { execSync } from 'node:child_process';
-import { mkdirSync, writeFileSync } from 'node:fs';
-import { cpus, platform } from 'node:os';
+import { exec, execSync } from 'node:child_process';
+import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { cpus, platform, tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { promisify } from 'node:util';
 import { chromium } from 'playwright';
 import { createServer } from 'vite';
 import streams from '../streams.json' with { type: 'json' };
@@ -13,6 +15,8 @@ const RUNS = 5;
 // Download caps in bytes per second; -1 is no cap.
 const NETWORKS = { unlimited: -1, '100 Mbps': 100e6 / 8, '20 Mbps': 20e6 / 8 };
 const only = process.argv[2] ?? '';
+// Async so the Vite server in this process can answer ffmpeg's requests; through the shell, as execFile with bare names added ~50 ms a run on macOS.
+const shell = promisify(exec);
 
 const server = await createServer({
   configFile: false,
@@ -24,8 +28,10 @@ await server.listen();
 const origin = server.resolvedUrls!.local[0];
 const browser = await chromium.launch();
 const results = [];
+const backend = [];
+const dir = mkdtempSync(join(tmpdir(), 'scrubline-bench-'));
 
-for (const { label, url } of streams.filter((stream) => stream.label.includes(only))) {
+for (const { label, url, rendition } of streams.filter((stream) => stream.label.includes(only))) {
   for (const [network, throughput] of Object.entries(NETWORKS)) {
     const runs = [];
     for (let run = 0; run < RUNS; run++) {
@@ -72,6 +78,18 @@ for (const { label, url } of streams.filter((stream) => stream.label.includes(on
     console.log(label, network, JSON.stringify(metrics));
     results.push({ label, url, network, ...metrics });
   }
+  // The backend way, on the rendition peaks() decodes: ffmpeg to a 16-bit WAV, then audiowaveform, as fixtures/generate.sh does.
+  const input = new URL(rendition, origin).href;
+  const times = [];
+  for (let i = 0; i < RUNS; i++) {
+    const started = performance.now();
+    await shell(`ffmpeg -loglevel error -y -i "${input}" -map 0:a -c:a pcm_s16le ${dir}/peaks.wav`);
+    await shell(`audiowaveform -q -i ${dir}/peaks.wav -o ${dir}/peaks.json -z 480 -b 16`);
+    times.push(performance.now() - started);
+  }
+  const line = { total: summary(times) };
+  console.log(label, 'ffmpeg + audiowaveform', JSON.stringify(line));
+  backend.push({ label, ...line });
 }
 
 // A full run is kept; a run of some streams only prints.
@@ -80,7 +98,7 @@ if (only === '') {
   const date = new Date().toISOString().slice(0, 10);
   mkdirSync('bench/results', { recursive: true });
   const file = `bench/results/${date}-${commit}.json`;
-  const run = { commit, date, browser: `Chromium ${browser.version()}`, machine: `${cpus()[0].model}, ${platform()}`, headless: true, runs: RUNS, results };
+  const run = { commit, date, browser: `Chromium ${browser.version()}`, machine: `${cpus()[0].model}, ${platform()}`, headless: true, runs: RUNS, results, backend };
   writeFileSync(file, `${JSON.stringify(run, null, 2)}\n`);
   writeFileSync('docs/benchmarks.md', report(run));
   console.log('wrote', file, 'and docs/benchmarks.md');
