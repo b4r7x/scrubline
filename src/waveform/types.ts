@@ -1,3 +1,4 @@
+/** Min/max pairs as peaks() yields them, with the sample rate that places them in time. */
 export type PeakBatch = {
   sampleRate: number;
   /** Interleaved min/max pairs, [min0, max0, …]. Pair i starts at i * samplesPerPeak / sampleRate seconds. */
@@ -7,6 +8,7 @@ export type PeakBatch = {
 /** A CSS color, including var() and currentColor, or a gradient. */
 export type Paint = string | Gradient;
 
+/** A linear gradient across the whole canvas. */
 export type Gradient = {
   direction: 'vertical' | 'horizontal';
   /** Offsets from 0 to 1: top to bottom when vertical, left to right when horizontal. */
@@ -56,6 +58,7 @@ export type WaveformAppearance = {
 /** The appearance with every option filled in. */
 export type FullAppearance = { [K in keyof WaveformAppearance]-?: Required<NonNullable<WaveformAppearance[K]>> };
 
+/** Options for createWaveform. */
 export type WaveformOptions = {
   /** Element the waveform is appended to. It takes its width. */
   container: HTMLElement | ShadowRoot;
