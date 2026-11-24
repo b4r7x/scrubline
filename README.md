@@ -61,7 +61,7 @@ The two measured rows are an hour of what peaks() took in Chromium on the exampl
 
 On the same machine, with no cap on the download, ffmpeg + audiowaveform took 2.9 s on the separate example and 3.7 s on the muxed one, where `peaks()` in Chromium took 1.6 s and 1.7 s. Both fetch the same segments. A server does it once per recording and hands every viewer the peaks; the browser does it once per viewer, and the cache keeps it to once per browser.
 
-On the fixtures the two give the same peaks, within 1.33 of 32,768 steps and 0.5 on average. On the muxed example the mean difference is 2.1 steps, but 43 of 116,532 values differ by more than 100, around two segment boundaries. On the separate example the browser's peaks have two more pairs at the start, about 20 ms, so the two are compared 20 ms apart. Neither is explained yet. The tables are in [docs/benchmarks.md](docs/benchmarks.md).
+On the fixtures the two give the same peaks, within 1.33 of 32,768 steps and 0.5 on average. On the muxed example the mean difference is 2.1 steps, but 43 of 116,532 values differ by more than 100, in short runs at 8 places between 200 s and 448 s. On the separate example the browser's peaks have two more pairs at the start, about 20 ms, so the two are compared 20 ms apart. Neither is explained yet. The tables are in [docs/benchmarks.md](docs/benchmarks.md).
 
 ## Phases
 
