@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { keyTime, valueText } from './slider';
+import { keyTime, seekTime, valueText } from './slider';
 
 test('steps 5 s back on ArrowLeft and ArrowDown, and forward on ArrowRight and ArrowUp', () => {
   expect(keyTime('ArrowLeft', 10, 60)).toBe(5);
@@ -16,6 +16,16 @@ test('goes to the start on Home and to the end on End', () => {
 test('takes no other key', () => {
   expect(keyTime('Enter', 10, 60)).toBeUndefined();
   expect(keyTime('a', 10, 60)).toBeUndefined();
+});
+
+test('keeps a seek inside the stream', () => {
+  expect(seekTime(-3, 6)).toBe(0);
+  expect(seekTime(9, 6)).toBe(6);
+  expect(seekTime(4, 6)).toBe(4);
+});
+
+test('takes no seek before the duration is known', () => {
+  expect(seekTime(3, 0)).toBeUndefined();
 });
 
 test('reads the time and the duration as minutes and seconds', () => {

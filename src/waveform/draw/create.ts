@@ -1,6 +1,6 @@
 import { bars } from './bars';
 import { withDefaults } from './appearance';
-import { keyTime, valueText } from './slider';
+import { keyTime, seekTime, valueText } from './slider';
 import { columns } from '../data/columns';
 import type { FullAppearance, Paint, Waveform, WaveformAppearance, WaveformOptions } from '../types';
 import type { Message } from '../load/load';
@@ -127,16 +127,13 @@ export function createWaveform({
     seek(((clientX - left) / width) * duration);
   }
 
-  function seek(time: number): void {
-    // Before the playlists are read there's no duration to clamp to.
-    if (duration === 0) {
-      return;
-    }
-    const event = Object.assign(new Event('seek', { cancelable: true }), {
-      time: Math.min(Math.max(time, 0), duration),
-    });
-    if (waveform.dispatchEvent(event)) {
-      media.currentTime = event.time;
+  function seek(wanted: number): void {
+    const time = seekTime(wanted, duration);
+    if (time !== undefined) {
+      const event = Object.assign(new Event('seek', { cancelable: true }), { time });
+      if (waveform.dispatchEvent(event)) {
+        media.currentTime = event.time;
+      }
     }
   }
 

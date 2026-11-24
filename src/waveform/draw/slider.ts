@@ -15,6 +15,11 @@ export function keyTime(key: string, time: number, duration: number): number | u
   }
 }
 
+// Before the playlists are read there's no duration to clamp to.
+export function seekTime(time: number, duration: number): number | undefined {
+  return duration === 0 ? undefined : Math.min(Math.max(time, 0), duration);
+}
+
 export function valueText(time: number, duration: number): string {
   return `${clock(time)} of ${clock(duration)}`;
 }
