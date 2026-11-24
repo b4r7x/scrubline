@@ -7,17 +7,16 @@ export function Waveform({ url, media, appearance, readOnly = false, worker, onL
   const container = useRef<HTMLDivElement>(null);
   const [waveform, setWaveform] = useState<WaveformInstance | null>(null);
 
-  // Leaves worker out, so an inline function doesn't recreate the waveform on every render.
+  // Leaves worker, appearance and readOnly out, so a new inline value doesn't recreate the waveform.
   useEffect(() => {
     if (media === null) {
       return;
     }
-    const created = createWaveform({ container: container.current!, media, url, worker });
+    const created = createWaveform({ container: container.current!, media, url, appearance, readOnly, worker });
     setWaveform(created);
     return () => created.destroy();
   }, [url, media]);
 
-  // Not passed to createWaveform, so a new appearance doesn't recreate the waveform.
   useEffect(() => {
     waveform?.setAppearance(appearance ?? {});
   }, [waveform, appearance]);

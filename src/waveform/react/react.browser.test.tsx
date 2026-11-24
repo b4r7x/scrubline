@@ -104,3 +104,20 @@ test('passes an error to onError instead of reporting it', async () => {
   expect(error).toBeInstanceOf(Error);
   expect(reported).toBe(false);
 });
+
+test('appears with its appearance and readOnly from the start', async () => {
+  let first: { height: number; slider: boolean } | undefined;
+  const observer = new MutationObserver(() => {
+    const canvas = container.querySelector('canvas');
+    if (canvas !== null && first === undefined) {
+      first = { height: canvas.offsetHeight, slider: container.querySelector('[role="slider"]') !== null };
+    }
+  });
+  observer.observe(container, { childList: true, subtree: true });
+  await new Promise<void>((resolve) =>
+    createRoot(container).render(<Waveform url={url} media={media} appearance={{ height: 60 }} readOnly onLoad={resolve} />),
+  );
+  observer.disconnect();
+
+  expect(first).toEqual({ height: 60, slider: false });
+});
