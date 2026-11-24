@@ -2,7 +2,7 @@
 
 ```
 src/                 the library
-  index.ts           what `scrubline` exports: audioInfo, decodeAudio, peaks, columns, createWaveform
+  index.ts           what `scrubline` exports: audioInfo, decodeAudio, peaks, columns, createWaveform, sprite
   core/              shared by waveform and thumbnails
     audio/
       decode.ts      decodeAudio(url): picks the audio track, yields decoded PCM chunks
@@ -54,6 +54,11 @@ src/                 the library
       react.tsx      <Waveform url media appearance readOnly worker onLoad onError onSeek>: createWaveform as a React component, with its WaveformProps
       react.browser.test.tsx
     types.ts         PeakBatch, WaveformAppearance and FullAppearance with Paint and Gradient, WaveformOptions, Waveform and its events with SeekEvent, WaveformProps
+  thumbnails/
+    data/            what `scrubline` exports for the thumbnails that only computes; tested in Node
+      sprite.ts      sprite(count, width, height, columns): the sheet's size and each frame's place on it
+      sprite.test.ts
+    types.ts         Tile, Sprite
 playground/          dev page: hls.js player + the waveform of its audio; its own package
 fixtures/            small HLS streams made by ffmpeg, served at / by the playground and the browser tests
   generate.sh        rebuilds them with ffmpeg and audiowaveform (pnpm fixtures)
@@ -92,7 +97,7 @@ package.json         the scrubline package; `exports` has `scrubline`, `scrublin
 pnpm-workspace.yaml  the root package + playground/
 ```
 
-`src/thumbnails/` doesn't exist yet. Neither do the `scrubline/waveform` and `scrubline/thumbnails` entry points.
+The `scrubline/waveform` and `scrubline/thumbnails` entry points don't exist yet.
 
 The waveform comes in layers, and each one is public. In `src/waveform/` each layer has a folder: `data/`, `load/` for decoding and caching on the page or in the worker, `draw/`, `element/` and `react/`, with the types they share in `types.ts`. `audioInfo`, `peaks` and `columns` only compute, so you can draw the data your own way. `createWaveform` puts them together on a canvas. The custom element and the React component wrap `createWaveform`: they make a new one whenever `src`/`url` or the media changes, hand a new appearance to `setAppearance` and a new `readOnly` to `readOnly`, and pass on its `load`, `error` and `seek` events, the React component as `onLoad`, `onError` and `onSeek`.
 
