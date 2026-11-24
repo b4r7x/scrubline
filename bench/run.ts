@@ -52,13 +52,14 @@ for (const { label, url } of streams.filter((stream) => stream.label.includes(on
       await page.goto(`${origin}bench/index.html?url=${encodeURIComponent(url)}`);
       const result = await (await page.waitForFunction(() => window.result, undefined, { timeout: 0 })).jsonValue();
       await Promise.all(sizes);
-      runs.push({ first: result!.first, total: result!.total, bytes, requests });
+      runs.push({ first: result!.first, total: result!.total, longTasks: result!.longTasks, bytes, requests });
       await context.close();
     }
     const over = (value: (run: (typeof runs)[number]) => number) => summary(runs.map(value));
     console.log(label, network, JSON.stringify({
       first: over((run) => run.first),
       total: over((run) => run.total),
+      longTasks: over((run) => run.longTasks),
       bytes: Object.fromEntries(KINDS.map((k) => [k, over((run) => run.bytes[k])])),
       requests: Object.fromEntries(KINDS.map((k) => [k, over((run) => run.requests[k])])),
     }));
