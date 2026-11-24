@@ -46,7 +46,7 @@ src/                 the library
       styled.fixture.ts  the appearance the styled screenshot is drawn with, shared by the browser tests
     element/         the custom element, `scrubline/element`
       element.ts     <scrubline-waveform src for readonly>: createWaveform as a custom element in a shadow root,
-                     drawn again when src, for or its worker property changes, restyled through its appearance property,
+                     drawn again when src, for or its worker property changes, restyled through its appearance property or setAppearance(),
                      with load and error events like <img>, and seek
       element.browser.test.ts
       element.upgrade.browser.test.ts  src, for, appearance and worker set before the element is defined, in a file of its own

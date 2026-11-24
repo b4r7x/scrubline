@@ -1,5 +1,6 @@
+import { withDefaults } from '../draw/appearance';
 import { createWaveform, dispatchError } from '../draw/create';
-import type { SeekEvent, Waveform, WaveformAppearance } from '../types';
+import type { FullAppearance, SeekEvent, Waveform, WaveformAppearance } from '../types';
 
 // Custom elements are inline by default, and :host's display would override [hidden].
 const styles = new CSSStyleSheet();
@@ -58,6 +59,16 @@ class WaveformElement extends HTMLElement {
   set appearance(value: WaveformAppearance) {
     this.#appearance = value;
     this.#waveform?.setAppearance(value);
+  }
+
+  /** As in createWaveform: a function gets a copy of the current appearance, every option filled in, to change. */
+  setAppearance(next: WaveformAppearance | ((appearance: FullAppearance) => void)): void {
+    if (typeof next === 'function') {
+      const copy = structuredClone(withDefaults(this.#appearance));
+      next(copy);
+      next = copy;
+    }
+    this.appearance = next;
   }
 
   /** As in createWaveform. Not reflected to an attribute. Setting it draws the waveform again. */

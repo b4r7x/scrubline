@@ -10,7 +10,7 @@ element.appearance = { bar: { width: 3, gap: 1, radius: 1.5 }, align: 'bottom' }
 <Waveform url={url} media={video} appearance={{ progress: { color: 'var(--brand)' } }} />
 ```
 
-`waveform.setAppearance(next)` restyles a waveform that's already drawing. Given an object, it replaces the whole appearance, so whatever `next` leaves out goes back to its default. The element and the React component call it for you when you give them a new appearance. Neither one decodes the stream again.
+`waveform.setAppearance(next)` restyles a waveform that's already drawing. Given an object, it replaces the whole appearance, so whatever `next` leaves out goes back to its default. The element and the React component call it for you when you give them a new appearance, and the element has a `setAppearance` of its own that takes the same object or function. Neither one decodes the stream again.
 
 To change a few options and keep the rest, pass a function. It gets a copy of the current appearance with every option filled in, typed as `FullAppearance`, and whatever you change on it is drawn:
 
@@ -81,4 +81,4 @@ With `createWaveform` it sits in your container, so `[part~='playhead']` selects
 - The canvas doesn't use `devicePixelRatio`, so rounded bars look soft on a retina screen.
 - The width is read once, when the waveform is made. Resizing the container doesn't redraw it.
 - No hover color, no SoundCloud-style reflection, no filled-area shape, no dB scale.
-- The element has no attributes for any of this, only the `appearance` property.
+- The element has no attributes for any of this, only the `appearance` property and `setAppearance()`.

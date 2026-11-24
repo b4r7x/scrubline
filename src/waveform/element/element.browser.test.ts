@@ -2,6 +2,7 @@ import { beforeEach, expect, test } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import './element';
 import { styled } from '../draw/styled.fixture';
+import type { Gradient } from '../types';
 
 const url = '/sine/separate/master.m3u8';
 const missing = '/missing/master.m3u8';
@@ -55,6 +56,41 @@ test('restyles when its appearance is set after it is drawn', async () => {
   waveform.appearance = styled;
 
   await expect.element(page.elementLocator(waveform)).toMatchScreenshot('styled');
+});
+
+test('changes part of its appearance with a function, and keeps it when it draws again', async () => {
+  container.innerHTML = `<scrubline-waveform src="${url}" for="player"></scrubline-waveform>`;
+  const waveform = container.querySelector('scrubline-waveform')!;
+  waveform.setAppearance(styled);
+  await new Promise((resolve) => waveform.addEventListener('load', resolve, { once: true }));
+
+  waveform.setAppearance((appearance) => {
+    appearance.align = 'top';
+    appearance.gain /= 2;
+    appearance.bar.width = 2;
+    appearance.bar.color = 'var(--scrubline-color)';
+  });
+  waveform.style.setProperty('--scrubline-color', 'green');
+
+  await expect.element(page.elementLocator(waveform)).toMatchScreenshot('restyled');
+
+  waveform.htmlFor = 'player';
+  await new Promise((resolve) => waveform.addEventListener('load', resolve, { once: true }));
+
+  await expect.element(page.elementLocator(waveform)).toMatchScreenshot('restyled');
+});
+
+test('leaves the object it was given alone when a function changes its appearance', () => {
+  const waveform = document.createElement('scrubline-waveform');
+  const gradient: Gradient = { direction: 'vertical', stops: [[0, 'red'], [1, 'blue']] };
+  waveform.appearance = { bar: { color: gradient } };
+
+  waveform.setAppearance((appearance) => {
+    (appearance.bar.color as Gradient).stops.push([0.5, 'green']);
+  });
+
+  expect((waveform.appearance.bar!.color as Gradient).stops).toHaveLength(3);
+  expect(gradient.stops).toHaveLength(2);
 });
 
 test('fires seek, and keeps the media where it is when that is cancelled', async () => {
