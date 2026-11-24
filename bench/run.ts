@@ -8,6 +8,7 @@ import { chromium } from 'playwright';
 import { createServer } from 'vite';
 import streams from '../streams.json' with { type: 'json' };
 import { KINDS, kind } from './kind.ts';
+import { opened } from './opened.ts';
 import { report } from './report.ts';
 import { summary } from './stats.ts';
 
@@ -81,13 +82,23 @@ for (const { label, url, rendition } of streams.filter((stream) => stream.label.
   // The backend way, on the rendition peaks() decodes: ffmpeg to a 16-bit WAV, then audiowaveform, as fixtures/generate.sh does.
   const input = new URL(rendition, origin).href;
   const times = [];
+  let log = '';
   for (let i = 0; i < RUNS; i++) {
     const started = performance.now();
-    await shell(`ffmpeg -loglevel error -y -i "${input}" -map 0:a -c:a pcm_s16le ${dir}/peaks.wav`);
+    ({ stderr: log } = await shell(`ffmpeg -loglevel verbose -y -i "${input}" -map 0:a -c:a pcm_s16le ${dir}/peaks.wav`));
     await shell(`audiowaveform -q -i ${dir}/peaks.wav -o ${dir}/peaks.json -z 480 -b 16`);
     times.push(performance.now() - started);
   }
-  const line = { total: summary(times) };
+  // The browser can't see ffmpeg's requests: its log names them, and each one's Content-Length is its size.
+  const urls = [input, ...opened(log)];
+  const sizes = await Promise.all(urls.map(async (url) => Number((await fetch(url, { method: 'HEAD' })).headers.get('content-length'))));
+  const bytes = { playlists: 0, init: 0, segments: 0 };
+  const requests = { playlists: 0, init: 0, segments: 0 };
+  urls.forEach((url, i) => {
+    bytes[kind(url)] += sizes[i];
+    requests[kind(url)] += 1;
+  });
+  const line = { total: summary(times), bytes, requests };
   console.log(label, 'ffmpeg + audiowaveform', JSON.stringify(line));
   backend.push({ label, ...line });
 }
