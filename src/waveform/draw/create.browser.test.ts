@@ -1,4 +1,4 @@
-import { beforeEach, expect, test } from 'vitest';
+import { beforeEach, expect, onTestFinished, test } from 'vitest';
 import { commands, page, userEvent } from 'vitest/browser';
 import { audioInfo } from '../../core/audio/decode';
 import { createWaveform } from './create';
@@ -63,6 +63,32 @@ test('draws a stream it has drawn before from its playlists alone', async () => 
   const fetched = (await commands.recordedFetches()).filter((path) => path.startsWith('/sine/'));
   expect(fetched.length).toBeGreaterThan(0);
   expect(fetched.filter((path) => !path.endsWith('.m3u8'))).toEqual([]);
+});
+
+test('decodes a stream again when its playlists changed', async () => {
+  const first = createWaveform({ container, media, url });
+  await new Promise((resolve) => first.addEventListener('load', resolve));
+  first.destroy();
+  const realFetch = window.fetch;
+  onTestFinished(() => {
+    window.fetch = realFetch;
+  });
+  window.fetch = async (input, init) => {
+    const response = await realFetch(input, init);
+    if (!response.url.endsWith(url)) {
+      return response;
+    }
+    const changed = new Response(`${await response.text()}\n# changed\n`);
+    // prefetch.ts resolves the playlist's URIs against it, and a new Response has none.
+    Object.defineProperty(changed, 'url', { value: response.url });
+    return changed;
+  };
+
+  await commands.recordFetches();
+  const again = createWaveform({ container, media, url });
+  await new Promise((resolve) => again.addEventListener('load', resolve));
+
+  expect((await commands.recordedFetches()).some((path) => path.endsWith('.m4s'))).toBe(true);
 });
 
 test('keeps decoding in a worker while the page is busy', async () => {
