@@ -1,5 +1,5 @@
 import { asc, AudioSampleSink, HLS_FORMATS, Input, UrlSource, type InputAudioTrack } from 'mediabunny';
-import { prefetchingSource } from './prefetch';
+import { prefetchingSource } from '../hls/prefetch';
 import type { AudioChunk, AudioInfo } from './types';
 
 // A separate audio rendition has no bitrate, but then it's the only audio track Mediabunny lists.

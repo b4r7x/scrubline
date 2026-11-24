@@ -39,7 +39,7 @@ Output formats must be standard so the library can replace a server-side step wi
 4. Results streamed (first thumbnails after ~1 s). The waveform decodes on the page's thread unless you plug in its Web Worker, `scrubline/worker` (see [docs/worker.md](docs/worker.md)).
 5. Live: incremental per new segment.
 
-Demux + decode: **Mediabunny** (MPL-2.0) + WebCodecs. All code touching Mediabunny lives in `src/core/audio/`, so it can later be swapped for our own demuxer without changing the API.
+Demux + decode: **Mediabunny** (MPL-2.0) + WebCodecs. All code touching Mediabunny lives in `src/core/audio/` and `src/core/hls/`, so it can later be swapped for our own demuxer without changing the API.
 
 ## What a 1h recording costs
 

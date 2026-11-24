@@ -1,5 +1,5 @@
 import { BufferSource, CustomPathedSource, UrlSource } from 'mediabunny';
-import { readPlaylist } from '../hls/playlist';
+import { readPlaylist } from './playlist';
 
 // Mediabunny asks for a segment only once it has read the one before, so each round trip adds up.
 const AHEAD = 4;

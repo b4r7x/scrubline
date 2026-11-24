@@ -10,11 +10,11 @@ src/                 the library
                      openAudio(url): the duration and the chunks from one read of the playlists, with those playlists as the
                      version of a VOD, for the waveform
       decode.browser.test.ts
-      prefetch.ts    the source decode.ts reads through: fetches a VOD's segments 4 ahead and keeps the playlists it read
       types.ts       AudioChunk, AudioInfo
     hls/
       playlist.ts    readPlaylist(text, base): what a playlist lists, and whether it's live or in byte ranges, for prefetch.ts
       playlist.test.ts
+      prefetch.ts    the source decode.ts reads through: fetches a VOD's segments 4 ahead and keeps the playlists it read
   waveform/
     data/            what `scrubline` exports that only computes and draws nothing; tested in Node, `peaks()` in Chromium
       peaks.ts       peaks(url, samplesPerPeak): min/max pairs as audiowaveform makes them, in batches with the sample rate
@@ -113,7 +113,7 @@ The playground is a separate package in the pnpm workspace. It depends on `scrub
 
 Fixtures are committed, not built on install. `generate.sh` produces the same bytes every run, so rerunning it doesn't show up in git. Both fixtures carry the same 6 s of a 440 Hz sine at amplitude 0.5, so a test knows what the audio should be.
 
-Only `src/core/audio/` imports Mediabunny. That way we can swap it for our own demuxer later without changing the API.
+Only `src/core/audio/` and `src/core/hls/` import Mediabunny. That way we can swap it for our own demuxer later without changing the API.
 
 ## Playground
 
