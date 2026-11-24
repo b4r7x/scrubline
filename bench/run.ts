@@ -1,6 +1,6 @@
 // Run with `pnpm bench [part of a label]`; Node strips the types.
 import { exec, execSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { cpus, platform, tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { promisify } from 'node:util';
@@ -97,7 +97,12 @@ for (const { label, url, rendition } of streams.filter((stream) => stream.label.
   }
   // The browser can't see ffmpeg's requests: its log names them, and each one's Content-Length is its size.
   const urls = [input, ...opened(log)];
-  const sizes = await Promise.all(urls.map(async (url) => Number((await fetch(url, { method: 'HEAD' })).headers.get('content-length'))));
+  const sizes = await Promise.all(urls.map(async (url) => {
+    const response = await fetch(url, { method: 'HEAD' });
+    const length = response.headers.get('content-length');
+    if (!response.ok || length === null) throw new Error(`No size for ${url}: HEAD ${response.status}`);
+    return Number(length);
+  }));
   const bytes = { playlists: 0, init: 0, segments: 0 };
   const requests = { playlists: 0, init: 0, segments: 0 };
   urls.forEach((url, i) => {
@@ -123,3 +128,4 @@ if (only === '') {
 
 await browser.close();
 await server.close();
+rmSync(dir, { recursive: true });
