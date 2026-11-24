@@ -51,7 +51,7 @@ src/                 the library
       element.browser.test.ts
       element.upgrade.browser.test.ts  src, for, appearance and worker set before the element is defined, in a file of its own
     react/           the React component, `scrubline/react`
-      react.tsx      <Waveform url media appearance readOnly worker onLoad onError onSeek>: createWaveform as a React component
+      react.tsx      <Waveform url media appearance readOnly worker onLoad onError onSeek>: createWaveform as a React component, with its WaveformProps
       react.browser.test.tsx
     types.ts         PeakBatch, WaveformAppearance and FullAppearance with Paint and Gradient, WaveformOptions, Waveform and its events with SeekEvent, WaveformProps
 playground/          dev page: hls.js player + the waveform of its audio; its own package

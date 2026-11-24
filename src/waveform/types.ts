@@ -125,6 +125,7 @@ export interface Waveform extends EventTarget {
   destroy(): void;
 }
 
+/** The props of Waveform from scrubline/react. */
 export type WaveformProps = {
   url: string;
   /** Can be null until the ref is set; drawing starts once it isn't. */

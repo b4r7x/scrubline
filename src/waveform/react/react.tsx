@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import { createWaveform } from '../draw/create';
 import type { SeekEvent, Waveform as WaveformInstance, WaveformProps } from '../types';
 
+export type { WaveformProps } from '../types';
+
 /** createWaveform as a React component, recreated when `url` or `media` changes and destroyed on unmount. */
 export function Waveform({ url, media, appearance, readOnly = false, worker, onLoad, onError, onSeek }: WaveformProps) {
   const container = useRef<HTMLDivElement>(null);
