@@ -7,7 +7,7 @@ export function peaks(url: string, samplesPerPeak: number): AsyncGenerator<PeakB
   return computePeaks(decodeAudio(url), samplesPerPeak);
 }
 
-// Averages channels and keeps a short last bucket, as audiowaveform does, so the two match value for value.
+// Clips each channel to [-1, 1] and averages them, and keeps a short last bucket, as audiowaveform does from 16-bit audio, so the two match value for value.
 export async function* computePeaks(
   chunks: AsyncIterable<AudioChunk> | Iterable<AudioChunk>,
   samplesPerPeak: number,
@@ -40,7 +40,7 @@ function bucketPairs(channels: Float32Array[], sums: Float64Array, bucket: Bucke
   sums.fill(0, 0, length);
   for (const channel of channels) {
     for (let frame = 0; frame < length; frame++) {
-      sums[frame] += channel[frame];
+      sums[frame] += Math.min(Math.max(channel[frame], -1), 1);
     }
   }
   let { min, max, count } = bucket;

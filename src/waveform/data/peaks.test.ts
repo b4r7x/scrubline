@@ -33,6 +33,12 @@ test('averages the channels into one, like audiowaveform', async () => {
   expect(peaks).toEqual([0.375, 0.375, -0.125, -0.125]);
 });
 
+test('clips each channel to -1 and 1 before averaging them, like audiowaveform from 16-bit audio', async () => {
+  const peaks = await allPeaks([chunk([1.5, -1.5], [0.5, -0.5])], 1);
+
+  expect(peaks).toEqual([0.75, 0.75, -0.75, -0.75]);
+});
+
 test('yields the pairs of each chunk as it comes, with the sample rate to place them in time', async () => {
   const batches = [];
   const chunks = [chunk([0.25, -0.5]), chunk([0.75, 0.5])].map((c) => ({ ...c, sampleRate: 44100 }));
