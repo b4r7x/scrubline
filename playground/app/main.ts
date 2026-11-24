@@ -1,5 +1,6 @@
 import Hls from 'hls.js';
 import { attachAudio } from '../features/audio/attach';
+import { attachPeaks } from '../features/peaks/attach';
 import { renderUrlForm } from '../features/player/components/url-form';
 import { attachWaveform } from '../features/waveform/attach';
 
@@ -8,16 +9,16 @@ const video = document.querySelector<HTMLVideoElement>('#video')!;
 const panels = document.querySelector<HTMLDivElement>('#panels')!;
 
 let hls: Hls | null = null;
-let destroyWaveform: (() => void) | null = null;
+let destroyPanels: (() => void)[] = [];
 
 function load(url: string): void {
   hls?.destroy();
-  destroyWaveform?.();
+  destroyPanels.forEach((destroy) => destroy());
   hls = new Hls();
   hls.attachMedia(video);
   panels.replaceChildren();
   attachAudio(url, panels);
-  destroyWaveform = attachWaveform(url, panels, video);
+  destroyPanels = [attachWaveform(url, panels, video), attachPeaks(url, panels)];
   hls.loadSource(url);
 }
 

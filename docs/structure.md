@@ -108,6 +108,8 @@ playground/
         url-form.ts      URL input + preset buttons from streams.json, the choice kept in ?url=
     audio/
       attach.ts          audioInfo from scrubline: duration, sample rate, channels
+    peaks/
+      attach.ts          peaks from scrubline on a press, on the page's thread: time to the first batch and to the last, the pair count, min and max
     waveform/
       attach.ts          createWaveform from scrubline under the player, following its playback, with a select of appearance presets,
                          a checkbox for the worker from scrubline/worker and a button that clears the cache, to time both ways
