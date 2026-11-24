@@ -2,7 +2,7 @@ import { beforeEach, expect, onTestFinished, test } from 'vitest';
 import { commands, page, userEvent } from 'vitest/browser';
 import { audioInfo } from '../../core/audio/decode';
 import { createWaveform } from './create';
-import type { Waveform } from '../types';
+import type { Gradient, Waveform } from '../types';
 import { styled } from './styled.fixture';
 
 declare module 'vitest/browser' {
@@ -130,6 +130,18 @@ test('replaces its appearance, changes part of it, and follows the CSS variables
   container.style.setProperty('--scrubline-color', 'green');
 
   await expect.element(drawn).toMatchScreenshot('restyled');
+});
+
+test('leaves the object it was given alone when a function changes its appearance', () => {
+  const gradient: Gradient = { direction: 'vertical', stops: [[0, 'red'], [1, 'blue']] };
+  const waveform = createWaveform({ container, media, url, appearance: { bar: { color: gradient } } });
+
+  waveform.setAppearance((appearance) => {
+    (appearance.bar.color as Gradient).stops.push([0.5, 'green']);
+  });
+
+  expect(gradient.stops).toHaveLength(2);
+  waveform.destroy();
 });
 
 test('seeks the media where it is pressed and dragged to', async () => {
