@@ -66,7 +66,7 @@ bench/               times peaks() in Chromium on the streams in streams.json (p
                      each in a fresh context, prints the median and range of the times and long tasks,
                      and of the bytes and requests per kind; then times ffmpeg + audiowaveform 5 times on the rendition peaks() decodes,
                      counts what ffmpeg fetched and how far its peaks are from the browser's;
-                     Node runs it as is, tsc skips it (no @types/node)
+                     Node runs it as is, with its types stripped
   index.html         the page run.ts opens, with page.ts: peaks(url, 480) on ?url=,
                      the times, the long tasks' total, the audio's length and the peaks in window.result
   page.ts

@@ -1,10 +1,10 @@
-// Run with `pnpm bench [part of a label]`. Node strips the types; tsc skips this file, as there's no @types/node.
+// Run with `pnpm bench [part of a label]`; Node strips the types.
 import { exec, execSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { cpus, platform, tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { promisify } from 'node:util';
-import { chromium } from 'playwright';
+import { chromium, type Request } from 'playwright';
 import { createServer } from 'vite';
 import streams from '../streams.json' with { type: 'json' };
 import { difference } from './difference.ts';
@@ -12,6 +12,9 @@ import { KINDS, kind } from './kind.ts';
 import { opened } from './opened.ts';
 import { report } from './report.ts';
 import { summary } from './stats.ts';
+
+type Kind = (typeof KINDS)[number];
+type Summary = ReturnType<typeof summary>;
 
 const RUNS = 5;
 // Download caps in bytes per second; -1 is no cap.
@@ -34,9 +37,9 @@ const backend = [];
 const dir = mkdtempSync(join(tmpdir(), 'scrubline-bench-'));
 
 for (const { label, url, rendition } of streams.filter((stream) => stream.label.includes(only))) {
-  let data = [];
+  let data: number[] = [];
   for (const [network, throughput] of Object.entries(NETWORKS)) {
-    const runs = [];
+    const runs: { first: number; total: number; longTasks: number; seconds: number; bytes: Record<Kind, number>; requests: Record<Kind, number> }[] = [];
     for (let run = 0; run < RUNS; run++) {
       // A new context starts with an empty HTTP cache.
       const context = await browser.newContext();
@@ -53,7 +56,7 @@ for (const { label, url, rendition } of streams.filter((stream) => stream.label.
       const requests = { playlists: 0, init: 0, segments: 0 };
       const sizes: Promise<void>[] = [];
       // The stream's fetches only: the page and its modules load as a document and scripts.
-      const count = (request) => {
+      const count = (request: Request) => {
         if (request.resourceType() === 'fetch') {
           const of = kind(request.url());
           requests[of] += 1;
@@ -76,8 +79,8 @@ for (const { label, url, rendition } of streams.filter((stream) => stream.label.
       first: over((run) => run.first),
       total: over((run) => run.total),
       longTasks: over((run) => run.longTasks),
-      bytes: Object.fromEntries(KINDS.map((k) => [k, over((run) => run.bytes[k])])),
-      requests: Object.fromEntries(KINDS.map((k) => [k, over((run) => run.requests[k])])),
+      bytes: Object.fromEntries(KINDS.map((k) => [k, over((run) => run.bytes[k])])) as Record<Kind, Summary>,
+      requests: Object.fromEntries(KINDS.map((k) => [k, over((run) => run.requests[k])])) as Record<Kind, Summary>,
     };
     console.log(label, network, JSON.stringify(metrics));
     results.push({ label, url, network, ...metrics });

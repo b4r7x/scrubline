@@ -8,8 +8,8 @@
     "strict": true,
     "noEmit": true,
     "isolatedModules": true,
+    "allowImportingTsExtensions": true,
     "skipLibCheck": true
   },
-  "include": ["src", "playground", "bench", "vite.config.ts"],
-  "exclude": ["bench/run.ts"]
+  "include": ["src", "playground", "bench", "vite.config.ts"]
 }
