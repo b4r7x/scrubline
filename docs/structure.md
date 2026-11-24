@@ -69,7 +69,10 @@ bench/               times peaks() in Chromium on the streams in streams.json (p
   stats.test.ts
   kind.ts            kind(url): playlists, init or segments, by the file's name
   kind.test.ts
-  results/           one JSON file per full run (pnpm bench with no argument), named <date>-<commit>: what ran it and every line
+  report.ts          report(run): the docs page of a full run, a row per stream and network, with time and bytes per minute of audio
+  report.test.ts
+  results/           one JSON file per full run (pnpm bench with no argument), named <date>-<commit>: what ran it and every line;
+                     the same run writes docs/benchmarks.md from it with report.ts
 docs/
   appearance.md      the appearance options, their defaults and the CSS variables
   worker.md          when to plug in the worker and how to start it with each bundler

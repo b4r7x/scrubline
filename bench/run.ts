@@ -6,6 +6,7 @@ import { chromium } from 'playwright';
 import { createServer } from 'vite';
 import streams from '../streams.json' with { type: 'json' };
 import { KINDS, kind } from './kind.ts';
+import { report } from './report.ts';
 import { summary } from './stats.ts';
 
 const RUNS = 5;
@@ -79,9 +80,10 @@ if (only === '') {
   const date = new Date().toISOString().slice(0, 10);
   mkdirSync('bench/results', { recursive: true });
   const file = `bench/results/${date}-${commit}.json`;
-  const machine = `${cpus()[0].model}, ${platform()}`;
-  writeFileSync(file, `${JSON.stringify({ commit, date, browser: `Chromium ${browser.version()}`, machine, headless: true, runs: RUNS, results }, null, 2)}\n`);
-  console.log('wrote', file);
+  const run = { commit, date, browser: `Chromium ${browser.version()}`, machine: `${cpus()[0].model}, ${platform()}`, headless: true, runs: RUNS, results };
+  writeFileSync(file, `${JSON.stringify(run, null, 2)}\n`);
+  writeFileSync('docs/benchmarks.md', report(run));
+  console.log('wrote', file, 'and docs/benchmarks.md');
 }
 
 await browser.close();
