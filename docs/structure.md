@@ -59,8 +59,9 @@ fixtures/            small HLS streams made by ffmpeg, served at / by the playgr
   sine/*/peaks.json  audiowaveform's peaks of the audio the library decodes in that stream
 screenshots/         the pictures the waveform tests compare against: sine (the defaults), styled, restyled, playhead-css
 bench/               times peaks() in Chromium on the streams in streams.json (pnpm bench [part of a label])
-  run.ts             starts Vite and Chromium, runs each stream 5 times in a fresh context, prints the median and range
-                     of the times, and of the bytes and requests per kind; Node runs it as is, tsc skips it (no @types/node)
+  run.ts             starts Vite and Chromium, runs each stream 5 times at each of three network speeds (unlimited, 100 and 20 Mbps),
+                     each in a fresh context, prints the median and range of the times, and of the bytes and requests per kind;
+                     Node runs it as is, tsc skips it (no @types/node)
   index.html         the page run.ts opens, with page.ts: peaks(url, 480) on ?url=, the times in window.result
   page.ts
   stats.ts           summary(values): the median, min and max
