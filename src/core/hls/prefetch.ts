@@ -1,45 +1,27 @@
 import { BufferSource, CustomPathedSource, UrlSource } from 'mediabunny';
-import { readPlaylist } from './playlist';
+import { playlists } from './playlists';
 
 // Mediabunny asks for a segment only once it has read the one before, so each round trip adds up.
 const AHEAD = 4;
 
 // Fetches a VOD's segments AHEAD at a time; live playlists, byte ranges, init segments and keys go through UrlSource.
 export function prefetchingSource(url: string): { source: CustomPathedSource; version: () => string | undefined } {
-  const playlists = new Set<string>();
-  const read: string[] = [];
-  let live = false;
-  const ahead = new Map<string, string[]>();
+  const index = playlists(AHEAD);
   const prefetched = new Map<string, Promise<ArrayBuffer>>();
-
-  function parse(text: string, base: string): void {
-    read.push(`${base}\n${text}`);
-    const playlist = readPlaylist(text, base);
-    if (playlist.master) {
-      for (const uri of playlist.playlists) {
-        playlists.add(uri);
-      }
-    } else if (playlist.live) {
-      live = true;
-    } else if (!playlist.byteRanges) {
-      const { segments } = playlist;
-      segments.forEach((uri, i) => ahead.set(uri, segments.slice(i + 1, i + 1 + AHEAD)));
-    }
-  }
 
   const source = new CustomPathedSource(new URL(url, location.href).href, async ({ path, isRoot }) => {
     const href = new URL(path).href;
-    if (isRoot || playlists.has(href)) {
+    if (isRoot || index.isPlaylist(href)) {
       const response = await fetchOk(href);
       const bytes = await response.arrayBuffer();
-      parse(new TextDecoder().decode(bytes), response.url);
+      index.read(new TextDecoder().decode(bytes), response.url);
       if (isRoot) {
         source.rootPath = response.url;
       }
       // A PathedSource, so Mediabunny resolves the playlist's URIs against where it was redirected to.
       return new CustomPathedSource(response.url, () => new BufferSource(bytes));
     }
-    const following = ahead.get(href);
+    const following = index.following(href);
     if (following === undefined) {
       return new UrlSource(href);
     }
@@ -55,7 +37,7 @@ export function prefetchingSource(url: string): { source: CustomPathedSource; ve
     prefetched.delete(href);
     return new BufferSource(await bytes);
   });
-  return { source, version: () => (live ? undefined : read.join('\n')) };
+  return { source, version: index.version };
 }
 
 async function fetchOk(href: string): Promise<Response> {

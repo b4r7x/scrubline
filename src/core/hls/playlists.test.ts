@@ -1,0 +1,71 @@
+import { expect, test } from 'vitest';
+import { playlists } from './playlists';
+
+const masterUrl = 'https://cdn.example/stream/master.m3u8';
+const audioUrl = 'https://cdn.example/stream/audio/playlist.m3u8';
+const segment = (i: number) => `https://cdn.example/stream/audio/s${i}.m4s`;
+
+const master = `#EXTM3U
+#EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID="audio",NAME="en",URI="audio/playlist.m3u8"
+#EXT-X-STREAM-INF:BANDWIDTH=53471,AUDIO="audio"
+90p/playlist.m3u8
+`;
+const vod = `#EXTM3U
+#EXT-X-TARGETDURATION:2
+#EXTINF:2,
+s0.m4s
+#EXTINF:2,
+s1.m4s
+#EXTINF:2,
+s2.m4s
+#EXTINF:2,
+s3.m4s
+#EXTINF:2,
+s4.m4s
+#EXTINF:2,
+s5.m4s
+#EXT-X-ENDLIST
+`;
+
+test('takes what a master lists as playlists', () => {
+  const index = playlists(4);
+  index.read(master, masterUrl);
+
+  expect(index.isPlaylist('https://cdn.example/stream/audio/playlist.m3u8')).toBe(true);
+  expect(index.isPlaylist('https://cdn.example/stream/90p/playlist.m3u8')).toBe(true);
+  expect(index.isPlaylist('https://cdn.example/stream/master.m3u8')).toBe(false);
+});
+
+test('has each VOD segment fetch the 4 after it, fewer near the end', () => {
+  const index = playlists(4);
+  index.read(vod, audioUrl);
+
+  expect(index.following(segment(0))).toEqual([1, 2, 3, 4].map(segment));
+  expect(index.following(segment(3))).toEqual([4, 5].map(segment));
+  expect(index.following(segment(5))).toEqual([]);
+});
+
+test('has no version once a playlist is live, and fetches nothing ahead in it', () => {
+  const index = playlists(4);
+  index.read(master, masterUrl);
+  index.read(vod.replace('#EXT-X-ENDLIST\n', ''), audioUrl);
+
+  expect(index.version()).toBeUndefined();
+  expect(index.following(segment(0))).toBeUndefined();
+});
+
+test('fetches nothing ahead in byte ranges, but still has a version', () => {
+  const index = playlists(4);
+  index.read(vod.replace('s0.m4s', '#EXT-X-BYTERANGE:1000@0\ns0.m4s'), audioUrl);
+
+  expect(index.following(segment(0))).toBeUndefined();
+  expect(index.version()).toBeDefined();
+});
+
+test('gives the playlists read, with where they came from, as the version of a VOD', () => {
+  const index = playlists(4);
+  index.read(master, masterUrl);
+  index.read(vod, audioUrl);
+
+  expect(index.version()).toBe(`${masterUrl}\n${master}\n${audioUrl}\n${vod}`);
+});
