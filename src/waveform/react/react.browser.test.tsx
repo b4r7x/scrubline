@@ -31,6 +31,15 @@ test('draws with the appearance it is given', async () => {
   await expect.element(page.elementLocator(container)).toMatchScreenshot('styled');
 });
 
+test('restyles when its appearance changes', async () => {
+  const root = createRoot(container);
+  await new Promise<void>((resolve) => root.render(<Waveform url={url} media={media} onLoad={resolve} />));
+
+  root.render(<Waveform url={url} media={media} appearance={styled} />);
+
+  await expect.element(page.elementLocator(container)).toMatchScreenshot('styled');
+});
+
 test('decodes in the worker it is given', async () => {
   let made = 0;
   const worker = () => {
@@ -67,6 +76,17 @@ test('takes no seek while readOnly', async () => {
   await page.elementLocator(container).click({ position: { x: 160, y: 50 } });
 
   expect(page.getByRole('slider').query()).toBeNull();
+  expect(media.currentTime).toBe(3);
+});
+
+test('takes no seek once readOnly is set', async () => {
+  const root = createRoot(container);
+  await new Promise<void>((resolve) => root.render(<Waveform url={url} media={media} onLoad={resolve} />));
+
+  root.render(<Waveform url={url} media={media} readOnly />);
+
+  await expect.element(page.getByRole('slider')).not.toBeInTheDocument();
+  await page.elementLocator(container).click({ position: { x: 160, y: 50 } });
   expect(media.currentTime).toBe(3);
 });
 

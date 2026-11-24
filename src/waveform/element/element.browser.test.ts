@@ -1,6 +1,7 @@
 import { beforeEach, expect, test } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import './element';
+import { styled } from '../draw/styled.fixture';
 
 const url = '/sine/separate/master.m3u8';
 const missing = '/missing/master.m3u8';
@@ -44,6 +45,16 @@ test('lets CSS style its playhead', async () => {
   await new Promise((resolve) => waveform.addEventListener('load', resolve));
 
   await expect.element(page.elementLocator(waveform)).toMatchScreenshot('playhead-css');
+});
+
+test('restyles when its appearance is set after it is drawn', async () => {
+  container.innerHTML = `<scrubline-waveform src="${url}" for="player"></scrubline-waveform>`;
+  const waveform = container.querySelector('scrubline-waveform')!;
+  await new Promise((resolve) => waveform.addEventListener('load', resolve));
+
+  waveform.appearance = styled;
+
+  await expect.element(page.elementLocator(waveform)).toMatchScreenshot('styled');
 });
 
 test('fires seek, and keeps the media where it is when that is cancelled', async () => {
