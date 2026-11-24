@@ -58,6 +58,13 @@ fixtures/            small HLS streams made by ffmpeg, served at / by the playgr
   sine/muxed/        like the Mux stream: TS, 3 variants with muxed audio
   sine/*/peaks.json  audiowaveform's peaks of the audio the library decodes in that stream
 screenshots/         the pictures the waveform tests compare against: sine (the defaults), styled, restyled, playhead-css
+bench/               times peaks() in Chromium on the streams in streams.json (pnpm bench [part of a label])
+  run.ts             starts Vite and Chromium, runs each stream 5 times in a fresh context, prints the median and range;
+                     Node runs it as is, tsc skips it (no @types/node)
+  index.html         the page run.ts opens, with page.ts: peaks(url, 480) on ?url=, the times in window.result
+  page.ts
+  stats.ts           summary(values): the median, min and max
+  stats.test.ts
 docs/
   appearance.md      the appearance options, their defaults and the CSS variables
   worker.md          when to plug in the worker and how to start it with each bundler

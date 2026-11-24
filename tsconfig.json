@@ -10,5 +10,6 @@
     "isolatedModules": true,
     "skipLibCheck": true
   },
-  "include": ["src", "playground", "vite.config.ts"]
+  "include": ["src", "playground", "bench", "vite.config.ts"],
+  "exclude": ["bench/run.ts"]
 }

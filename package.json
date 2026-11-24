@@ -6,7 +6,8 @@
     "dev": "vite",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "fixtures": "sh fixtures/generate.sh"
+    "fixtures": "sh fixtures/generate.sh",
+    "bench": "node bench/run.ts"
   },
   "license": "MIT",
   "devEngines": {
