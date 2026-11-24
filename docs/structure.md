@@ -62,12 +62,14 @@ bench/               times peaks() in Chromium on the streams in streams.json (p
   run.ts             starts Vite and Chromium, runs each stream 5 times at each of three network speeds (unlimited, 100 and 20 Mbps),
                      each in a fresh context, prints the median and range of the times and long tasks,
                      and of the bytes and requests per kind; Node runs it as is, tsc skips it (no @types/node)
-  index.html         the page run.ts opens, with page.ts: peaks(url, 480) on ?url=, the times and the long tasks' total in window.result
+  index.html         the page run.ts opens, with page.ts: peaks(url, 480) on ?url=,
+                     the times, the long tasks' total and the audio's length in window.result
   page.ts
   stats.ts           summary(values): the median, min and max
   stats.test.ts
   kind.ts            kind(url): playlists, init or segments, by the file's name
   kind.test.ts
+  results/           one JSON file per full run (pnpm bench with no argument), named <date>-<commit>: what ran it and every line
 docs/
   appearance.md      the appearance options, their defaults and the CSS variables
   worker.md          when to plug in the worker and how to start it with each bundler

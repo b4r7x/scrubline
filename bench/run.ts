@@ -1,4 +1,7 @@
 // Run with `pnpm bench [part of a label]`. Node strips the types; tsc skips this file, as there's no @types/node.
+import { execSync } from 'node:child_process';
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { cpus, platform } from 'node:os';
 import { chromium } from 'playwright';
 import { createServer } from 'vite';
 import streams from '../streams.json' with { type: 'json' };
@@ -19,6 +22,7 @@ const server = await createServer({
 await server.listen();
 const origin = server.resolvedUrls!.local[0];
 const browser = await chromium.launch();
+const results = [];
 
 for (const { label, url } of streams.filter((stream) => stream.label.includes(only))) {
   for (const [network, throughput] of Object.entries(NETWORKS)) {
@@ -52,18 +56,32 @@ for (const { label, url } of streams.filter((stream) => stream.label.includes(on
       await page.goto(`${origin}bench/index.html?url=${encodeURIComponent(url)}`);
       const result = await (await page.waitForFunction(() => window.result, undefined, { timeout: 0 })).jsonValue();
       await Promise.all(sizes);
-      runs.push({ first: result!.first, total: result!.total, longTasks: result!.longTasks, bytes, requests });
+      runs.push({ first: result!.first, total: result!.total, longTasks: result!.longTasks, seconds: result!.seconds, bytes, requests });
       await context.close();
     }
     const over = (value: (run: (typeof runs)[number]) => number) => summary(runs.map(value));
-    console.log(label, network, JSON.stringify({
+    const metrics = {
+      seconds: runs[0].seconds,
       first: over((run) => run.first),
       total: over((run) => run.total),
       longTasks: over((run) => run.longTasks),
       bytes: Object.fromEntries(KINDS.map((k) => [k, over((run) => run.bytes[k])])),
       requests: Object.fromEntries(KINDS.map((k) => [k, over((run) => run.requests[k])])),
-    }));
+    };
+    console.log(label, network, JSON.stringify(metrics));
+    results.push({ label, url, network, ...metrics });
   }
+}
+
+// A full run is kept; a run of some streams only prints.
+if (only === '') {
+  const commit = execSync('git describe --always --dirty').toString().trim();
+  const date = new Date().toISOString().slice(0, 10);
+  mkdirSync('bench/results', { recursive: true });
+  const file = `bench/results/${date}-${commit}.json`;
+  const machine = `${cpus()[0].model}, ${platform()}`;
+  writeFileSync(file, `${JSON.stringify({ commit, date, browser: `Chromium ${browser.version()}`, machine, headless: true, runs: RUNS, results }, null, 2)}\n`);
+  console.log('wrote', file);
 }
 
 await browser.close();
