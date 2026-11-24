@@ -75,12 +75,13 @@ bench/               times peaks() in Chromium on the streams in streams.json (p
   opened.test.ts
   difference.ts      difference(browser, backend): how far the browser's peaks are from audiowaveform's, in 16-bit steps
   difference.test.ts
-  report.ts          report(run): the docs page of a full run, a row per stream and network, with time and bytes per minute of audio
+  report.ts          report(run): the docs page of a full run, a row per stream and network, with time and bytes per minute of audio,
+                     and a row per stream for ffmpeg + audiowaveform
   report.test.ts
   results/           one JSON file per full run (pnpm bench with no argument), named <date>-<commit>: what ran it and every line;
                      the same run writes docs/benchmarks.md from it with report.ts
 docs/
-  benchmarks.md      what peaks() costs on the streams in streams.json, written by a full pnpm bench
+  benchmarks.md      what peaks() and ffmpeg + audiowaveform cost on the streams in streams.json, written by a full pnpm bench
   appearance.md      the appearance options, their defaults and the CSS variables
   worker.md          when to plug in the worker and how to start it with each bundler
 streams.json         test streams (label, URL, and the rendition peaks() decodes, for the bench's ffmpeg): the two public ones and the two fixtures

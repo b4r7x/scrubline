@@ -27,13 +27,30 @@ const run = {
   machine: 'Apple M4, darwin',
   headless: true,
   runs: 5,
-  results: [line, { ...line, network: '20 Mbps' }],
+  results: [{ ...line, label: 'Mux BBB (muxed audio, TS)', seconds: 634.19 }, line, { ...line, network: '20 Mbps' }],
+  backend: [
+    {
+      label: 'Fixture: sine, separate audio, fMP4',
+      total: { median: 38.2, min: 33.1, max: 45.9 },
+      bytes: { playlists: 241, init: 776, segments: 98072 },
+      requests: { playlists: 1, init: 1, segments: 4 },
+      difference: { values: [1208, 1206], max: 1.2783203125, mean: 0.5098442 },
+    },
+  ],
 };
 
 test('makes a row of each stream and network', () => {
   expect(report(run)).toContain(
     '| Fixture: sine, separate audio, fMP4 | unlimited | 6 s | 12 ms (12–14) | 27 ms (26–28) | 0 ms (0–0) | 0.10 MB | 2 + 1 + 4 | 263 ms | 0.99 MB |\n' +
       '| Fixture: sine, separate audio, fMP4 | 20 Mbps | 6 s | 12 ms (12–14) | 27 ms (26–28) | 0 ms (0–0) | 0.10 MB | 2 + 1 + 4 | 263 ms | 0.99 MB |',
+  );
+});
+
+test('makes a row of each stream for ffmpeg + audiowaveform', () => {
+  expect(report(run)).toContain(
+    '| Stream | Audio | All peaks | Downloaded | Requests | All peaks per minute of audio | Downloaded per minute of audio | Peaks (browser / audiowaveform) | Largest difference | Mean difference |\n' +
+      '|---|---|---|---|---|---|---|---|---|---|\n' +
+      '| Fixture: sine, separate audio, fMP4 | 6 s | 38 ms (33–46) | 0.10 MB | 1 + 1 + 4 | 379 ms | 0.98 MB | 1208 / 1206 | 1.28 | 0.51 |',
   );
 });
 
