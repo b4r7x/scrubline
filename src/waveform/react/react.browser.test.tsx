@@ -34,10 +34,13 @@ test('draws with the appearance it is given', async () => {
 test('restyles when its appearance changes', async () => {
   const root = createRoot(container);
   await new Promise<void>((resolve) => root.render(<Waveform url={url} media={media} onLoad={resolve} />));
+  const canvas = container.querySelector('canvas');
+  expect(canvas).not.toBeNull();
 
   root.render(<Waveform url={url} media={media} appearance={styled} />);
 
   await expect.element(page.elementLocator(container)).toMatchScreenshot('styled');
+  expect(container.querySelector('canvas')).toBe(canvas);
 });
 
 test('decodes in the worker it is given', async () => {
@@ -82,12 +85,15 @@ test('takes no seek while readOnly', async () => {
 test('takes no seek once readOnly is set', async () => {
   const root = createRoot(container);
   await new Promise<void>((resolve) => root.render(<Waveform url={url} media={media} onLoad={resolve} />));
+  const canvas = container.querySelector('canvas');
+  expect(canvas).not.toBeNull();
 
   root.render(<Waveform url={url} media={media} readOnly />);
 
   await expect.element(page.getByRole('slider')).not.toBeInTheDocument();
   await page.elementLocator(container).click({ position: { x: 160, y: 50 } });
   expect(media.currentTime).toBe(3);
+  expect(container.querySelector('canvas')).toBe(canvas);
 });
 
 test('passes an error to onError instead of reporting it', async () => {

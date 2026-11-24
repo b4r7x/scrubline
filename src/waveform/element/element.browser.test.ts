@@ -52,10 +52,13 @@ test('restyles when its appearance is set after it is drawn', async () => {
   container.innerHTML = `<scrubline-waveform src="${url}" for="player"></scrubline-waveform>`;
   const waveform = container.querySelector('scrubline-waveform')!;
   await new Promise((resolve) => waveform.addEventListener('load', resolve));
+  const canvas = waveform.shadowRoot!.querySelector('canvas');
+  expect(canvas).not.toBeNull();
 
   waveform.appearance = styled;
 
   await expect.element(page.elementLocator(waveform)).toMatchScreenshot('styled');
+  expect(waveform.shadowRoot!.querySelector('canvas')).toBe(canvas);
 });
 
 test('changes part of its appearance with a function, and keeps it when it draws again', async () => {
@@ -116,6 +119,8 @@ test('takes no seek while readonly', async () => {
   await new Promise((resolve) => waveform.addEventListener('load', resolve));
 
   expect(page.getByRole('slider').query()).toBeNull();
+  const canvas = waveform.shadowRoot!.querySelector('canvas');
+  expect(canvas).not.toBeNull();
 
   waveform.readOnly = false;
   page.getByRole('slider', { name: 'Seek' }).element().focus();
@@ -123,6 +128,7 @@ test('takes no seek while readonly', async () => {
 
   expect(waveform.hasAttribute('readonly')).toBe(false);
   expect(document.querySelector('video')!.currentTime).toBe(0);
+  expect(waveform.shadowRoot!.querySelector('canvas')).toBe(canvas);
 });
 
 test('fires error for a stream it cannot read, and reports it and a wrong for when nobody handles them', async () => {
