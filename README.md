@@ -51,11 +51,17 @@ Network dominates:
 |---|---|---|---|
 | 1080p 3 Mbps, muxed (naive) | ~1.35 GB | ~1.8 min | ~9 min |
 | 360p 500 kbps (thumbnails) | ~225 MB | ~18 s | ~1.5 min |
-| audio 128 kbps, separate (waveform, measured on Shaka) | 58 MB | 16 s | 49 s |
-| lowest variant 283 kbps, muxed (waveform, measured on Mux) | 127 MB | 15 s | 53 s |
+| audio 128 kbps, separate (waveform, measured on Shaka) | 58 MB | 18 s | 26 s |
+| lowest variant 283 kbps, muxed (waveform, measured on Mux) | 127 MB | 13 s | 53 s |
 | 360p segment heads only (Range) + audio | ~tens to 100 MB (estimate) | a few s | ~30–40 s |
 
-The two measured rows are an hour of what peaks() took in Chromium on the example streams (the time and megabytes per minute of audio × 60, at 5 runs per speed), from [docs/benchmarks.md](docs/benchmarks.md). They count decoding as well as the download. The other rows are download estimates. At 20 Mbps the separate stream took about twice its download time, 5.0 s for 6 MB that take 2.4 s at that speed, while the muxed one stayed close to it, 9.4 s for 9.0 s.
+The two measured rows are an hour of what peaks() took in Chromium on the example streams (the time and megabytes per minute of audio × 60, at 5 runs per speed), from [docs/benchmarks.md](docs/benchmarks.md). They count decoding as well as the download. The other rows are download estimates. At 20 Mbps the separate stream took 2.7 s for 6 MB that take 2.4 s at that speed, and the muxed one 9.3 s for 9.0 s. The example streams come from public CDNs that vary from run to run: an earlier run took 5.0 s on the separate one.
+
+### In the browser or on a server
+
+On the same machine, with no cap on the download, ffmpeg + audiowaveform took 2.9 s on the separate example and 3.7 s on the muxed one, where `peaks()` in Chromium took 1.6 s and 1.7 s. Both fetch the same segments. A server does it once per recording and hands every viewer the peaks; the browser does it once per viewer, and the cache keeps it to once per browser.
+
+On the fixtures the two give the same peaks, within 1.33 of 32,768 steps and 0.5 on average. On the muxed example the mean difference is 2.1 steps, but 43 of 116,532 values differ by more than 100, around two segment boundaries. On the separate example the browser's peaks have two more pairs at the start, about 20 ms, so the two are compared 20 ms apart. Neither is explained yet. The tables are in [docs/benchmarks.md](docs/benchmarks.md).
 
 ## Phases
 
