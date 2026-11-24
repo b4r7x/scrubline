@@ -1,12 +1,13 @@
 // Run with `pnpm bench [part of a label]`. Node strips the types; tsc skips this file, as there's no @types/node.
 import { exec, execSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { cpus, platform, tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { promisify } from 'node:util';
 import { chromium } from 'playwright';
 import { createServer } from 'vite';
 import streams from '../streams.json' with { type: 'json' };
+import { difference } from './difference.ts';
 import { KINDS, kind } from './kind.ts';
 import { opened } from './opened.ts';
 import { report } from './report.ts';
@@ -33,6 +34,7 @@ const backend = [];
 const dir = mkdtempSync(join(tmpdir(), 'scrubline-bench-'));
 
 for (const { label, url, rendition } of streams.filter((stream) => stream.label.includes(only))) {
+  let data = [];
   for (const [network, throughput] of Object.entries(NETWORKS)) {
     const runs = [];
     for (let run = 0; run < RUNS; run++) {
@@ -64,6 +66,7 @@ for (const { label, url, rendition } of streams.filter((stream) => stream.label.
       await page.goto(`${origin}bench/index.html?url=${encodeURIComponent(url)}`);
       const result = await (await page.waitForFunction(() => window.result, undefined, { timeout: 0 })).jsonValue();
       await Promise.all(sizes);
+      data = result!.data;
       runs.push({ first: result!.first, total: result!.total, longTasks: result!.longTasks, seconds: result!.seconds, bytes, requests });
       await context.close();
     }
@@ -98,7 +101,7 @@ for (const { label, url, rendition } of streams.filter((stream) => stream.label.
     bytes[kind(url)] += sizes[i];
     requests[kind(url)] += 1;
   });
-  const line = { total: summary(times), bytes, requests };
+  const line = { total: summary(times), bytes, requests, difference: difference(data, JSON.parse(readFileSync(`${dir}/peaks.json`, 'utf8')).data) };
   console.log(label, 'ffmpeg + audiowaveform', JSON.stringify(line));
   backend.push({ label, ...line });
 }

@@ -61,10 +61,11 @@ screenshots/         the pictures the waveform tests compare against: sine (the 
 bench/               times peaks() in Chromium on the streams in streams.json (pnpm bench [part of a label])
   run.ts             starts Vite and Chromium, runs each stream 5 times at each of three network speeds (unlimited, 100 and 20 Mbps),
                      each in a fresh context, prints the median and range of the times and long tasks,
-                     and of the bytes and requests per kind; then times ffmpeg + audiowaveform 5 times on the rendition peaks() decodes
-                     and counts what ffmpeg fetched; Node runs it as is, tsc skips it (no @types/node)
+                     and of the bytes and requests per kind; then times ffmpeg + audiowaveform 5 times on the rendition peaks() decodes,
+                     counts what ffmpeg fetched and how far its peaks are from the browser's;
+                     Node runs it as is, tsc skips it (no @types/node)
   index.html         the page run.ts opens, with page.ts: peaks(url, 480) on ?url=,
-                     the times, the long tasks' total and the audio's length in window.result
+                     the times, the long tasks' total, the audio's length and the peaks in window.result
   page.ts
   stats.ts           summary(values): the median, min and max
   stats.test.ts
@@ -72,6 +73,8 @@ bench/               times peaks() in Chromium on the streams in streams.json (p
   kind.test.ts
   opened.ts          opened(log): the URLs ffmpeg's log says it opened, for the backend's bytes and requests
   opened.test.ts
+  difference.ts      difference(browser, backend): how far the browser's peaks are from audiowaveform's, in 16-bit steps
+  difference.test.ts
   report.ts          report(run): the docs page of a full run, a row per stream and network, with time and bytes per minute of audio
   report.test.ts
   results/           one JSON file per full run (pnpm bench with no argument), named <date>-<commit>: what ran it and every line;
