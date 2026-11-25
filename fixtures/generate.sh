@@ -46,7 +46,9 @@ mkdir -p sine/separate sine/muxed
 
 # The rendition peaks() decodes: the audio one, and in the muxed stream the lowest variant.
 for rendition in separate/audio muxed/90p; do
-  ffmpeg -loglevel error -i "sine/$rendition/playlist.m3u8" -map 0:a -c:a pcm_s16le sine/peaks.wav
+  # Cut where peaks() starts: at the cheapest video's first frame, which is 0 for Mediabunny.
+  start=$(ffprobe -v error -select_streams v:0 -show_entries stream=start_time -of csv=p=0 "sine/${rendition%/*}/90p/playlist.m3u8" | head -n 1)
+  ffmpeg -loglevel error -copyts -i "sine/$rendition/playlist.m3u8" -map 0:a -af "atrim=start=$start" -c:a pcm_s16le sine/peaks.wav
   audiowaveform -q -i sine/peaks.wav -o "sine/${rendition%/*}/peaks.json" -z 480 -b 16
   rm sine/peaks.wav
 done

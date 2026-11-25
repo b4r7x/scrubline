@@ -5,11 +5,13 @@ src/                 the library
   index.ts           what `scrubline` exports: audioInfo, decodeAudio, peaks, columns, createWaveform, thumbnails, sprite, vtt
   core/              shared by waveform and thumbnails
     audio/
-      decode.ts      decodeAudio(url): picks the audio track, yields decoded PCM chunks
+      decode.ts      decodeAudio(url): picks the audio track, yields decoded PCM chunks from 0
                      audioInfo(url): that track's duration, sample rate and channels, without decoding
                      openAudio(url): the duration and the chunks from one read of the playlists, with those playlists as the
                      version of a VOD, for the waveform
       decode.browser.test.ts
+      trim.ts        trim(chunk): the chunk without its frames before 0, the AAC priming
+      trim.test.ts
       types.ts       AudioChunk, AudioInfo
     hls/
       playlist.ts    readPlaylist(text, base): what a playlist lists and when each segment starts, and whether it's live or in byte ranges, for playlists.ts

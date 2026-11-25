@@ -1,5 +1,6 @@
 import { asc, AudioSampleSink, HLS_FORMATS, Input, UrlSource, type InputAudioTrack } from 'mediabunny';
 import { prefetchingSource } from '../hls/prefetch';
+import { trim } from './trim';
 import type { AudioChunk, AudioInfo } from './types';
 
 // A separate audio rendition has no bitrate, but then it's the only audio track Mediabunny lists.
@@ -30,7 +31,10 @@ async function* samples(track: InputAudioTrack): AsyncGenerator<AudioChunk> {
       channels.push(plane);
     }
     sample.close();
-    yield { timestamp: sample.timestamp, sampleRate: sample.sampleRate, channels };
+    const chunk = trim({ timestamp: sample.timestamp, sampleRate: sample.sampleRate, channels });
+    if (chunk !== undefined) {
+      yield chunk;
+    }
   }
 }
 
