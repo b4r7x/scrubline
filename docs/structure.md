@@ -81,8 +81,8 @@ screenshots/         the pictures the waveform tests compare against: sine (the 
 bench/               times peaks() in Chromium on the streams in streams.json (pnpm bench [part of a label])
   run.ts             starts Vite and Chromium, runs each stream 5 times at each of three network speeds (unlimited, 100 and 20 Mbps),
                      each in a fresh context, prints the median and range of the times and long tasks,
-                     and of the bytes and requests per kind; then times ffmpeg + audiowaveform 5 times on the rendition peaks() decodes,
-                     counts what ffmpeg fetched and how far its peaks are from the browser's;
+                     and of the bytes and requests per kind; then times ffprobe + ffmpeg + audiowaveform 5 times on the rendition peaks() decodes,
+                     counts what ffprobe (on the cheapest video) and ffmpeg fetched and how far audiowaveform's peaks are from the browser's;
                      Node runs it as is, with its types stripped
   index.html         the page run.ts opens, with page.ts: peaks(url, 480) on ?url=,
                      the times, the long tasks' total, the audio's length and the peaks in window.result
@@ -104,7 +104,7 @@ docs/
   benchmarks.md      what peaks() and ffmpeg + audiowaveform cost on the streams in streams.json, written by a full pnpm bench
   appearance.md      the appearance options, their defaults and the CSS variables
   worker.md          when to plug in the worker and how to start it with each bundler
-streams.json         test streams (label, URL, and the rendition peaks() decodes, for the bench's ffmpeg): the two public ones and the two fixtures
+streams.json         test streams (label, URL, the rendition peaks() decodes and the cheapest video playlist where the bench's ffmpeg cuts): the two public ones and the two fixtures
 package.json         the scrubline package; `exports` has `scrubline`, `scrubline/element`, `scrubline/react` and `scrubline/worker`
 pnpm-workspace.yaml  the root package + playground/
 ```

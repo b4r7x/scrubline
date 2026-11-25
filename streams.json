@@ -2,21 +2,25 @@
   {
     "label": "Shaka BBB (separate audio, fMP4)",
     "url": "https://storage.googleapis.com/shaka-demo-assets/bbb-dark-truths-hls/hls.m3u8",
-    "rendition": "https://storage.googleapis.com/shaka-demo-assets/bbb-dark-truths-hls/playlist_a-eng-0128k-aac-2c.mp4.m3u8"
+    "rendition": "https://storage.googleapis.com/shaka-demo-assets/bbb-dark-truths-hls/playlist_a-eng-0128k-aac-2c.mp4.m3u8",
+    "video": "https://storage.googleapis.com/shaka-demo-assets/bbb-dark-truths-hls/playlist_v-0144p-0100k-libx264.mp4.m3u8"
   },
   {
     "label": "Mux BBB (muxed audio, TS)",
     "url": "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8",
-    "rendition": "https://test-streams.mux.dev/x36xhzz/url_2/193039199_mp4_h264_aac_ld_7.m3u8"
+    "rendition": "https://test-streams.mux.dev/x36xhzz/url_2/193039199_mp4_h264_aac_ld_7.m3u8",
+    "video": "https://test-streams.mux.dev/x36xhzz/url_2/193039199_mp4_h264_aac_ld_7.m3u8"
   },
   {
     "label": "Fixture: sine, separate audio, fMP4",
     "url": "/sine/separate/master.m3u8",
-    "rendition": "/sine/separate/audio/playlist.m3u8"
+    "rendition": "/sine/separate/audio/playlist.m3u8",
+    "video": "/sine/separate/90p/playlist.m3u8"
   },
   {
     "label": "Fixture: sine, muxed, TS",
     "url": "/sine/muxed/master.m3u8",
-    "rendition": "/sine/muxed/90p/playlist.m3u8"
+    "rendition": "/sine/muxed/90p/playlist.m3u8",
+    "video": "/sine/muxed/90p/playlist.m3u8"
   }
 ]

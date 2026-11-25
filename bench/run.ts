@@ -36,7 +36,7 @@ const results = [];
 const backend = [];
 const dir = mkdtempSync(join(tmpdir(), 'scrubline-bench-'));
 
-for (const { label, url, rendition } of streams.filter((stream) => stream.label.includes(only))) {
+for (const { label, url, rendition, video } of streams.filter((stream) => stream.label.includes(only))) {
   let data: number[] = [];
   for (const [network, throughput] of Object.entries(NETWORKS)) {
     const runs: { first: number; total: number; longTasks: number; seconds: number; bytes: Record<Kind, number>; requests: Record<Kind, number> }[] = [];
@@ -85,18 +85,22 @@ for (const { label, url, rendition } of streams.filter((stream) => stream.label.
     console.log(label, network, JSON.stringify(metrics));
     results.push({ label, url, network, ...metrics });
   }
-  // The backend way, on the rendition peaks() decodes: ffmpeg to a 16-bit WAV, then audiowaveform, as fixtures/generate.sh does.
+  // The backend way, on the rendition peaks() decodes: ffmpeg to a 16-bit WAV, cut at the cheapest video's first frame, then audiowaveform, as fixtures/generate.sh does.
   const input = new URL(rendition, origin).href;
+  const reference = new URL(video, origin).href;
   const times = [];
   let log = '';
+  let probed = '';
   for (let i = 0; i < RUNS; i++) {
     const started = performance.now();
-    ({ stderr: log } = await shell(`ffmpeg -loglevel verbose -y -i "${input}" -map 0:a -c:a pcm_s16le ${dir}/peaks.wav`));
+    const { stdout: start, stderr } = await shell(`ffprobe -loglevel verbose -select_streams v:0 -show_entries stream=start_time -of csv=p=0 "${reference}"`);
+    probed = stderr;
+    ({ stderr: log } = await shell(`ffmpeg -loglevel verbose -y -copyts -i "${input}" -map 0:a -af "atrim=start=${start.split('\n')[0].trim()}" -c:a pcm_s16le ${dir}/peaks.wav`));
     await shell(`audiowaveform -q -i ${dir}/peaks.wav -o ${dir}/peaks.json -z 480 -b 16`);
     times.push(performance.now() - started);
   }
-  // The browser can't see ffmpeg's requests: its log names them, and each one's Content-Length is its size.
-  const urls = [input, ...opened(log)];
+  // The browser can't see ffmpeg's or ffprobe's requests: their logs name them, and each one's Content-Length is its size.
+  const urls = [input, ...opened(log), reference, ...opened(probed)];
   const sizes = await Promise.all(urls.map(async (url) => {
     const response = await fetch(url, { method: 'HEAD' });
     const length = response.headers.get('content-length');
