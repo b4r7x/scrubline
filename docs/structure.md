@@ -60,6 +60,8 @@ src/                 the library
       sprite.test.ts
       vtt.ts         vtt(times, duration, url, tiles): the WebVTT thumbnail track, a cue per frame pointing at its tile with #xywh=
       vtt.test.ts
+      times.ts       times(starts, duration, interval): when thumbnails() takes its frames, the segment starts or one every interval
+      times.test.ts
     types.ts         Tile, Sprite
 playground/          dev page: hls.js player + the waveform of its audio; its own package
 fixtures/            small HLS streams made by ffmpeg, served at / by the playground and the browser tests
