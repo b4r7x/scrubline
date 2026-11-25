@@ -2,7 +2,7 @@
 
 ```
 src/                 the library
-  index.ts           what `scrubline` exports: audioInfo, decodeAudio, peaks, columns, createWaveform, thumbnails, sprite, vtt
+  index.ts           what `scrubline` exports: audioInfo, decodeAudio, peaks, columns, createWaveform, thumbnails, sprite, vtt, createThumbnails
   core/              shared by waveform and thumbnails
     audio/
       decode.ts      decodeAudio(url): picks the audio track, yields decoded PCM chunks from 0
@@ -70,7 +70,10 @@ src/                 the library
       vtt.test.ts
       times.ts       times(starts, duration, interval): when thumbnails() takes its frames, the segment starts or one every interval
       times.test.ts
-    types.ts         Tile, Sprite, ThumbnailOptions
+    draw/            the strip, on a canvas; tested in Chromium against a screenshot
+      create.ts      createThumbnails({ container, url }): as many 160 px frames as the container's width takes, each the moment at its left edge
+      create.browser.test.ts
+    types.ts         Tile, Sprite, ThumbnailOptions, ThumbnailsOptions, Thumbnails and its events
 playground/          dev page: hls.js player + the waveform of its audio; its own package
 fixtures/            small HLS streams made by ffmpeg, served at / by the playground and the browser tests
   generate.sh        rebuilds them with ffmpeg and audiowaveform (pnpm fixtures)

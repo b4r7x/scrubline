@@ -8,4 +8,5 @@ export type { FullAppearance, Gradient, Paint, PeakBatch, SeekEvent, Waveform, W
 export { thumbnails } from './thumbnails/data/thumbnails';
 export { sprite } from './thumbnails/data/sprite';
 export { vtt } from './thumbnails/data/vtt';
-export type { Sprite, ThumbnailOptions, Tile } from './thumbnails/types';
+export { createThumbnails } from './thumbnails/draw/create';
+export type { Sprite, ThumbnailOptions, Thumbnails, ThumbnailsOptions, Tile } from './thumbnails/types';

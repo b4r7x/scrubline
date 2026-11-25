@@ -11,3 +11,46 @@ export type ThumbnailOptions = {
   /** Seconds between two frames. @default a frame at the start of each segment */
   interval?: number;
 };
+
+/** The options of createThumbnails(). */
+export type ThumbnailsOptions = {
+  /** Element the strip is appended to. It takes its width. */
+  container: HTMLElement | ShadowRoot;
+  url: string;
+};
+
+type ThumbnailsEventMap = {
+  load: Event;
+  error: ErrorEvent;
+};
+
+/**
+ * A strip of thumbnails being drawn. Fires `load` when every frame is drawn and `error` when the
+ * stream can't be decoded. An `error` that no listener calls preventDefault() on is also reported
+ * as uncaught.
+ */
+export interface Thumbnails extends EventTarget {
+  // The two signatures per method are how lib.dom types an EventTarget's own events.
+  addEventListener<K extends keyof ThumbnailsEventMap>(
+    type: K,
+    listener: (event: ThumbnailsEventMap[K]) => void,
+    options?: boolean | AddEventListenerOptions,
+  ): void;
+  addEventListener(
+    type: string,
+    listener: EventListenerOrEventListenerObject | null,
+    options?: boolean | AddEventListenerOptions,
+  ): void;
+  removeEventListener<K extends keyof ThumbnailsEventMap>(
+    type: K,
+    listener: (event: ThumbnailsEventMap[K]) => void,
+    options?: boolean | EventListenerOptions,
+  ): void;
+  removeEventListener(
+    type: string,
+    listener: EventListenerOrEventListenerObject | null,
+    options?: boolean | EventListenerOptions,
+  ): void;
+  /** Stops decoding and removes the canvas. No events fire after this. */
+  destroy(): void;
+}
