@@ -7,7 +7,7 @@ export type AudioChunk = {
   channels: Float32Array[];
 };
 
-/** The stream's audio track as audioInfo() reads it, without decoding it. */
+/** The stream's audio track as audioInfo() reads it. */
 export type AudioInfo = {
   /** In seconds, from the playlists. */
   duration: number;

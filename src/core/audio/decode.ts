@@ -48,17 +48,19 @@ export async function* decodeAudio(url: string): AsyncGenerator<AudioChunk> {
   }
 }
 
-/** Returns the duration, sample rate and channel count of the stream's audio without decoding it. */
+/** Returns the duration, sample rate and channel count of the stream's audio, decoding its first sample for the rate and channels. */
 export async function audioInfo(url: string): Promise<AudioInfo> {
-  // Without prefetching: it reads one segment at most.
+  // Without prefetching: it decodes one sample.
   const input = new Input({ source: new UrlSource(url), formats: HLS_FORMATS });
   try {
     const track = await audioTrack(input, url);
-    return {
-      duration: await trackDuration(track, url),
-      sampleRate: await track.getSampleRate(),
-      channels: await track.getNumberOfChannels(),
-    };
+    const duration = await trackDuration(track, url);
+    for await (const sample of new AudioSampleSink(track).samples()) {
+      const { sampleRate, numberOfChannels: channels } = sample;
+      sample.close();
+      return { duration, sampleRate, channels };
+    }
+    throw new Error(`No audio samples in ${url}`);
   } finally {
     input.dispose();
   }

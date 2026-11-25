@@ -3,6 +3,7 @@
 # over a test pattern, packaged like the two real example streams.
 #   sine/separate/     like Shaka: fMP4, 3 video-only variants + one audio rendition
 #   sine/muxed/        like Mux: TS, 3 variants with muxed audio, lowest bandwidth not listed first
+#   sine/heaac/        like Mux's audio: HE-AAC v2 in TS at 44.1 kHz, whose header gives the AAC core's rate and channels
 #   sine/*/peaks.json  audiowaveform's peaks of the audio peaks() decodes there, for peaks.browser.test.ts
 set -eu
 cd "$(dirname "$0")"
@@ -12,7 +13,7 @@ AUDIO="aevalsrc=0.5*sin(2*PI*440*t):c=stereo:s=48000:d=6"
 SCALE="[0:v]split=3[v360][a][b];[a]scale=320:180[v180];[b]scale=160:90[v90]"
 
 rm -rf sine
-mkdir -p sine/separate sine/muxed
+mkdir -p sine/separate sine/muxed sine/heaac
 
 (
   cd sine/separate
@@ -43,6 +44,12 @@ mkdir -p sine/separate sine/muxed
     -var_stream_map "v:0,a:0,name:180p v:1,a:1,name:90p v:2,a:2,name:360p" \
     "%v/playlist.m3u8"
 )
+
+# HE-AAC v2 in TS: its header says 22050 Hz mono, it decodes to 44100 Hz stereo. ffmpeg's own
+# AAC encoder has no HE-AAC, so this takes AudioToolbox (macOS); -profile:a 28 is HE-AAC v2.
+ffmpeg -loglevel error -f lavfi -i "aevalsrc=0.5*sin(2*PI*440*t):c=stereo:s=44100:d=6" \
+  -c:a aac_at -profile:a 28 -b:a 32k \
+  -f hls -hls_time 2 -hls_playlist_type vod -hls_segment_filename "sine/heaac/s%d.ts" sine/heaac/playlist.m3u8
 
 # The rendition peaks() decodes: the audio one, and in the muxed stream the lowest variant.
 for rendition in separate/audio muxed/90p; do

@@ -6,7 +6,7 @@ src/                 the library
   core/              shared by waveform and thumbnails
     audio/
       decode.ts      decodeAudio(url): picks the audio track, yields decoded PCM chunks from 0
-                     audioInfo(url): that track's duration, sample rate and channels, without decoding
+                     audioInfo(url): that track's duration from the playlists, sample rate and channels from its first decoded sample
                      openAudio(url): the duration and the chunks from one read of the playlists, with those playlists as the
                      version of a VOD, for the waveform
       decode.browser.test.ts
@@ -76,6 +76,7 @@ fixtures/            small HLS streams made by ffmpeg, served at / by the playgr
   generate.sh        rebuilds them with ffmpeg and audiowaveform (pnpm fixtures)
   sine/separate/     like the Shaka stream: fMP4, 3 video variants + one audio rendition
   sine/muxed/        like the Mux stream: TS, 3 variants with muxed audio
+  sine/heaac/        HE-AAC v2 audio in TS at 44.1 kHz, whose header says 22050 Hz mono
   sine/*/peaks.json  audiowaveform's peaks of the audio the library decodes in that stream
 screenshots/         the pictures the waveform tests compare against: sine (the defaults), styled, restyled, playhead-css
 bench/               times peaks() in Chromium on the streams in streams.json (pnpm bench [part of a label])
@@ -131,7 +132,7 @@ The playground is a separate package in the pnpm workspace. It depends on `scrub
 
 `exports` in the root `package.json` points straight at the TypeScript source, so a save shows up in the playground without a build. That's fine for the workspace but can't be published as is. A build into `dist/` comes when we publish.
 
-Fixtures are committed, not built on install. `generate.sh` produces the same bytes every run, so rerunning it doesn't show up in git. Both fixtures carry the same 6 s of a 440 Hz sine at amplitude 0.5, so a test knows what the audio should be.
+Fixtures are committed, not built on install. `generate.sh` produces the same bytes every run, so rerunning it doesn't show up in git. All three fixtures carry the same 6 s of a 440 Hz sine at amplitude 0.5, so a test knows what the audio should be.
 
 Only `src/core/audio/`, `src/core/hls/` and `src/core/video/` import Mediabunny. That way we can swap it for our own demuxer later without changing the API.
 

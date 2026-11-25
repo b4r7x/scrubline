@@ -12,10 +12,15 @@ function fetched(start: number): string[] {
 
 const segment = /\/s\d+\.(m4s|ts)$/;
 
-for (const [fixture, onlyFetched, reference] of [
-  ['separate', 'audio', ['/sine/separate/90p/playlist.m3u8', '/sine/separate/90p/init_3.mp4', '/sine/separate/90p/s0.m4s']],
-  ['muxed', '90p', []],
-] satisfies [string, string, string[]][]) {
+for (const [fixture, onlyFetched, reference, infoSegments] of [
+  [
+    'separate',
+    'audio',
+    ['/sine/separate/90p/playlist.m3u8', '/sine/separate/90p/init_3.mp4', '/sine/separate/90p/s0.m4s'],
+    ['/sine/separate/90p/s0.m4s', '/sine/separate/audio/s0.m4s'],
+  ],
+  ['muxed', '90p', [], ['/sine/muxed/90p/s0.ts']],
+] satisfies [string, string, string[], string[]][]) {
   test(`decodes the sine from ${fixture}, fetching ${onlyFetched}/ and the start of the cheapest video, each segment once and ahead`, async () => {
     const start = performance.now();
     const url = `/sine/${fixture}/master.m3u8`;
@@ -54,15 +59,14 @@ for (const [fixture, onlyFetched, reference] of [
     }
   });
 
-  test(`tells the duration, sample rate and channels of ${fixture} without decoding it`, async () => {
+  test(`tells the duration, sample rate and channels of ${fixture}`, async () => {
     const start = performance.now();
     const info = await audioInfo(`/sine/${fixture}/master.m3u8`);
 
     expect(info.duration).toBeCloseTo(6, 1);
     expect(info.sampleRate).toBe(48000);
     expect(info.channels).toBe(2);
-    const segments = fetched(start).filter((path) => segment.test(path));
-    expect(segments.length).toBeLessThanOrEqual(1);
+    expect(fetched(start).filter((path) => segment.test(path)).sort()).toEqual(infoSegments);
   });
 
   test(`reads the duration and the audio of ${fixture} with one fetch of each playlist`, async () => {
@@ -79,3 +83,11 @@ for (const [fixture, onlyFetched, reference] of [
     expect(playlists).toEqual([...new Set(playlists)]);
   });
 }
+
+test("tells the decoded rate and channels of HE-AAC v2 in TS, not its header's", async () => {
+  const info = await audioInfo('/sine/heaac/playlist.m3u8');
+
+  expect(info.sampleRate).toBe(44100);
+  expect(info.channels).toBe(2);
+  expect(info.duration).toBeCloseTo(6, 0);
+});
