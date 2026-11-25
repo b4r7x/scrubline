@@ -2,7 +2,7 @@
 
 ```
 src/                 the library
-  index.ts           what `scrubline` exports: audioInfo, decodeAudio, peaks, columns, createWaveform, sprite
+  index.ts           what `scrubline` exports: audioInfo, decodeAudio, peaks, columns, createWaveform, sprite, vtt
   core/              shared by waveform and thumbnails
     audio/
       decode.ts      decodeAudio(url): picks the audio track, yields decoded PCM chunks
@@ -58,6 +58,8 @@ src/                 the library
     data/            what `scrubline` exports for the thumbnails that only computes; tested in Node
       sprite.ts      sprite(count, width, height, columns): the sheet's size and each frame's place on it
       sprite.test.ts
+      vtt.ts         vtt(times, duration, url, tiles): the WebVTT thumbnail track, a cue per frame pointing at its tile with #xywh=
+      vtt.test.ts
     types.ts         Tile, Sprite
 playground/          dev page: hls.js player + the waveform of its audio; its own package
 fixtures/            small HLS streams made by ffmpeg, served at / by the playground and the browser tests

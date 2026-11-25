@@ -5,4 +5,5 @@ export { columns } from './waveform/data/columns';
 export { createWaveform } from './waveform/draw/create';
 export type { FullAppearance, Gradient, Paint, PeakBatch, SeekEvent, Waveform, WaveformAppearance, WaveformOptions } from './waveform/types';
 export { sprite } from './thumbnails/data/sprite';
+export { vtt } from './thumbnails/data/vtt';
 export type { Sprite, Tile } from './thumbnails/types';
