@@ -78,6 +78,7 @@ fixtures/            small HLS streams made by ffmpeg, served at / by the playgr
   sine/muxed/        like the Mux stream: TS, 3 variants with muxed audio
   sine/heaac/        HE-AAC v2 audio in TS at 44.1 kHz, whose header says 22050 Hz mono
   sine/*/peaks.json  audiowaveform's peaks of the audio the library decodes in that stream
+  sine/*/frames/     ffmpeg's frames of the cheapest video at its segment starts, what thumbnails() takes there
 screenshots/         the pictures the waveform tests compare against: sine (the defaults), styled, restyled, playhead-css
 bench/               times peaks() in Chromium on the streams in streams.json (pnpm bench [part of a label])
   run.ts             starts Vite and Chromium, runs each stream 5 times at each of three network speeds (unlimited, 100 and 20 Mbps),

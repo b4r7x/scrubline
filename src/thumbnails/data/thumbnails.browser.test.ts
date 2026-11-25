@@ -11,6 +11,12 @@ async function collect<T>(values: AsyncIterable<T>): Promise<T[]> {
   return result;
 }
 
+function pixels(image: ImageBitmap): Uint8ClampedArray {
+  const context = new OffscreenCanvas(image.width, image.height).getContext('2d')!;
+  context.drawImage(image, 0, 0);
+  return context.getImageData(0, 0, image.width, image.height).data;
+}
+
 test("takes a frame at the start of each segment, at the video's own size", async () => {
   const frames = await collect(thumbnails(url));
 
@@ -33,3 +39,20 @@ test('takes one every interval, at the width asked', async () => {
     [80, 45],
   ]);
 });
+
+for (const fixture of ['separate', 'muxed']) {
+  test(`takes the frames ffmpeg takes at those times from ${fixture}`, async () => {
+    const frames = await collect(thumbnails(`/sine/${fixture}/master.m3u8`));
+
+    expect(frames.map((frame) => frame.time)).toEqual([0, 2, 4]);
+    for (const frame of frames) {
+      const reference = await createImageBitmap(await (await fetch(`/sine/${fixture}/frames/${frame.time}.png`)).blob());
+      expect([frame.image.width, frame.image.height], `at ${frame.time} s`).toEqual([reference.width, reference.height]);
+      const a = pixels(frame.image);
+      const b = pixels(reference);
+      const max = a.reduce((worst, value, i) => Math.max(worst, Math.abs(value - b[i])), 0);
+      // The right frame is 12–13 off in blue (Chromium converts with 6-bit fixed point), its neighbours 249 or more.
+      expect(max, `at ${frame.time} s`).toBeLessThanOrEqual(64);
+    }
+  });
+}

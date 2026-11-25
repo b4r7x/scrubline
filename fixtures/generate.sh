@@ -5,6 +5,7 @@
 #   sine/muxed/        like Mux: TS, 3 variants with muxed audio, lowest bandwidth not listed first
 #   sine/heaac/        like Mux's audio: HE-AAC v2 in TS at 44.1 kHz, whose header gives the AAC core's rate and channels
 #   sine/*/peaks.json  audiowaveform's peaks of the audio peaks() decodes there, for peaks.browser.test.ts
+#   sine/*/frames/     ffmpeg's frames of the cheapest video at its segment starts, for thumbnails.browser.test.ts
 set -eu
 cd "$(dirname "$0")"
 
@@ -58,4 +59,15 @@ for rendition in separate/audio muxed/90p; do
   ffmpeg -loglevel error -copyts -i "sine/$rendition/playlist.m3u8" -map 0:a -af "atrim=start=$start" -c:a pcm_s16le sine/peaks.wav
   audiowaveform -q -i sine/peaks.wav -o "sine/${rendition%/*}/peaks.json" -z 480 -b 16
   rm sine/peaks.wav
+done
+
+# What thumbnails() takes at the segment starts: Chromium converts untagged video as BT.709, chroma not interpolated.
+# -ss picks the wrong frame on these playlists, so select by number: 25 fps.
+for fixture in separate muxed; do
+  mkdir -p sine/$fixture/frames
+  for time in 0 2 4; do
+    ffmpeg -loglevel error -i sine/$fixture/90p/playlist.m3u8 -frames:v 1 \
+      -vf "select=eq(n\,$((time * 25))),scale=in_color_matrix=bt709:flags=neighbor+accurate_rnd+full_chroma_int" \
+      sine/$fixture/frames/$time.png
+  done
 done
