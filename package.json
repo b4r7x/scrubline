@@ -20,11 +20,13 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
-    "./element": "./src/waveform/element/element.ts",
+    "./element": "./src/element.ts",
     "./react": "./src/waveform/react/react.tsx",
     "./worker": "./src/waveform/load/worker.ts"
   },
   "sideEffects": [
+    "./src/element.ts",
+    "./src/thumbnails/element/element.ts",
     "./src/waveform/element/element.ts",
     "./src/waveform/load/worker.ts"
   ],

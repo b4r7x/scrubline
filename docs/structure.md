@@ -3,6 +3,8 @@
 ```
 src/                 the library
   index.ts           what `scrubline` exports: audioInfo, decodeAudio, peaks, columns, createWaveform, thumbnails, sprite, vtt, createThumbnails
+  element.ts         scrubline/element: imports the two element files, which define <scrubline-waveform> and <scrubline-thumbnails>
+  element.browser.test.ts
   core/              shared by waveform and thumbnails
     audio/
       decode.ts      decodeAudio(url): picks the audio track, yields decoded PCM chunks from 0
@@ -50,7 +52,7 @@ src/                 the library
                      a seek kept inside the stream, and "1:05 of 10:34"
       slider.test.ts
       styled.fixture.ts  the appearance the styled screenshot is drawn with, shared by the browser tests
-    element/         the custom element, `scrubline/element`
+    element/         the custom element, <scrubline-waveform>
       element.ts     <scrubline-waveform src for readonly>: createWaveform as a custom element in a shadow root,
                      drawn again when src, for or its worker property changes, restyled through its appearance property or setAppearance(),
                      with load and error events like <img>, and seek
@@ -73,6 +75,10 @@ src/                 the library
     draw/            the strip, on a canvas; tested in Chromium against a screenshot
       create.ts      createThumbnails({ container, url }): as many 160 px frames as the container's width takes, each the moment at its left edge
       create.browser.test.ts
+    element/         the custom element, <scrubline-thumbnails>
+      element.ts     <scrubline-thumbnails src>: createThumbnails as a custom element in a shadow root, drawn again when src changes, with load and error events like <img>
+      element.browser.test.ts
+      element.upgrade.browser.test.ts  src set before the element is defined, in a file of its own
     types.ts         Tile, Sprite, ThumbnailOptions, ThumbnailsOptions, Thumbnails and its events
 playground/          dev page: hls.js player + the waveform of its audio; its own package
 fixtures/            small HLS streams made by ffmpeg, served at / by the playground and the browser tests
@@ -122,7 +128,7 @@ The waveform comes in layers, and each one is public. In `src/waveform/` each la
 
 The waveform is a `role="slider"` named "Seek". A press seeks the media to that spot, a drag keeps seeking while it moves, and the arrow keys step 5 s back or forward, Home and End go to the ends. Each one fires a cancelable `seek` with the `time` first, and the waveform sets `media.currentTime` only if no listener calls `preventDefault()`. That's for a player with its own seek API, or analytics. React's `onSeek` takes the seek, so the media isn't touched. `aria-valuetext` says where the media is, as "1:05 of 10:34". `readOnly` (the `readonly` attribute on the element) turns all of it off: the playhead still moves, but it's no slider, no Tab stop, and a touch scrolls the page again. Setting it doesn't decode again. `destroy()` stops the decode and removes what it appended, and no event comes after it. The element draws once `src` and `for` are both set. It looks the media element up by id at that moment, in its own document or shadow root, so the `<video>` has to be there by then. A `for` that doesn't name a `<video>` or `<audio>` throws. In React, `media` can be null until the ref is set, and the component waits for it.
 
-The custom element and React have their own entry points. Defining `<scrubline-waveform>` is a side effect, and `sideEffects` in `package.json` names only `element.ts` and `worker.ts`, so an app that imports just `scrubline` gets no element. Nor does it pull in React, which is an optional peer dependency. A Vite build of an app that imports only `peaks` has none of the drawing code in it.
+The custom element and React have their own entry points. Defining the elements is a side effect, and `sideEffects` in `package.json` names only the element files and `worker.ts`, so an app that imports just `scrubline` gets no element. Nor does it pull in React, which is an optional peer dependency. A Vite build of an app that imports only `peaks` has none of the drawing code in it.
 
 The worker is an entry point too, `scrubline/worker`, which the app starts itself and hands to the waveform as `worker`. The library never starts one on its own, so it needs nothing from the bundler. Without it, `create.ts` loads `load.ts` with `import()`, and with it that chunk, Mediabunny included, is never fetched. More in [worker.md](worker.md).
 
