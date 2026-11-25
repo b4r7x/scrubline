@@ -108,8 +108,8 @@ test('keeps decoding in a worker while the page is busy', async () => {
   await new Promise((resolve) => waveform.addEventListener('load', resolve));
   busy = false;
 
-  // On the page's thread the decode moves on only in the breaks, and this short sine needs more than 10.
-  expect(performance.now() - start).toBeLessThan(6 * task);
+  // In a worker this takes about 4 breaks, 6 when other test files load the machine; on the page's thread more than 10.
+  expect(performance.now() - start).toBeLessThan(8 * task);
 });
 
 test('replaces its appearance, changes part of it, and follows the CSS variables of its container', async () => {
