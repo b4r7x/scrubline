@@ -39,7 +39,7 @@ Output formats must be standard so the library can replace a server-side step wi
 4. Results streamed (first thumbnails after ~1 s). The waveform decodes on the page's thread unless you plug in its Web Worker, `scrubline/worker` (see [docs/worker.md](docs/worker.md)).
 5. Live: incremental per new segment.
 
-Demux + decode: **Mediabunny** (MPL-2.0) + WebCodecs. All code touching Mediabunny lives in `src/core/audio/` and `src/core/hls/`, so it can later be swapped for our own demuxer without changing the API.
+Demux + decode: **Mediabunny** (MPL-2.0) + WebCodecs. All code touching Mediabunny lives in `src/core/audio/`, `src/core/hls/` and `src/core/video/`, so it can later be swapped for our own demuxer without changing the API.
 
 ## What a 1h recording costs
 
@@ -51,17 +51,17 @@ Network dominates:
 |---|---|---|---|
 | 1080p 3 Mbps, muxed (naive) | ~1.35 GB | ~1.8 min | ~9 min |
 | 360p 500 kbps (thumbnails) | ~225 MB | ~18 s | ~1.5 min |
-| audio 128 kbps, separate (waveform, measured on Shaka) | 58 MB | 18 s | 26 s |
-| lowest variant 283 kbps, muxed (waveform, measured on Mux) | 127 MB | 13 s | 53 s |
+| audio 128 kbps, separate (waveform, measured on Shaka) | 58 MB | 7 s | 25 s |
+| lowest variant 283 kbps, muxed (waveform, measured on Mux) | 127 MB | 12 s | 53 s |
 | 360p segment heads only (Range) + audio | ~tens to 100 MB (estimate) | a few s | ~30–40 s |
 
-The two measured rows are an hour of what peaks() took in Chromium on the example streams (the time and megabytes per minute of audio × 60, at 5 runs per speed), from [docs/benchmarks.md](docs/benchmarks.md). They count decoding as well as the download. The other rows are download estimates. At 20 Mbps the separate stream took 2.7 s for 6 MB that take 2.4 s at that speed, and the muxed one 9.3 s for 9.0 s. The example streams come from public CDNs that vary from run to run: an earlier run took 5.0 s on the separate one.
+The two measured rows are an hour of what peaks() took in Chromium on the example streams (the time and megabytes per minute of audio × 60, at 5 runs per speed), from [docs/benchmarks.md](docs/benchmarks.md). They count decoding as well as the download. The other rows are download estimates. At 20 Mbps the separate stream took 2.5 s for 6 MB that take 2.4 s at that speed, and the muxed one 9.3 s for 9.0 s. The example streams come from public CDNs, whose edge cache moves these times more than the code does. That run found the separate stream's files on the edge, fetched earlier that night. A run an hour later, when nothing had fetched them in between (`bench/results/2026-11-26-55c392a.json`), took 3.2 s at 20 Mbps and, with no cap on the download, 9.6 s instead of 0.7 s, and its first peaks came after 0.75–0.8 s instead of 0.09–0.13 s.
 
 ### In the browser or on a server
 
-On the same machine, with no cap on the download, ffmpeg + audiowaveform took 2.9 s on the separate example and 3.7 s on the muxed one, where `peaks()` in Chromium took 1.6 s and 1.7 s. Both fetch the same segments. A server does it once per recording and hands every viewer the peaks; the browser does it once per viewer, and the cache keeps it to once per browser.
+On the same machine, with no cap on the download, ffprobe, ffmpeg and audiowaveform took 1.8 s on the separate example and 3.4 s on the muxed one, where `peaks()` in Chromium took 0.7 s and 1.2 s. Both fetch the same segments. A server does it once per recording and hands every viewer the peaks; the browser does it once per viewer, and the cache keeps it to once per browser.
 
-On the fixtures the two give the same peaks, within 1.33 of 32,768 steps and 0.5 on average. On the muxed example the mean difference is 2.1 steps, but 43 of 116,532 values differ by more than 100, in short runs at 8 places between 200 s and 448 s. On the separate example the browser's peaks have two more pairs at the start, about 20 ms, so the two are compared 20 ms apart. Neither is explained yet. The tables are in [docs/benchmarks.md](docs/benchmarks.md).
+On all four streams the two give the same number of peaks, and the same values within 1.5 of 32,768 steps and 0.5 on average, since both start at the cheapest video's first frame. The tables are in [docs/benchmarks.md](docs/benchmarks.md).
 
 ## Phases
 
