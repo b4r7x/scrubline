@@ -23,6 +23,8 @@ async function trackDuration(track: InputAudioTrack, url: string): Promise<numbe
 }
 
 async function* samples(track: InputAudioTrack): AsyncGenerator<AudioChunk> {
+  // Starts Mediabunny's read of the cheapest video's start now, alongside the audio's init, which the sink reads first.
+  void track.getFirstTimestamp().catch(() => {});
   for await (const sample of new AudioSampleSink(track).samples()) {
     const channels: Float32Array[] = [];
     for (let planeIndex = 0; planeIndex < sample.numberOfChannels; planeIndex++) {

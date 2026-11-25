@@ -1,4 +1,4 @@
-import { expect, test } from 'vitest';
+import { expect, test, vi } from 'vitest';
 import { audioInfo, decodeAudio, openAudio } from './decode';
 
 // Not cleared between tests: a request the test before left in flight can land after the clear.
@@ -83,6 +83,37 @@ for (const [fixture, onlyFetched, reference, infoSegments] of [
     expect(playlists).toEqual([...new Set(playlists)]);
   });
 }
+
+test("reads the cheapest video's start while the audio's init is on its way", async () => {
+  const realFetch = globalThis.fetch;
+  type Release = 'video' | 'timeout';
+  let release: (reason: Release) => void;
+  const gate = new Promise<Release>((resolve) => {
+    release = resolve;
+  });
+  let releasedBy: Release | undefined;
+  const spy = vi.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
+    const path = new URL(input instanceof Request ? input.url : String(input), location.href).pathname;
+    if (path === '/sine/separate/90p/playlist.m3u8') {
+      release('video');
+    }
+    const response = await realFetch(input, init);
+    if (path === '/sine/separate/audio/init_0.mp4') {
+      const timer = setTimeout(() => release('timeout'), 1000);
+      releasedBy = await gate;
+      clearTimeout(timer);
+    }
+    return response;
+  });
+  try {
+    for await (const _ of decodeAudio('/sine/separate/master.m3u8')) {
+      break;
+    }
+  } finally {
+    spy.mockRestore();
+  }
+  expect(releasedBy).toBe('video');
+});
 
 test("tells the decoded rate and channels of HE-AAC v2 in TS, not its header's", async () => {
   const info = await audioInfo('/sine/heaac/playlist.m3u8');
