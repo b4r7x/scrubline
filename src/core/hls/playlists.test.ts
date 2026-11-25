@@ -69,3 +69,11 @@ test('gives the playlists read, with where they came from, as the version of a V
 
   expect(index.version()).toBe(`${masterUrl}\n${master}\n${audioUrl}\n${vod}`);
 });
+
+test('gives the segment starts of the last media playlist read, in byte ranges too', () => {
+  const index = playlists(4);
+  index.read(master, masterUrl);
+  index.read(vod.replace('s0.m4s', '#EXT-X-BYTERANGE:1000@0\ns0.m4s'), audioUrl);
+
+  expect(index.starts()).toEqual([0, 2, 4, 6, 8, 10]);
+});

@@ -45,9 +45,28 @@ s1.m4s\r
   expect(playlist).toEqual({
     master: false,
     segments: ['https://cdn.example/stream/audio/s0.m4s', 'https://cdn.example/stream/audio/s1.m4s'],
+    starts: [0, 2.005333],
     live: false,
     byteRanges: false,
   });
+});
+
+test('gives when each segment starts, from the durations before it', () => {
+  const playlist = readPlaylist(
+    `#EXTM3U
+#EXT-X-TARGETDURATION:3
+#EXTINF:2,
+s0.m4s
+#EXTINF:2.5,title
+s1.m4s
+#EXTINF:1,
+s2.m4s
+#EXT-X-ENDLIST
+`,
+    base,
+  );
+
+  expect(playlist).toMatchObject({ master: false, starts: [0, 2, 4.5] });
 });
 
 test('tells a live playlist by its missing end', () => {

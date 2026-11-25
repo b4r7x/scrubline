@@ -12,10 +12,10 @@ src/                 the library
       decode.browser.test.ts
       types.ts       AudioChunk, AudioInfo
     hls/
-      playlist.ts    readPlaylist(text, base): what a playlist lists, and whether it's live or in byte ranges, for playlists.ts
+      playlist.ts    readPlaylist(text, base): what a playlist lists and when each segment starts, and whether it's live or in byte ranges, for playlists.ts
       playlist.test.ts
       playlists.ts   playlists(ahead): what the playlists read so far say, for prefetch.ts: which URLs are playlists,
-                     what each VOD segment fetches ahead, and the version of a VOD, none once one is live
+                     what each VOD segment fetches ahead, the segment starts of the last media playlist read, and the version of a VOD, none once one is live
       playlists.test.ts
       prefetch.ts    the source decode.ts reads through: fetches a VOD's segments 4 ahead and keeps the playlists it read
   waveform/
