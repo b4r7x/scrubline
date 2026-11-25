@@ -21,7 +21,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./element": "./src/element.ts",
-    "./react": "./src/waveform/react/react.tsx",
+    "./react": "./src/react.ts",
     "./worker": "./src/waveform/load/worker.ts"
   },
   "sideEffects": [

@@ -5,6 +5,8 @@ src/                 the library
   index.ts           what `scrubline` exports: audioInfo, decodeAudio, peaks, columns, createWaveform, thumbnails, sprite, vtt, createThumbnails
   element.ts         scrubline/element: imports the two element files, which define <scrubline-waveform> and <scrubline-thumbnails>
   element.browser.test.ts
+  react.ts           scrubline/react: Waveform and Thumbnails, with WaveformProps and ThumbnailsProps
+  react.browser.test.ts
   core/              shared by waveform and thumbnails
     audio/
       decode.ts      decodeAudio(url): picks the audio track, yields decoded PCM chunks from 0
@@ -58,8 +60,8 @@ src/                 the library
                      with load and error events like <img>, and seek
       element.browser.test.ts
       element.upgrade.browser.test.ts  src, for, appearance and worker set before the element is defined, in a file of its own
-    react/           the React component, `scrubline/react`
-      react.tsx      <Waveform url media appearance readOnly worker onLoad onError onSeek>: createWaveform as a React component, with its WaveformProps
+    react/           the React component, <Waveform>
+      react.tsx      <Waveform url media appearance readOnly worker onLoad onError onSeek>: createWaveform as a React component
       react.browser.test.tsx
     types.ts         PeakBatch, WaveformAppearance and FullAppearance with Paint and Gradient, WaveformOptions, Waveform and its events with SeekEvent, WaveformProps
   thumbnails/
@@ -79,7 +81,10 @@ src/                 the library
       element.ts     <scrubline-thumbnails src>: createThumbnails as a custom element in a shadow root, drawn again when src changes, with load and error events like <img>
       element.browser.test.ts
       element.upgrade.browser.test.ts  src set before the element is defined, in a file of its own
-    types.ts         Tile, Sprite, ThumbnailOptions, ThumbnailsOptions, Thumbnails and its events
+    react/           the React component, <Thumbnails>
+      react.tsx      <Thumbnails url onLoad onError>: createThumbnails as a React component
+      react.browser.test.tsx
+    types.ts         Tile, Sprite, ThumbnailOptions, ThumbnailsOptions, Thumbnails and its events, ThumbnailsProps
 playground/          dev page: hls.js player + the waveform of its audio; its own package
 fixtures/            small HLS streams made by ffmpeg, served at / by the playground and the browser tests
   generate.sh        rebuilds them with ffmpeg and audiowaveform (pnpm fixtures)

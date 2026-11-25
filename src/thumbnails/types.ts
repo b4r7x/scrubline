@@ -54,3 +54,12 @@ export interface Thumbnails extends EventTarget {
   /** Stops decoding and removes the canvas. No events fire after this. */
   destroy(): void;
 }
+
+/** The props of Thumbnails from scrubline/react. */
+export type ThumbnailsProps = {
+  url: string;
+  /** Called when every frame is drawn. */
+  onLoad?: () => void;
+  /** Called when the stream can't be decoded. The error is then not reported as uncaught. */
+  onError?: (error: Error) => void;
+};

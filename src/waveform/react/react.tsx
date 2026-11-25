@@ -1,8 +1,6 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createWaveform } from '../draw/create';
 import type { SeekEvent, Waveform as WaveformInstance, WaveformProps } from '../types';
-
-export type { WaveformProps } from '../types';
 
 /** createWaveform as a React component, recreated when `url` or `media` changes and destroyed on unmount. */
 export function Waveform({ url, media, appearance, readOnly = false, worker, onLoad, onError, onSeek }: WaveformProps) {
@@ -10,7 +8,8 @@ export function Waveform({ url, media, appearance, readOnly = false, worker, onL
   const [waveform, setWaveform] = useState<WaveformInstance | null>(null);
 
   // Leaves worker, appearance and readOnly out, so a new inline value doesn't recreate the waveform.
-  useEffect(() => {
+  // A layout effect, so the listeners below are on before a fetch that fails at once fires error.
+  useLayoutEffect(() => {
     if (media === null) {
       return;
     }
