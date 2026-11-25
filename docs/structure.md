@@ -15,9 +15,9 @@ src/                 the library
       playlist.ts    readPlaylist(text, base): what a playlist lists and when each segment starts, and whether it's live or in byte ranges, for playlists.ts
       playlist.test.ts
       playlists.ts   playlists(ahead): what the playlists read so far say, for prefetch.ts: which URLs are playlists,
-                     what each VOD segment fetches ahead, the segment starts of the last media playlist read, and the version of a VOD, none once one is live
+                     what each VOD segment after the first fetches ahead, the segment starts of the last media playlist read, and the version of a VOD, none once one is live
       playlists.test.ts
-      prefetch.ts    the source decode.ts reads through: fetches a VOD's segments 4 ahead and keeps the playlists it read
+      prefetch.ts    the source decode.ts reads through: fetches a VOD's segments 4 ahead, from the second on, and keeps the playlists it read
   waveform/
     data/            what `scrubline` exports that only computes and draws nothing; tested in Node, `peaks()` in Chromium
       peaks.ts       peaks(url, samplesPerPeak): min/max pairs as audiowaveform makes them, in batches with the sample rate

@@ -19,7 +19,8 @@ export function playlists(ahead: number) {
           live = true;
         } else if (!playlist.byteRanges) {
           const { segments } = playlist;
-          segments.forEach((uri, i) => following.set(uri, segments.slice(i + 1, i + 1 + ahead)));
+          // The first segment fetches nothing ahead: Mediabunny reads a video's first one alone, to place 0.
+          segments.forEach((uri, i) => following.set(uri, i === 0 ? [] : segments.slice(i + 1, i + 1 + ahead)));
         }
       }
     },

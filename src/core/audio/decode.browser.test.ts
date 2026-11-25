@@ -12,11 +12,11 @@ function fetched(start: number): string[] {
 
 const segment = /\/s\d+\.(m4s|ts)$/;
 
-for (const [fixture, onlyFetched] of [
-  ['separate', 'audio'],
-  ['muxed', '90p'],
-]) {
-  test(`decodes the sine from ${fixture}, fetching only ${onlyFetched}/, each segment once and ahead`, async () => {
+for (const [fixture, onlyFetched, reference] of [
+  ['separate', 'audio', ['/sine/separate/90p/playlist.m3u8', '/sine/separate/90p/init_3.mp4', '/sine/separate/90p/s0.m4s']],
+  ['muxed', '90p', []],
+] satisfies [string, string, string[]][]) {
+  test(`decodes the sine from ${fixture}, fetching ${onlyFetched}/ and the start of the cheapest video, each segment once and ahead`, async () => {
     const start = performance.now();
     const url = `/sine/${fixture}/master.m3u8`;
     let end = 0;
@@ -42,15 +42,14 @@ for (const [fixture, onlyFetched] of [
     expect(Math.sqrt(sumOfSquares / values)).toBeCloseTo(0.5 / Math.SQRT2, 2);
     const segments = fetched(start).filter((path) => path.startsWith('/sine/') && path !== url);
     expect(segments.length).toBeGreaterThan(0);
-    for (const path of segments) {
-      expect(path).toMatch(`/sine/${fixture}/${onlyFetched}/`);
-    }
+    expect(segments.filter((path) => !path.startsWith(`/sine/${fixture}/${onlyFetched}/`)).sort()).toEqual([...reference].sort());
     expect(segments).toEqual([...new Set(segments)]);
     const timings = requests(start)
-      .filter((entry) => segment.test(entry.name))
+      .filter((entry) => entry.name.includes(`/sine/${fixture}/${onlyFetched}/`) && segment.test(entry.name))
       .sort((a, b) => a.startTime - b.startTime);
-    expect(timings.length).toBeGreaterThan(1);
-    for (let i = 1; i < timings.length; i++) {
+    expect(timings.length).toBeGreaterThan(2);
+    // The first segment is fetched alone; the rest overlap.
+    for (let i = 2; i < timings.length; i++) {
       expect(timings[i].startTime).toBeLessThan(timings[i - 1].responseEnd);
     }
   });

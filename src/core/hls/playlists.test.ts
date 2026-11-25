@@ -36,13 +36,20 @@ test('takes what a master lists as playlists', () => {
   expect(index.isPlaylist('https://cdn.example/stream/master.m3u8')).toBe(false);
 });
 
-test('has each VOD segment fetch the 4 after it, fewer near the end', () => {
+test('has each VOD segment after the first fetch the 3 after it, fewer near the end', () => {
+  const index = playlists(3);
+  index.read(vod, audioUrl);
+
+  expect(index.following(segment(1))).toEqual([2, 3, 4].map(segment));
+  expect(index.following(segment(3))).toEqual([4, 5].map(segment));
+  expect(index.following(segment(5))).toEqual([]);
+});
+
+test('fetches nothing ahead of the first segment, which may be read alone', () => {
   const index = playlists(4);
   index.read(vod, audioUrl);
 
-  expect(index.following(segment(0))).toEqual([1, 2, 3, 4].map(segment));
-  expect(index.following(segment(3))).toEqual([4, 5].map(segment));
-  expect(index.following(segment(5))).toEqual([]);
+  expect(index.following(segment(0))).toEqual([]);
 });
 
 test('has no version once a playlist is live, and fetches nothing ahead in it', () => {
