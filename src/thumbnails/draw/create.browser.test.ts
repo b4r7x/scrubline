@@ -1,7 +1,14 @@
 import { beforeEach, expect, onTestFinished, test } from 'vitest';
-import { page } from 'vitest/browser';
+import { commands, page } from 'vitest/browser';
 import { createThumbnails } from './create';
 import type { Thumbnails } from '../types';
+
+declare module 'vitest/browser' {
+  interface BrowserCommands {
+    recordFetches: () => Promise<void>;
+    recordedFetches: () => Promise<string[]>;
+  }
+}
 
 const url = '/sine/separate/master.m3u8';
 const missing = '/missing/master.m3u8';
@@ -87,4 +94,20 @@ test('fires no load after destroy', async () => {
   await new Promise((resolve) => setTimeout(resolve, 3 * loadsIn + 100));
 
   expect(fired).toBe(false);
+});
+
+test('fetches only the segments its frames are in', async () => {
+  // Two frames, at 0 and 3 s: in s0 and s1 of three 2 s segments.
+  container.style.width = '320px';
+  await commands.recordFetches();
+  const strip = createThumbnails({ container, url: '/sine/muxed/master.m3u8' });
+  await new Promise((resolve) => strip.addEventListener('load', resolve));
+
+  const fetched = (await commands.recordedFetches()).filter((path) => path.startsWith('/sine/muxed/'));
+  expect(fetched.sort()).toEqual([
+    '/sine/muxed/90p/playlist.m3u8',
+    '/sine/muxed/90p/s0.ts',
+    '/sine/muxed/90p/s1.ts',
+    '/sine/muxed/master.m3u8',
+  ]);
 });

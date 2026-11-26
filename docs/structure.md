@@ -23,9 +23,9 @@ src/                 the library
       playlists.ts   playlists(ahead): what the playlists read so far say, for prefetch.ts: which URLs are playlists,
                      what each VOD segment after the first fetches ahead, the segment starts of the last media playlist read, and the version of a VOD, none once one is live
       playlists.test.ts
-      prefetch.ts    the source decode.ts reads through: fetches a VOD's segments 4 ahead, from the second on, and keeps the playlists it read and the segment starts
+      prefetch.ts    the source decode.ts reads through: fetches a VOD's segments 4 ahead (or as many as asked), from the second on, and keeps the playlists it read and the segment starts
     video/
-      decode.ts      decodeFrames(url, at, width): the cheapest video's frames at the times at(starts, duration) picks, as ImageBitmaps
+      decode.ts      decodeFrames(url, at, width, ahead): the cheapest video's frames at the times at(starts, duration) picks, as ImageBitmaps
       decode.browser.test.ts
       types.ts       Thumbnail
   waveform/
@@ -75,7 +75,7 @@ src/                 the library
       times.ts       times(starts, duration, interval): when thumbnails() takes its frames, the segment starts or one every interval
       times.test.ts
     draw/            the strip, on a canvas; tested in Chromium against a screenshot
-      create.ts      createThumbnails({ container, url }): as many 160 px frames as the container's width takes, each the moment at its left edge
+      create.ts      createThumbnails({ container, url }): as many 160 px frames as the container's width takes, each the moment at its left edge, fetching only the segments they're in
       create.browser.test.ts
     element/         the custom element, <scrubline-thumbnails>
       element.ts     <scrubline-thumbnails src>: createThumbnails as a custom element in a shadow root, drawn again when src changes, with load and error events like <img>

@@ -4,9 +4,9 @@ import { playlists } from './playlists';
 // Mediabunny asks for a segment only once it has read the one before, so each round trip adds up.
 const AHEAD = 4;
 
-// Fetches a VOD's segments AHEAD at a time; live playlists, byte ranges, init segments and keys go through UrlSource.
-export function prefetchingSource(url: string): { source: CustomPathedSource; version: () => string | undefined; starts: () => number[] } {
-  const index = playlists(AHEAD);
+// Fetches a VOD's segments `ahead` at a time; live playlists, byte ranges, init segments and keys go through UrlSource.
+export function prefetchingSource(url: string, ahead = AHEAD): { source: CustomPathedSource; version: () => string | undefined; starts: () => number[] } {
+  const index = playlists(ahead);
   const prefetched = new Map<string, Promise<ArrayBuffer>>();
 
   const source = new CustomPathedSource(new URL(url, location.href).href, async ({ path, isRoot }) => {

@@ -31,10 +31,12 @@ export function createThumbnails({ container, url }: ThumbnailsOptions): Thumbna
   async function draw(): Promise<void> {
     try {
       let x = 0;
+      // Nothing ahead: the frames are segments apart, so what's fetched ahead mostly holds none of them.
       for await (const { image } of decodeFrames(
         href,
         (starts, duration) => times(starts, duration, (duration * WIDTH) / canvas.width),
         WIDTH,
+        0,
       )) {
         // Leaving the loop ends the decode.
         if (stopped) {
