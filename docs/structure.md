@@ -183,7 +183,7 @@ playground/
       attach.ts          createWaveform from scrubline under the player, following its playback, with a select of appearance presets,
                          a checkbox for the worker from scrubline/worker and a button that clears the cache, to time both ways
     thumbnails/
-      attach.ts          createThumbnails from scrubline under the waveform, as wide as the player, with the time it took to draw
+      attach.ts          createThumbnails from scrubline under the waveform, as wide as the player, with the time it took to draw and a button that clears its cache
 ```
 
 ### Rules
