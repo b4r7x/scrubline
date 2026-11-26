@@ -27,7 +27,7 @@ A browser test imports the module and calls it, like a Node test. It fetches the
 
 The waveform tests run without a worker, except the one that keeps the page busy while it decodes and the ones that check each layer passes the worker on. The sine is drawn both ways and compared with the same screenshot. `create.csp.browser.test.ts` forbids workers with a CSP meta tag, which can't be taken back, so it has a file of its own.
 
-The waveform caches its peaks in IndexedDB, and all the test files share it. `create.browser.test.ts` deletes it before each test. A test that has to decode should use a stream the other files don't draw, or one of them could cache it while the test runs.
+The waveform caches its peaks in IndexedDB, in `scrubline`, and the strip its canvases, in `scrubline-strips`. All the test files share them. Each `create.browser.test.ts` deletes only its own database before each test, so neither wipes the other's in the middle of a test. A test that has to decode should use a stream the other files don't draw, or for the strip a width they don't draw it at, or one of them could cache it while the test runs.
 
 When nobody calls `preventDefault()` on an `error` event, the error is reported, and Vitest fails the run on any reported error. A test that wants the report adds its own `error` listener on `window` and removes it at the end.
 
