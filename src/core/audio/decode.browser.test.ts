@@ -157,6 +157,28 @@ test("reads the cheapest video's start while the audio's init is on its way", as
   expect(releasedBy).toBe('video');
 });
 
+test('fetches the init segments whole, as a player does', async () => {
+  const realFetch = globalThis.fetch;
+  const inits: [string, string | null][] = [];
+  const spy = vi.spyOn(globalThis, 'fetch').mockImplementation((input, init) => {
+    const path = new URL(input instanceof Request ? input.url : String(input), location.href).pathname;
+    if (/init_\d+\.mp4$/.test(path)) {
+      inits.push([path, new Headers(input instanceof Request ? input.headers : init?.headers).get('Range')]);
+    }
+    return realFetch(input, init);
+  });
+  try {
+    for await (const _ of decodeAudio('/sine/separate/master.m3u8')) {
+    }
+  } finally {
+    spy.mockRestore();
+  }
+  expect(inits.sort(([a], [b]) => a.localeCompare(b))).toEqual([
+    ['/sine/separate/90p/init_3.mp4', null],
+    ['/sine/separate/audio/init_0.mp4', null],
+  ]);
+});
+
 test("tells the decoded rate and channels of HE-AAC v2 in TS, not its header's", async () => {
   const info = await audioInfo('/sine/heaac/playlist.m3u8');
 

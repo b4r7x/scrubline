@@ -84,3 +84,10 @@ test('gives the segment starts of the last media playlist read, in byte ranges t
 
   expect(index.starts()).toEqual([0, 2, 4, 6, 8, 10]);
 });
+
+test("doesn't fetch an init whole when it's a byte range of a file", () => {
+  const index = playlists(4);
+  index.read(vod.replace('#EXTINF', '#EXT-X-MAP:URI="all.mp4",BYTERANGE="720@0"\n#EXTINF'), audioUrl);
+
+  expect(index.following('https://cdn.example/stream/audio/all.mp4')).toBeUndefined();
+});

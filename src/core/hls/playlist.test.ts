@@ -27,7 +27,7 @@ https://other.example/90p.m3u8
   });
 });
 
-test('gives the segments of a VOD in order, without its init segment, whatever its line endings', () => {
+test('gives the segments of a VOD in order and its init segment apart, whatever its line endings', () => {
   const playlist = readPlaylist(
     `#EXTM3U\r
 #EXT-X-TARGETDURATION:2\r
@@ -45,6 +45,7 @@ s1.m4s\r
   expect(playlist).toEqual({
     master: false,
     segments: ['https://cdn.example/stream/audio/s0.m4s', 'https://cdn.example/stream/audio/s1.m4s'],
+    inits: ['https://cdn.example/stream/audio/init_0.mp4'],
     starts: [0, 2.005333],
     live: false,
     byteRanges: false,
@@ -92,6 +93,23 @@ all.ts
 #EXTINF:2,
 #EXT-X-BYTERANGE:1000@1000
 all.ts
+#EXT-X-ENDLIST
+`,
+    base,
+  );
+
+  expect(playlist).toMatchObject({ master: false, live: false, byteRanges: true });
+});
+
+test("tells a playlist in byte ranges by its init segment's too", () => {
+  const playlist = readPlaylist(
+    `#EXTM3U
+#EXT-X-TARGETDURATION:2
+#EXT-X-MAP:URI="media.mp4",BYTERANGE="720@0"
+#EXTINF:2,
+s0.m4s
+#EXTINF:2,
+s1.m4s
 #EXT-X-ENDLIST
 `,
     base,

@@ -1,6 +1,6 @@
 import { readPlaylist } from './playlist';
 
-// What the playlists read so far say: which URLs are playlists, what to fetch ahead of each VOD segment, the segment starts of the last media playlist read, and the version of a VOD.
+// What the playlists read so far say: which URLs are playlists, what to fetch ahead of each VOD segment and init, the segment starts of the last media playlist read, and the version of a VOD.
 export function playlists(ahead: number) {
   const listed = new Set<string>();
   const texts: string[] = [];
@@ -21,6 +21,8 @@ export function playlists(ahead: number) {
           const { segments } = playlist;
           // The first segment fetches nothing ahead: Mediabunny reads a video's first one alone, to place 0.
           segments.forEach((uri, i) => following.set(uri, i === 0 ? [] : segments.slice(i + 1, i + 1 + ahead)));
+          // Whole, as a player fetches it: Google's edge cache doesn't store a Range read, so an init read only in ranges misses for every viewer.
+          playlist.inits.forEach((uri) => following.set(uri, []));
         }
       }
     },

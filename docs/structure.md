@@ -19,12 +19,12 @@ src/                 the library
       trim.test.ts
       types.ts       AudioChunk, AudioInfo
     hls/
-      playlist.ts    readPlaylist(text, base): what a playlist lists and when each segment starts, and whether it's live or in byte ranges, for playlists.ts
+      playlist.ts    readPlaylist(text, base): what a playlist lists, its init segments apart, when each segment starts, and whether it's live or in byte ranges, for playlists.ts
       playlist.test.ts
       playlists.ts   playlists(ahead): what the playlists read so far say, for prefetch.ts: which URLs are playlists,
-                     what each VOD segment after the first fetches ahead, the segment starts of the last media playlist read, and the version of a VOD, none once one is live
+                     what each VOD segment after the first fetches ahead and that its inits are fetched whole, the segment starts of the last media playlist read, and the version of a VOD, none once one is live
       playlists.test.ts
-      prefetch.ts    the source decode.ts reads through: fetches a VOD's segments 4 ahead (or as many as asked), from the second on, and keeps the playlists it read and the segment starts
+      prefetch.ts    the source decode.ts reads through: fetches a VOD's segments 4 ahead (or as many as asked), from the second on, and its inits whole, and keeps the playlists it read and the segment starts
       input.ts       hlsInput(source): the Input every decode.ts opens, on the stream's own clock from 0 even when its playlists carry a date
     video/
       decode.ts      openVideo(url, ahead): the cheapest full video's (not an I-frame playlist) duration and segment starts, read from its playlists; then frames(times, width): its frames at or before those times, as ImageBitmaps, with the playlists as the version of a VOD
