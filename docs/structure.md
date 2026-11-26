@@ -102,6 +102,7 @@ bench/               times peaks() and thumbnails() in Chromium on the streams i
                      each in a fresh context, prints the median and range of the times and long tasks,
                      and of the bytes and requests per kind; then times ffprobe + ffmpeg + audiowaveform 5 times on the rendition peaks() decodes,
                      counts what ffprobe (on the cheapest video) and ffmpeg fetched and how far audiowaveform's peaks are from the browser's;
+                     then times the ffmpeg sprite 5 times on the cheapest video and counts the frames ffmpeg kept and what it fetched;
                      Node runs it as is, with its types stripped
   index.html         the page run.ts opens, with page.ts: peaks(url, 480) on ?url=,
                      the times, the long tasks' total, the audio's length and the peaks in window.result
@@ -117,15 +118,15 @@ bench/               times peaks() and thumbnails() in Chromium on the streams i
   difference.ts      difference(browser, backend): how far the browser's peaks are from audiowaveform's, in 16-bit steps
   difference.test.ts
   report.ts          report(run): the docs page of a full run, a row per stream and network, with time and bytes per minute of audio,
-                     a row per stream and network for thumbnails(), and a row per stream for ffmpeg + audiowaveform
+                     a row per stream and network for thumbnails(), a row per stream for ffmpeg + audiowaveform and a row per stream for the ffmpeg sprite
   report.test.ts
   results/           one JSON file per full run (pnpm bench with no argument), named <date>-<commit>: what ran it and every line;
                      the same run writes docs/benchmarks.md from it with report.ts
 docs/
-  benchmarks.md      what peaks() and ffmpeg + audiowaveform cost on the streams in streams.json, written by a full pnpm bench
+  benchmarks.md      what peaks(), thumbnails(), ffmpeg + audiowaveform and the ffmpeg sprite cost on the streams in streams.json, written by a full pnpm bench
   appearance.md      the appearance options, their defaults and the CSS variables
   worker.md          when to plug in the worker and how to start it with each bundler
-streams.json         test streams (label, URL, the rendition peaks() decodes and the cheapest video playlist where the bench's ffmpeg cuts): the two public ones and the two fixtures
+streams.json         test streams (label, URL, the rendition peaks() decodes and the cheapest video playlist, where the bench's ffmpeg cuts and the one its sprite is made from): the two public ones and the two fixtures
 package.json         the scrubline package; `exports` has `scrubline`, `scrubline/element`, `scrubline/react` and `scrubline/worker`
 pnpm-workspace.yaml  the root package + playground/
 ```

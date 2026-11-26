@@ -60,6 +60,15 @@ const run = {
       difference: { values: [1208, 1206], max: 1.2783203125, mean: 0.5098442 },
     },
   ],
+  sprites: [
+    {
+      label: 'Fixture: sine, separate audio, fMP4',
+      frames: [3, 4],
+      total: { median: 52.4, min: 48.1, max: 59.6 },
+      bytes: { playlists: 216, init: 845, segments: 152400 },
+      requests: { playlists: 1, init: 1, segments: 3 },
+    },
+  ],
 };
 
 test('makes a row of each stream and network', () => {
@@ -88,6 +97,17 @@ test('makes a row of each stream for ffmpeg + audiowaveform', () => {
     '| Stream | Audio | All peaks | Downloaded | Requests | All peaks per minute of audio | Downloaded per minute of audio | Peaks (browser / audiowaveform) | Largest difference | Mean difference |\n' +
       '|---|---|---|---|---|---|---|---|---|---|\n' +
       '| Fixture: sine, separate audio, fMP4 | 6 s | 38 ms (33–46) | 0.10 MB | 1 + 1 + 4 | 379 ms | 0.98 MB | 1208 / 1206 | 1.28 | 0.51 |',
+  );
+});
+
+test('makes a row of each stream for the ffmpeg sprite', () => {
+  expect(report(run)).toContain(
+    '| Fixture: sine, separate audio, fMP4 | 6 s | 38 ms (33–46) | 0.10 MB | 1 + 1 + 4 | 379 ms | 0.98 MB | 1208 / 1206 | 1.28 | 0.51 |\n\n' +
+      '## ffmpeg sprite\n\n' +
+      "The backend way to the frames `thumbnails()` decodes, on the same machine, with no cap on the download: ffmpeg decodes only the keyframes of the cheapest video (`-skip_frame nokey`), keeps the one at each segment start, and tiles them 10 to a row into one JPEG, at their own width. `thumbnails()` stops at the decoded frames; the tiling and the JPEG took no measurable time on Shaka. A cell is the median of 5 runs, with the range in brackets. Downloaded is what ffmpeg's log says it opened, each file sized by its Content-Length. Per minute is per minute of the stream's audio.\n\n" +
+      '| Stream | Frames (browser / ffmpeg) | All frames | Downloaded | Requests | All frames per minute | Downloaded per minute |\n' +
+      '|---|---|---|---|---|---|---|\n' +
+      '| Fixture: sine, separate audio, fMP4 | 3 / 4 | 52 ms (48–60) | 0.15 MB | 1 + 1 + 3 | 521 ms | 1.52 MB |\n',
   );
 });
 

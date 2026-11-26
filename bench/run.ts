@@ -89,13 +89,30 @@ async function measure(html: string, label: string, url: string, throughput: num
   };
 }
 
+// The browser can't see ffmpeg's or ffprobe's requests: their logs name them, and each one's Content-Length is its size.
+async function fetched(urls: string[]) {
+  const bytes = { playlists: 0, init: 0, segments: 0 };
+  const requests = { playlists: 0, init: 0, segments: 0 };
+  await Promise.all(urls.map(async (url) => {
+    const response = await fetch(url, { method: 'HEAD' });
+    const length = response.headers.get('content-length');
+    if (!response.ok || length === null) throw new Error(`No size for ${url}: HEAD ${response.status}`);
+    const of = kind(url);
+    bytes[of] += Number(length);
+    requests[of] += 1;
+  }));
+  return { bytes, requests };
+}
+
 const results = [];
 const thumbnails = [];
 const backend = [];
+const sprites = [];
 const dir = mkdtempSync(join(tmpdir(), 'scrubline-bench-'));
 
 for (const { label, url, rendition, video } of streams.filter((stream) => stream.label.includes(only))) {
   let data: number[] = [];
+  let frames = 0;
   for (const html of ['index.html', 'thumbnails.html']) {
     for (const [network, throughput] of Object.entries(NETWORKS)) {
       const { result, metrics } = await measure(html, label, url, throughput);
@@ -105,6 +122,7 @@ for (const { label, url, rendition, video } of streams.filter((stream) => stream
         console.log(label, network, JSON.stringify(line));
         results.push({ label, url, network, ...line });
       } else {
+        frames = result.frames;
         const line = { frames: result.frames, ...metrics };
         console.log(label, 'thumbnails()', network, JSON.stringify(line));
         thumbnails.push({ label, url, network, ...line });
@@ -125,23 +143,33 @@ for (const { label, url, rendition, video } of streams.filter((stream) => stream
     await shell(`audiowaveform -q -i ${dir}/peaks.wav -o ${dir}/peaks.json -z 480 -b 16`);
     times.push(performance.now() - started);
   }
-  // The browser can't see ffmpeg's or ffprobe's requests: their logs name them, and each one's Content-Length is its size.
-  const urls = [input, ...opened(log), reference, ...opened(probed)];
-  const sizes = await Promise.all(urls.map(async (url) => {
-    const response = await fetch(url, { method: 'HEAD' });
-    const length = response.headers.get('content-length');
-    if (!response.ok || length === null) throw new Error(`No size for ${url}: HEAD ${response.status}`);
-    return Number(length);
-  }));
-  const bytes = { playlists: 0, init: 0, segments: 0 };
-  const requests = { playlists: 0, init: 0, segments: 0 };
-  urls.forEach((url, i) => {
-    bytes[kind(url)] += sizes[i];
-    requests[kind(url)] += 1;
-  });
-  const line = { total: summary(times), bytes, requests, difference: difference(data, JSON.parse(readFileSync(`${dir}/peaks.json`, 'utf8')).data) };
+  const line = {
+    total: summary(times),
+    ...(await fetched([input, ...opened(log), reference, ...opened(probed)])),
+    difference: difference(data, JSON.parse(readFileSync(`${dir}/peaks.json`, 'utf8')).data),
+  };
   console.log(label, 'ffmpeg + audiowaveform', JSON.stringify(line));
   backend.push({ label, ...line });
+
+  // The backend way to the frames thumbnails() decodes: only the keyframes decoded, the one at each segment start kept, and tiled into one JPEG.
+  const playlist = await fetch(reference);
+  if (!playlist.ok) throw new Error(`No segment length for ${reference}: GET ${playlist.status}`);
+  const segment = (await playlist.text()).match(/#EXTINF:([0-9.]+)/)![1];
+  const filter = `select='lt(mod(t-start_t+0.05\\,${segment})\\,0.1)',showinfo,tile=10x${Math.ceil(frames / 10)}`;
+  const spriteTimes = [];
+  let spriteLog = '';
+  for (let i = 0; i < RUNS; i++) {
+    const started = performance.now();
+    ({ stderr: spriteLog } = await shell(`ffmpeg -loglevel verbose -y -skip_frame nokey -i "${reference}" -map 0:v:0 -vf "${filter}" -fps_mode passthrough -frames:v 1 ${dir}/sprite.jpg`));
+    spriteTimes.push(performance.now() - started);
+  }
+  const spriteLine = {
+    frames: [frames, [...spriteLog.matchAll(/Parsed_showinfo[^\n]*pts_time:/g)].length],
+    total: summary(spriteTimes),
+    ...(await fetched([reference, ...opened(spriteLog)])),
+  };
+  console.log(label, 'ffmpeg sprite', JSON.stringify(spriteLine));
+  sprites.push({ label, ...spriteLine });
 }
 
 // A full run is kept; a run of some streams only prints.
@@ -150,7 +178,7 @@ if (only === '') {
   const date = new Date().toISOString().slice(0, 10);
   mkdirSync('bench/results', { recursive: true });
   const file = `bench/results/${date}-${commit}.json`;
-  const run = { commit, date, browser: `Chromium ${browser.version()}`, machine: `${cpus()[0].model}, ${platform()}`, headless: true, runs: RUNS, results, thumbnails, backend };
+  const run = { commit, date, browser: `Chromium ${browser.version()}`, machine: `${cpus()[0].model}, ${platform()}`, headless: true, runs: RUNS, results, thumbnails, backend, sprites };
   writeFileSync(file, `${JSON.stringify(run, null, 2)}\n`);
   writeFileSync('docs/benchmarks.md', report(run));
   console.log('wrote', file, 'and docs/benchmarks.md');

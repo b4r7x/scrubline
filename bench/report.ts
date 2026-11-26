@@ -10,6 +10,7 @@ type Browser = {
   bytes: Kinds;
   requests: Kinds;
 };
+type Backend = { label: string; total: Summary; bytes: Counts; requests: Counts };
 type Run = {
   commit: string;
   date: string;
@@ -19,13 +20,8 @@ type Run = {
   runs: number;
   results: (Browser & { seconds: number })[];
   thumbnails: (Browser & { frames: number })[];
-  backend: {
-    label: string;
-    total: Summary;
-    bytes: Counts;
-    requests: Counts;
-    difference: { values: number[]; max: number; mean: number };
-  }[];
+  backend: (Backend & { difference: { values: number[]; max: number; mean: number } })[];
+  sprites: (Backend & { frames: number[] })[];
 };
 
 const ms = ({ median, min, max }: Summary) => `${Math.round(median)} ms (${Math.round(min)}–${Math.round(max)})`;
@@ -44,6 +40,11 @@ export function report(run: Run): string {
     const megabytes = (bytes.playlists + bytes.init + bytes.segments) / 1e6;
     const minutes = seconds / 60;
     return `| ${label} | ${Math.round(seconds)} s | ${ms(total)} | ${megabytes.toFixed(2)} MB | ${requests.playlists} + ${requests.init} + ${requests.segments} | ${Math.round(total.median / minutes)} ms | ${(megabytes / minutes).toFixed(2)} MB | ${difference.values[0]} / ${difference.values[1]} | ${difference.max.toFixed(2)} | ${difference.mean.toFixed(2)} |`;
+  });
+  const sprites = run.sprites.map(({ label, frames, total, bytes, requests }) => {
+    const megabytes = (bytes.playlists + bytes.init + bytes.segments) / 1e6;
+    const minutes = secondsOf(label) / 60;
+    return `| ${label} | ${frames[0]} / ${frames[1]} | ${ms(total)} | ${megabytes.toFixed(2)} MB | ${requests.playlists} + ${requests.init} + ${requests.segments} | ${Math.round(total.median / minutes)} ms | ${(megabytes / minutes).toFixed(2)} MB |`;
   });
   return `# Benchmarks
 
@@ -70,5 +71,13 @@ The backend way on the same rendition \`peaks()\` decodes: ffprobe finds the fir
 | Stream | Audio | All peaks | Downloaded | Requests | All peaks per minute of audio | Downloaded per minute of audio | Peaks (browser / audiowaveform) | Largest difference | Mean difference |
 |---|---|---|---|---|---|---|---|---|---|
 ${backend.join('\n')}
+
+## ffmpeg sprite
+
+The backend way to the frames \`thumbnails()\` decodes, on the same machine, with no cap on the download: ffmpeg decodes only the keyframes of the cheapest video (\`-skip_frame nokey\`), keeps the one at each segment start, and tiles them 10 to a row into one JPEG, at their own width. \`thumbnails()\` stops at the decoded frames; the tiling and the JPEG took no measurable time on Shaka. A cell is the median of ${run.runs} runs, with the range in brackets. Downloaded is what ffmpeg's log says it opened, each file sized by its Content-Length. Per minute is per minute of the stream's audio.
+
+| Stream | Frames (browser / ffmpeg) | All frames | Downloaded | Requests | All frames per minute | Downloaded per minute |
+|---|---|---|---|---|---|---|
+${sprites.join('\n')}
 `;
 }
