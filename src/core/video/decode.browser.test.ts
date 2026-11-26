@@ -1,13 +1,13 @@
 import { expect, test } from 'vitest';
-import { decodeFrames } from './decode';
+import { openVideo } from './decode';
 
 // Not cleared between tests: a request the test before left in flight can land after the clear.
-function requests(start: number): PerformanceResourceTiming[] {
-  return (performance.getEntriesByType('resource') as PerformanceResourceTiming[]).filter((entry) => entry.startTime >= start);
-}
-
 function fetched(start: number): string[] {
-  return requests(start).map((entry) => new URL(entry.name).pathname);
+  return (performance.getEntriesByType('resource') as PerformanceResourceTiming[])
+    .filter((entry) => entry.startTime >= start)
+    .map((entry) => new URL(entry.name).pathname)
+    .filter((path) => path.startsWith('/sine/'))
+    .sort();
 }
 
 async function collect<T>(values: AsyncIterable<T>): Promise<T[]> {
@@ -24,7 +24,8 @@ for (const [fixture, expected] of [
 ] satisfies [string, string[]][]) {
   test(`decodes a frame at each segment start of ${fixture}, fetching each segment of its cheapest video once`, async () => {
     const start = performance.now();
-    const frames = await collect(decodeFrames(`/sine/${fixture}/master.m3u8`, (starts) => starts));
+    const video = await openVideo(`/sine/${fixture}/master.m3u8`);
+    const frames = await collect(video.frames(video.starts));
 
     expect(frames.map((frame) => frame.time)).toEqual([0, 2, 4]);
     expect(frames.map((frame) => [frame.image.width, frame.image.height])).toEqual([
@@ -32,27 +33,26 @@ for (const [fixture, expected] of [
       [160, 90],
       [160, 90],
     ]);
-    expect(fetched(start).filter((path) => path.startsWith('/sine/')).sort()).toEqual(
-      expected.map((path) => `/sine/${fixture}/${path}`).sort(),
-    );
+    expect(fetched(start)).toEqual(expected.map((path) => `/sine/${fixture}/${path}`).sort());
+  });
+
+  test(`opens the cheapest video of ${fixture} from its playlists alone`, async () => {
+    const start = performance.now();
+    const video = await openVideo(`/sine/${fixture}/master.m3u8`);
+    const opensIn = performance.now() - start;
+    // A segment read started at the open, and not waited for, is fetched by then.
+    await new Promise((resolve) => setTimeout(resolve, 3 * opensIn + 100));
+
+    expect([video.starts, video.duration]).toEqual([[0, 2, 4], 6]);
+    expect(fetched(start)).toEqual([`/sine/${fixture}/90p/playlist.m3u8`, `/sine/${fixture}/master.m3u8`]);
+    expect(await collect(video.frames([]))).toEqual([]);
+    await expect(collect(video.frames([0]))).rejects.toThrow('Input has been disposed');
   });
 }
 
-test('gives the segment starts and the duration to pick the times from', async () => {
-  let received: [number[], number] | undefined;
-  const frames = await collect(
-    decodeFrames('/sine/muxed/master.m3u8', (starts, duration) => {
-      received = [starts, duration];
-      return [];
-    }),
-  );
-
-  expect(received).toEqual([[0, 2, 4], 6]);
-  expect(frames).toEqual([]);
-});
-
 test('takes the frame at or before each time asked, at the width asked', async () => {
-  const frames = await collect(decodeFrames('/sine/muxed/master.m3u8', () => [-1, 1, 4.99], 80));
+  const video = await openVideo('/sine/muxed/master.m3u8');
+  const frames = await collect(video.frames([-1, 1, 4.99], 80));
 
   expect(frames).toHaveLength(2);
   expect(frames[0].time).toBeCloseTo(1);
@@ -64,7 +64,5 @@ test('takes the frame at or before each time asked, at the width asked', async (
 });
 
 test('rejects a stream without video', async () => {
-  await expect(decodeFrames('/sine/separate/audio/playlist.m3u8', (starts) => starts).next()).rejects.toThrow(
-    'No video track',
-  );
+  await expect(openVideo('/sine/separate/audio/playlist.m3u8')).rejects.toThrow('No video track');
 });

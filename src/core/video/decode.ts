@@ -2,13 +2,8 @@ import { asc, CanvasSink, HLS_FORMATS, Input } from 'mediabunny';
 import { prefetchingSource } from '../hls/prefetch';
 import type { Thumbnail } from './types';
 
-// The cheapest video's frame at or before each time `at` picks from its segment starts and duration, `width` wide, fetching `ahead` segments ahead (4 unless given).
-export async function* decodeFrames(
-  url: string,
-  at: (starts: number[], duration: number) => number[],
-  width?: number,
-  ahead?: number,
-): AsyncGenerator<Thumbnail> {
+// Reads the cheapest video's duration and segment starts from its playlists; `frames` decodes the frame at or before each time, `width` wide, fetching `ahead` segments ahead (4 unless given).
+export async function openVideo(url: string, ahead?: number) {
   const { source, starts } = prefetchingSource(url, ahead);
   const input = new Input({ source, formats: HLS_FORMATS });
   try {
@@ -21,12 +16,23 @@ export async function* decodeFrames(
     if (duration === null) {
       throw new Error(`No duration in the playlists of ${url}`);
     }
-    for await (const canvas of new CanvasSink(track, { width }).canvasesAtTimestamps(at(starts(), duration))) {
-      if (canvas !== null) {
-        yield { time: canvas.timestamp, image: await createImageBitmap(canvas.canvas) };
-      }
-    }
-  } finally {
+    return {
+      duration,
+      starts: starts(),
+      async *frames(times: number[], width?: number): AsyncGenerator<Thumbnail> {
+        try {
+          for await (const canvas of new CanvasSink(track, { width }).canvasesAtTimestamps(times)) {
+            if (canvas !== null) {
+              yield { time: canvas.timestamp, image: await createImageBitmap(canvas.canvas) };
+            }
+          }
+        } finally {
+          input.dispose();
+        }
+      },
+    };
+  } catch (error) {
     input.dispose();
+    throw error;
   }
 }

@@ -1,4 +1,4 @@
-import { decodeFrames } from '../../core/video/decode';
+import { openVideo } from '../../core/video/decode';
 import { dispatchError } from '../../waveform/draw/create';
 import { times } from '../data/times';
 import type { Thumbnails, ThumbnailsOptions } from '../types';
@@ -11,7 +11,7 @@ const WIDTH = 160;
  * frames as its width takes, side by side, each showing the moment at its left edge.
  */
 export function createThumbnails({ container, url }: ThumbnailsOptions): Thumbnails {
-  // By the page's <base>, as the waveform resolves it; decodeFrames alone would go by the page's address.
+  // By the page's <base>, as the waveform resolves it; openVideo alone would go by the page's address.
   const href = new URL(url, document.baseURI).href;
   const canvas = document.createElement('canvas');
   canvas.style.cssText = 'display: block; width: 100%';
@@ -32,12 +32,9 @@ export function createThumbnails({ container, url }: ThumbnailsOptions): Thumbna
     try {
       let x = 0;
       // Nothing ahead: the frames are segments apart, so what's fetched ahead mostly holds none of them.
-      for await (const { image } of decodeFrames(
-        href,
-        (starts, duration) => times(starts, duration, (duration * WIDTH) / canvas.width),
-        WIDTH,
-        0,
-      )) {
+      const video = await openVideo(href, 0);
+      const at = times(video.starts, video.duration, (video.duration * WIDTH) / canvas.width);
+      for await (const { image } of video.frames(at, WIDTH)) {
         // Leaving the loop ends the decode.
         if (stopped) {
           return;

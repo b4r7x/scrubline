@@ -25,7 +25,7 @@ src/                 the library
       playlists.test.ts
       prefetch.ts    the source decode.ts reads through: fetches a VOD's segments 4 ahead (or as many as asked), from the second on, and keeps the playlists it read and the segment starts
     video/
-      decode.ts      decodeFrames(url, at, width, ahead): the cheapest video's frames at the times at(starts, duration) picks, as ImageBitmaps
+      decode.ts      openVideo(url, ahead): the cheapest video's duration and segment starts, read from its playlists; then frames(times, width): its frames at or before those times, as ImageBitmaps
       decode.browser.test.ts
       types.ts       Thumbnail
   waveform/
