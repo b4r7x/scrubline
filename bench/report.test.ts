@@ -20,6 +20,25 @@ const line = {
   },
 };
 
+const thumbnail = {
+  label: 'Fixture: sine, separate audio, fMP4',
+  network: 'unlimited',
+  frames: 3,
+  first: { median: 18.4, min: 17.1, max: 20.6 },
+  total: { median: 41.2, min: 39.8, max: 44.7 },
+  longTasks: { median: 0, min: 0, max: 0 },
+  bytes: {
+    playlists: { median: 10839, min: 10839, max: 10839 },
+    init: { median: 812, min: 812, max: 812 },
+    segments: { median: 152400, min: 152400, max: 152400 },
+  },
+  requests: {
+    playlists: { median: 2, min: 2, max: 2 },
+    init: { median: 1, min: 1, max: 1 },
+    segments: { median: 3, min: 3, max: 3 },
+  },
+};
+
 const run = {
   commit: '1a067d6',
   date: '2026-11-24',
@@ -28,6 +47,10 @@ const run = {
   headless: true,
   runs: 5,
   results: [{ ...line, label: 'Mux BBB (muxed audio, TS)', seconds: 634.19 }, line, { ...line, network: '20 Mbps' }],
+  thumbnails: [
+    thumbnail,
+    { ...thumbnail, network: '20 Mbps', first: { median: 34.6, min: 32.2, max: 37.9 }, total: { median: 82.5, min: 80.1, max: 86.4 }, longTasks: { median: 63.2, min: 51.4, max: 70.8 } },
+  ],
   backend: [
     {
       label: 'Fixture: sine, separate audio, fMP4',
@@ -43,6 +66,20 @@ test('makes a row of each stream and network', () => {
   expect(report(run)).toContain(
     '| Fixture: sine, separate audio, fMP4 | unlimited | 6 s | 12 ms (12–14) | 27 ms (26–28) | 0 ms (0–0) | 0.10 MB | 2 + 1 + 4 | 263 ms | 0.99 MB |\n' +
       '| Fixture: sine, separate audio, fMP4 | 20 Mbps | 6 s | 12 ms (12–14) | 27 ms (26–28) | 0 ms (0–0) | 0.10 MB | 2 + 1 + 4 | 263 ms | 0.99 MB |',
+  );
+});
+
+test('makes a row of each stream and network for thumbnails()', () => {
+  const page = report(run);
+  expect(page).toContain('What `peaks(url, 480)` and `thumbnails(url)` cost in Chromium');
+  expect(page).toContain(
+    '## thumbnails()\n\n' +
+      "A frame at the start of each segment of the cheapest video, at its own width, measured like the peaks above. Per minute is per minute of the stream's audio, from the table above.\n\n" +
+      '| Stream | Network | Frames | First frame | All frames | Long tasks | Downloaded | Requests | All frames per minute | Downloaded per minute |\n' +
+      '|---|---|---|---|---|---|---|---|---|---|\n' +
+      '| Fixture: sine, separate audio, fMP4 | unlimited | 3 | 18 ms (17–21) | 41 ms (40–45) | 0 ms (0–0) | 0.16 MB | 2 + 1 + 3 | 409 ms | 1.63 MB |\n' +
+      '| Fixture: sine, separate audio, fMP4 | 20 Mbps | 3 | 35 ms (32–38) | 83 ms (80–86) | 63 ms (51–71) | 0.16 MB | 2 + 1 + 3 | 820 ms | 1.63 MB |\n\n' +
+      '## ffmpeg + audiowaveform',
   );
 });
 

@@ -1,11 +1,5 @@
 import { peaks } from '../src/index';
 
-declare global {
-  interface Window {
-    result?: { first: number; total: number; longTasks: number; seconds: number; data: number[] };
-  }
-}
-
 const url = new URLSearchParams(location.search).get('url')!;
 const tasks: PerformanceEntry[] = [];
 const observer = new PerformanceObserver((list) => tasks.push(...list.getEntries()));

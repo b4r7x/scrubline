@@ -15,6 +15,15 @@ import { summary } from './stats.ts';
 
 type Kind = (typeof KINDS)[number];
 type Summary = ReturnType<typeof summary>;
+type BenchResult =
+  | { first: number; total: number; longTasks: number; seconds: number; data: number[] }
+  | { first: number; total: number; longTasks: number; frames: number };
+
+declare global {
+  interface Window {
+    result?: BenchResult;
+  }
+}
 
 const RUNS = 5;
 // Download caps in bytes per second; -1 is no cap.
@@ -32,58 +41,75 @@ const server = await createServer({
 await server.listen();
 const origin = server.resolvedUrls!.local[0];
 const browser = await chromium.launch();
+
+async function measure(html: string, label: string, url: string, throughput: number) {
+  const runs: { result: BenchResult; bytes: Record<Kind, number>; requests: Record<Kind, number> }[] = [];
+  for (let run = 0; run < RUNS; run++) {
+    // A new context starts with an empty HTTP cache.
+    const context = await browser.newContext();
+    const page = await context.newPage();
+    const cdp = await context.newCDPSession(page);
+    await cdp.send('Network.emulateNetworkConditionsByRule', {
+      matchedNetworkConditions: [{ urlPattern: '', latency: 0, downloadThroughput: throughput, uploadThroughput: -1 }],
+    });
+    page.on('pageerror', (error) => {
+      console.error(label, error);
+      process.exit(1);
+    });
+    const bytes = { playlists: 0, init: 0, segments: 0 };
+    const requests = { playlists: 0, init: 0, segments: 0 };
+    const sizes: Promise<void>[] = [];
+    // The stream's fetches only: the page and its modules load as a document and scripts.
+    const count = (request: Request) => {
+      if (request.resourceType() === 'fetch') {
+        const of = kind(request.url());
+        requests[of] += 1;
+        sizes.push(request.sizes().then(({ responseBodySize }) => { bytes[of] += responseBodySize; }));
+      }
+    };
+    // mediabunny's UrlSource aborts its fetch once it has read what it needs; when that beats the load's end, the request fails.
+    page.on('requestfinished', count);
+    page.on('requestfailed', count);
+    await page.goto(`${origin}bench/${html}?url=${encodeURIComponent(url)}`);
+    const result = await (await page.waitForFunction(() => window.result, undefined, { timeout: 0 })).jsonValue();
+    await Promise.all(sizes);
+    runs.push({ result: result!, bytes, requests });
+    await context.close();
+  }
+  const over = (value: (run: (typeof runs)[number]) => number) => summary(runs.map(value));
+  return {
+    result: runs[0].result,
+    metrics: {
+      first: over((run) => run.result.first),
+      total: over((run) => run.result.total),
+      longTasks: over((run) => run.result.longTasks),
+      bytes: Object.fromEntries(KINDS.map((k) => [k, over((run) => run.bytes[k])])) as Record<Kind, Summary>,
+      requests: Object.fromEntries(KINDS.map((k) => [k, over((run) => run.requests[k])])) as Record<Kind, Summary>,
+    },
+  };
+}
+
 const results = [];
+const thumbnails = [];
 const backend = [];
 const dir = mkdtempSync(join(tmpdir(), 'scrubline-bench-'));
 
 for (const { label, url, rendition, video } of streams.filter((stream) => stream.label.includes(only))) {
   let data: number[] = [];
-  for (const [network, throughput] of Object.entries(NETWORKS)) {
-    const runs: { first: number; total: number; longTasks: number; seconds: number; bytes: Record<Kind, number>; requests: Record<Kind, number> }[] = [];
-    for (let run = 0; run < RUNS; run++) {
-      // A new context starts with an empty HTTP cache.
-      const context = await browser.newContext();
-      const page = await context.newPage();
-      const cdp = await context.newCDPSession(page);
-      await cdp.send('Network.emulateNetworkConditionsByRule', {
-        matchedNetworkConditions: [{ urlPattern: '', latency: 0, downloadThroughput: throughput, uploadThroughput: -1 }],
-      });
-      page.on('pageerror', (error) => {
-        console.error(label, error);
-        process.exit(1);
-      });
-      const bytes = { playlists: 0, init: 0, segments: 0 };
-      const requests = { playlists: 0, init: 0, segments: 0 };
-      const sizes: Promise<void>[] = [];
-      // The stream's fetches only: the page and its modules load as a document and scripts.
-      const count = (request: Request) => {
-        if (request.resourceType() === 'fetch') {
-          const of = kind(request.url());
-          requests[of] += 1;
-          sizes.push(request.sizes().then(({ responseBodySize }) => { bytes[of] += responseBodySize; }));
-        }
-      };
-      // mediabunny's UrlSource aborts its fetch once it has read what it needs; when that beats the load's end, the request fails.
-      page.on('requestfinished', count);
-      page.on('requestfailed', count);
-      await page.goto(`${origin}bench/index.html?url=${encodeURIComponent(url)}`);
-      const result = await (await page.waitForFunction(() => window.result, undefined, { timeout: 0 })).jsonValue();
-      await Promise.all(sizes);
-      data = result!.data;
-      runs.push({ first: result!.first, total: result!.total, longTasks: result!.longTasks, seconds: result!.seconds, bytes, requests });
-      await context.close();
+  for (const html of ['index.html', 'thumbnails.html']) {
+    for (const [network, throughput] of Object.entries(NETWORKS)) {
+      const { result, metrics } = await measure(html, label, url, throughput);
+      if ('data' in result) {
+        data = result.data;
+        const line = { seconds: result.seconds, ...metrics };
+        console.log(label, network, JSON.stringify(line));
+        results.push({ label, url, network, ...line });
+      } else {
+        const line = { frames: result.frames, ...metrics };
+        console.log(label, 'thumbnails()', network, JSON.stringify(line));
+        thumbnails.push({ label, url, network, ...line });
+      }
     }
-    const over = (value: (run: (typeof runs)[number]) => number) => summary(runs.map(value));
-    const metrics = {
-      seconds: runs[0].seconds,
-      first: over((run) => run.first),
-      total: over((run) => run.total),
-      longTasks: over((run) => run.longTasks),
-      bytes: Object.fromEntries(KINDS.map((k) => [k, over((run) => run.bytes[k])])) as Record<Kind, Summary>,
-      requests: Object.fromEntries(KINDS.map((k) => [k, over((run) => run.requests[k])])) as Record<Kind, Summary>,
-    };
-    console.log(label, network, JSON.stringify(metrics));
-    results.push({ label, url, network, ...metrics });
   }
   // The backend way, on the rendition peaks() decodes: ffmpeg to a 16-bit WAV, cut at the cheapest video's first frame, then audiowaveform, as fixtures/generate.sh does.
   const input = new URL(rendition, origin).href;
@@ -124,7 +150,7 @@ if (only === '') {
   const date = new Date().toISOString().slice(0, 10);
   mkdirSync('bench/results', { recursive: true });
   const file = `bench/results/${date}-${commit}.json`;
-  const run = { commit, date, browser: `Chromium ${browser.version()}`, machine: `${cpus()[0].model}, ${platform()}`, headless: true, runs: RUNS, results, backend };
+  const run = { commit, date, browser: `Chromium ${browser.version()}`, machine: `${cpus()[0].model}, ${platform()}`, headless: true, runs: RUNS, results, thumbnails, backend };
   writeFileSync(file, `${JSON.stringify(run, null, 2)}\n`);
   writeFileSync('docs/benchmarks.md', report(run));
   console.log('wrote', file, 'and docs/benchmarks.md');

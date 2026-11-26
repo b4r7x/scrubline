@@ -93,9 +93,9 @@ fixtures/            small HLS streams made by ffmpeg, served at / by the playgr
   sine/heaac/        HE-AAC v2 audio in TS at 44.1 kHz, whose header says 22050 Hz mono
   sine/*/peaks.json  audiowaveform's peaks of the audio the library decodes in that stream
   sine/*/frames/     ffmpeg's frames of the cheapest video at its segment starts, what thumbnails() takes there
-screenshots/         the pictures the waveform tests compare against: sine (the defaults), styled, restyled, playhead-css
-bench/               times peaks() in Chromium on the streams in streams.json (pnpm bench [part of a label])
-  run.ts             starts Vite and Chromium, runs each stream 5 times at each of three network speeds (unlimited, 100 and 20 Mbps),
+screenshots/         the pictures the drawing tests compare against: sine (the defaults), styled, restyled, playhead-css, and thumbnails (the strip)
+bench/               times peaks() and thumbnails() in Chromium on the streams in streams.json (pnpm bench [part of a label])
+  run.ts             starts Vite and Chromium, runs the peaks page and then the thumbnails page for each stream 5 times at each of three network speeds (unlimited, 100 and 20 Mbps),
                      each in a fresh context, prints the median and range of the times and long tasks,
                      and of the bytes and requests per kind; then times ffprobe + ffmpeg + audiowaveform 5 times on the rendition peaks() decodes,
                      counts what ffprobe (on the cheapest video) and ffmpeg fetched and how far audiowaveform's peaks are from the browser's;
@@ -103,6 +103,8 @@ bench/               times peaks() in Chromium on the streams in streams.json (p
   index.html         the page run.ts opens, with page.ts: peaks(url, 480) on ?url=,
                      the times, the long tasks' total, the audio's length and the peaks in window.result
   page.ts
+  thumbnails.html    the same for thumbnails(url): the times, the long tasks' total and the frame count in window.result
+  thumbnails.ts
   stats.ts           summary(values): the median, min and max
   stats.test.ts
   kind.ts            kind(url): playlists, init or segments, by the file's name
@@ -112,7 +114,7 @@ bench/               times peaks() in Chromium on the streams in streams.json (p
   difference.ts      difference(browser, backend): how far the browser's peaks are from audiowaveform's, in 16-bit steps
   difference.test.ts
   report.ts          report(run): the docs page of a full run, a row per stream and network, with time and bytes per minute of audio,
-                     and a row per stream for ffmpeg + audiowaveform
+                     a row per stream and network for thumbnails(), and a row per stream for ffmpeg + audiowaveform
   report.test.ts
   results/           one JSON file per full run (pnpm bench with no argument), named <date>-<commit>: what ran it and every line;
                      the same run writes docs/benchmarks.md from it with report.ts
