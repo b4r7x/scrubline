@@ -1,8 +1,35 @@
 import { playwright } from '@vitest/browser-playwright';
 import type { Page } from 'playwright';
 import { defineConfig } from 'vitest/config';
+import type { BrowserConfigOptions } from 'vitest/node';
 
 const fetches = new WeakMap<Page, string[]>();
+
+const browser = (): BrowserConfigOptions => ({
+  enabled: true,
+  provider: playwright(),
+  headless: true,
+  // The default 414 px would cut off the 640 px canvas.
+  viewport: { width: 1280, height: 720 },
+  instances: [{ browser: 'chromium' }],
+  // The page's resource timing misses what a worker fetches, and Playwright sees it.
+  commands: {
+    recordFetches: ({ page }) => {
+      if (!fetches.has(page)) {
+        page.on('request', (request) => fetches.get(page)!.push(new URL(request.url()).pathname));
+      }
+      fetches.set(page, []);
+    },
+    recordedFetches: ({ page }) => fetches.get(page),
+  },
+  // No test file name in the path, so all three share one picture.
+  expect: {
+    toMatchScreenshot: {
+      resolveScreenshotPath: ({ root, arg, browserName, platform, ext }) =>
+        `${root}/screenshots/${arg}-${browserName}-${platform}${ext}`,
+    },
+  },
+});
 
 export default defineConfig({
   root: 'playground',
@@ -23,31 +50,17 @@ export default defineConfig({
         test: {
           name: 'browser',
           include: ['src/**/*.browser.test.{ts,tsx}'],
-          browser: {
-            enabled: true,
-            provider: playwright(),
-            headless: true,
-            // The default 414 px would cut off the 640 px canvas.
-            viewport: { width: 1280, height: 720 },
-            instances: [{ browser: 'chromium' }],
-            // The page's resource timing misses what a worker fetches, and Playwright sees it.
-            commands: {
-              recordFetches: ({ page }) => {
-                if (!fetches.has(page)) {
-                  page.on('request', (request) => fetches.get(page)!.push(new URL(request.url()).pathname));
-                }
-                fetches.set(page, []);
-              },
-              recordedFetches: ({ page }) => fetches.get(page),
-            },
-            // No test file name in the path, so all three share one picture.
-            expect: {
-              toMatchScreenshot: {
-                resolveScreenshotPath: ({ root, arg, browserName, platform, ext }) =>
-                  `${root}/screenshots/${arg}-${browserName}-${platform}${ext}`,
-              },
-            },
-          },
+          exclude: ['src/react-18.browser.test.ts'],
+          browser: browser(),
+        },
+      },
+      {
+        publicDir: 'fixtures',
+        resolve: { alias: { react: 'react-18', 'react-dom': 'react-dom-18' } },
+        test: {
+          name: 'react 18',
+          include: ['src/**/react/*.browser.test.tsx', 'src/react-18.browser.test.ts'],
+          browser: browser(),
         },
       },
     ],

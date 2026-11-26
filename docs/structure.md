@@ -7,6 +7,7 @@ src/                 the library
   element.browser.test.ts
   react.ts           scrubline/react: Waveform and Thumbnails, with WaveformProps and ThumbnailsProps
   react.browser.test.ts
+  react-18.browser.test.ts  that the React tests' second run is on React 18
   core/              shared by waveform and thumbnails
     audio/
       decode.ts      decodeAudio(url): picks the audio track, yields decoded PCM chunks from 0
