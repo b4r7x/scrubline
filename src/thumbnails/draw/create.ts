@@ -13,7 +13,7 @@ const WIDTH = 160;
  * before at the same width is drawn again from IndexedDB, after fetching only its playlists.
  */
 export function createThumbnails({ container, url }: ThumbnailsOptions): Thumbnails {
-  // By the page's <base>, as the waveform resolves it; openVideo alone would go by the page's address.
+  // Absolute, so the cache has one key per stream whichever way its URL was written.
   const href = new URL(url, document.baseURI).href;
   const canvas = document.createElement('canvas');
   canvas.style.cssText = 'display: block; width: 100%';

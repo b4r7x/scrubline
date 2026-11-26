@@ -1,4 +1,4 @@
-import { expect, test } from 'vitest';
+import { expect, onTestFinished, test } from 'vitest';
 import { openVideo } from './decode';
 
 // Not cleared between tests: a request the test before left in flight can land after the clear.
@@ -49,6 +49,17 @@ for (const [fixture, expected] of [
     await expect(collect(video.frames([0]))).rejects.toThrow('Input has been disposed');
   });
 }
+
+test("opens a relative url by the page's <base>", async () => {
+  const base = document.head.appendChild(document.createElement('base'));
+  base.href = '/sine/muxed/';
+  onTestFinished(() => base.remove());
+
+  const video = await openVideo('master.m3u8');
+
+  expect(video.starts).toEqual([0, 2, 4]);
+  video.close();
+});
 
 test('takes the frame at or before each time asked, at the width asked', async () => {
   const video = await openVideo('/sine/muxed/master.m3u8');

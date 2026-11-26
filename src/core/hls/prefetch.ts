@@ -9,7 +9,8 @@ export function prefetchingSource(url: string, ahead = AHEAD): { source: CustomP
   const index = playlists(ahead);
   const prefetched = new Map<string, Promise<ArrayBuffer>>();
 
-  const source = new CustomPathedSource(new URL(url, location.href).href, async ({ path, isRoot }) => {
+  // Resolves by the page's <base>, as fetch() does; a worker has no document.
+  const source = new CustomPathedSource(new URL(url, globalThis.document?.baseURI ?? location.href).href, async ({ path, isRoot }) => {
     const href = new URL(path).href;
     if (isRoot || index.isPlaylist(href)) {
       const response = await fetchOk(href);
