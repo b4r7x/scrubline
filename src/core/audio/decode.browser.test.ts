@@ -1,5 +1,24 @@
-import { expect, test, vi } from 'vitest';
+import { expect, onTestFinished, test, vi } from 'vitest';
 import { audioInfo, decodeAudio, openAudio } from './decode';
+
+// Each media playlist dated at its first segment, as a recording of a live stream often is.
+function dated(): void {
+  const realFetch = window.fetch;
+  onTestFinished(() => {
+    window.fetch = realFetch;
+  });
+  window.fetch = async (input, init) => {
+    const response = await realFetch(input, init);
+    const text = response.url.endsWith('.m3u8') ? await response.clone().text() : '';
+    if (!text.includes('#EXTINF')) {
+      return response;
+    }
+    const changed = new Response(text.replace('#EXTINF', '#EXT-X-PROGRAM-DATE-TIME:2026-01-01T00:00:00.000Z\n#EXTINF'));
+    // prefetch.ts resolves the playlist's URIs against it, and a new Response has none.
+    Object.defineProperty(changed, 'url', { value: response.url });
+    return changed;
+  };
+}
 
 // Not cleared between tests: a request the test before left in flight can land after the clear.
 function requests(start: number): PerformanceResourceTiming[] {
@@ -81,6 +100,29 @@ for (const [fixture, onlyFetched, reference, infoSegments] of [
     const playlists = fetched(start).filter((path) => path.endsWith('.m3u8'));
     expect(playlists.length).toBeGreaterThan(1);
     expect(playlists).toEqual([...new Set(playlists)]);
+  });
+
+  test(`decodes the sine from ${fixture} with dated playlists on its own clock`, async () => {
+    const url = `/sine/${fixture}/master.m3u8`;
+    const decode = async () => {
+      let first: number | undefined;
+      let frames = 0;
+      for await (const chunk of decodeAudio(url)) {
+        first ??= chunk.timestamp;
+        frames += chunk.channels[0].length;
+      }
+      return { first, frames };
+    };
+    const plain = await decode();
+
+    dated();
+    const withDate = await decode();
+
+    expect(withDate).toEqual(plain);
+    expect((await audioInfo(url)).duration).toBeCloseTo(6, 1);
+    const audio = await openAudio(url);
+    audio.close();
+    expect(audio.duration).toBeCloseTo(6, 1);
   });
 }
 

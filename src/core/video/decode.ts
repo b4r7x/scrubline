@@ -1,11 +1,12 @@
-import { asc, CanvasSink, HLS_FORMATS, Input } from 'mediabunny';
+import { asc, CanvasSink } from 'mediabunny';
+import { hlsInput } from '../hls/input';
 import { prefetchingSource } from '../hls/prefetch';
 import type { Thumbnail } from './types';
 
 // Reads the cheapest video's duration, segment starts and version (the playlists' text for a VOD) from its playlists; `frames` decodes the frame at or before each time, `width` wide, fetching `ahead` segments ahead (4 unless given).
 export async function openVideo(url: string, ahead?: number) {
   const { source, version, starts } = prefetchingSource(url, ahead);
-  const input = new Input({ source, formats: HLS_FORMATS });
+  const input = hlsInput(source);
   try {
     const track = await input.getPrimaryVideoTrack({ sortBy: async (track) => asc(await track.getBitrate()) });
     if (track === null) {

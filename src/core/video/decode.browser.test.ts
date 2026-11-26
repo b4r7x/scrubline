@@ -18,6 +18,25 @@ async function collect<T>(values: AsyncIterable<T>): Promise<T[]> {
   return result;
 }
 
+// Each media playlist dated at its first segment, as a recording of a live stream often is.
+function dated(): void {
+  const realFetch = window.fetch;
+  onTestFinished(() => {
+    window.fetch = realFetch;
+  });
+  window.fetch = async (input, init) => {
+    const response = await realFetch(input, init);
+    const text = response.url.endsWith('.m3u8') ? await response.clone().text() : '';
+    if (!text.includes('#EXTINF')) {
+      return response;
+    }
+    const changed = new Response(text.replace('#EXTINF', '#EXT-X-PROGRAM-DATE-TIME:2026-01-01T00:00:00.000Z\n#EXTINF'));
+    // prefetch.ts resolves the playlist's URIs against it, and a new Response has none.
+    Object.defineProperty(changed, 'url', { value: response.url });
+    return changed;
+  };
+}
+
 for (const [fixture, expected] of [
   ['separate', ['master.m3u8', '90p/playlist.m3u8', '90p/init_3.mp4', '90p/s0.m4s', '90p/s1.m4s', '90p/s2.m4s']],
   ['muxed', ['master.m3u8', '90p/playlist.m3u8', '90p/s0.ts', '90p/s1.ts', '90p/s2.ts']],
@@ -47,6 +66,15 @@ for (const [fixture, expected] of [
     expect(fetched(start)).toEqual([`/sine/${fixture}/90p/playlist.m3u8`, `/sine/${fixture}/master.m3u8`]);
     expect(await collect(video.frames([]))).toEqual([]);
     await expect(collect(video.frames([0]))).rejects.toThrow('Input has been disposed');
+  });
+
+  test(`decodes ${fixture} with dated playlists on its own clock`, async () => {
+    dated();
+    const video = await openVideo(`/sine/${fixture}/master.m3u8`);
+    const frames = await collect(video.frames(video.starts));
+
+    expect([video.starts, video.duration]).toEqual([[0, 2, 4], 6]);
+    expect(frames.map((frame) => frame.time)).toEqual([0, 2, 4]);
   });
 }
 

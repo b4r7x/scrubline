@@ -1,4 +1,5 @@
-import { asc, AudioSampleSink, HLS_FORMATS, Input, UrlSource, type InputAudioTrack } from 'mediabunny';
+import { asc, AudioSampleSink, UrlSource, type Input, type InputAudioTrack } from 'mediabunny';
+import { hlsInput } from '../hls/input';
 import { prefetchingSource } from '../hls/prefetch';
 import { trim } from './trim';
 import type { AudioChunk, AudioInfo } from './types';
@@ -42,7 +43,7 @@ async function* samples(track: InputAudioTrack): AsyncGenerator<AudioChunk> {
 
 /** Decodes the lowest-bitrate audio track of an HLS stream, yielding PCM chunks as they decode. */
 export async function* decodeAudio(url: string): AsyncGenerator<AudioChunk> {
-  const input = new Input({ source: prefetchingSource(url).source, formats: HLS_FORMATS });
+  const input = hlsInput(prefetchingSource(url).source);
   try {
     yield* samples(await audioTrack(input, url));
   } finally {
@@ -53,7 +54,7 @@ export async function* decodeAudio(url: string): AsyncGenerator<AudioChunk> {
 /** Returns the duration, sample rate and channel count of the stream's audio, decoding its first sample for the rate and channels. */
 export async function audioInfo(url: string): Promise<AudioInfo> {
   // Without prefetching: it decodes one sample.
-  const input = new Input({ source: new UrlSource(url), formats: HLS_FORMATS });
+  const input = hlsInput(new UrlSource(url));
   try {
     const track = await audioTrack(input, url);
     const duration = await trackDuration(track, url);
@@ -76,7 +77,7 @@ export async function openAudio(url: string): Promise<{
   close: () => void;
 }> {
   const { source, version } = prefetchingSource(url);
-  const input = new Input({ source, formats: HLS_FORMATS });
+  const input = hlsInput(source);
   try {
     const track = await audioTrack(input, url);
     const duration = await trackDuration(track, url);
