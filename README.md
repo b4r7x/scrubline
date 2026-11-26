@@ -50,16 +50,16 @@ Network dominates:
 | What we download | 1h | 100 Mbps | 20 Mbps |
 |---|---|---|---|
 | 1080p 3 Mbps, muxed (naive) | ~1.35 GB | ~1.8 min | ~9 min |
-| 360p 500 kbps (thumbnails) | ~225 MB | ~18 s | ~1.5 min |
-| audio 128 kbps, separate (waveform, measured on Shaka) | 58 MB | 7 s | 25 s |
-| lowest variant 283 kbps, muxed (waveform, measured on Mux) | 127 MB | 12 s | 53 s |
+| lowest video 144p 85 kbps, separate (thumbnails, measured on Shaka) | 38 MB | 11 s | 24 s |
+| audio 128 kbps, separate (waveform, measured on Shaka) | 58 MB | 13 s | 31 s |
+| lowest variant 283 kbps, muxed (waveform or thumbnails, measured on Mux) | 127 MB | 12 s | 53 s |
 | 360p segment heads only (Range) + audio | ~tens to 100 MB (estimate) | a few s | ~30–40 s |
 
-The two measured rows are an hour of what peaks() took in Chromium on the example streams (the time and megabytes per minute of audio × 60, at 5 runs per speed), from [docs/benchmarks.md](docs/benchmarks.md). They count decoding as well as the download. The other rows are download estimates. At 20 Mbps the separate stream took 2.5 s for 6 MB that take 2.4 s at that speed, and the muxed one 9.3 s for 9.0 s. The example streams come from public CDNs, whose edge cache moves these times more than the code does. That run found the separate stream's files on the edge, fetched earlier that night. A run an hour later, when nothing had fetched them in between (`bench/results/2026-11-26-55c392a.json`), took 3.2 s at 20 Mbps and, with no cap on the download, 9.6 s instead of 0.7 s, and its first peaks came after 0.75–0.8 s instead of 0.09–0.13 s.
+The three measured rows are an hour of what `peaks()` and `thumbnails()` took in Chromium on the example streams (the time and megabytes per minute of audio × 60, at 5 runs per speed), from [docs/benchmarks.md](docs/benchmarks.md). They count decoding as well as the download. The other rows are download estimates. `thumbnails()` reads one frame per segment, so on the muxed stream it fetches the same segments as `peaks()`. At 20 Mbps on the separate stream, `peaks()` took 3.3 s for 6.0 MB that take 2.4 s at that speed, and `thumbnails()` took 2.4 s for 4.0 MB that take 1.6 s. On the muxed stream both took 9.3 s for 22.5 MB that take 9.0 s. The example streams come from public CDNs, whose edge cache moves these times more than the code does. In this run, at every speed, the separate stream waited 0.74–0.75 s for its first peaks and 0.79–1.43 s for its first frame. When that wait wasn't there (`bench/results/2026-11-25-f9695f2.json`, on the same peaks code), the first peaks came after 0.09–0.13 s, and an hour of the separate stream took 7 s at 100 Mbps and 25 s at 20 Mbps. Times also vary between runs minutes apart: with no cap on the download, an earlier run on the same code (`bench/results/2026-11-26-2d58297.json`) took 8.6 s for the separate stream's `peaks()` where this run took 1.3 s, and 1.0 s for its `thumbnails()` where this run took 10.5 s.
 
 ### In the browser or on a server
 
-On the same machine, with no cap on the download, ffprobe, ffmpeg and audiowaveform took 1.8 s on the separate example and 3.4 s on the muxed one, where `peaks()` in Chromium took 0.7 s and 1.2 s. Both fetch the same segments. A server does it once per recording and hands every viewer the peaks; the browser does it once per viewer, and the cache keeps it to once per browser.
+On the same machine, with no cap on the download, ffprobe, ffmpeg and audiowaveform took 2.2 s on the separate example and 3.2 s on the muxed one, where `peaks()` in Chromium took 1.3 s and 1.2 s. Both fetch the same segments. A server does it once per recording and hands every viewer the peaks; the browser does it once per viewer, and the cache keeps it to once per browser.
 
 On all four streams the two give the same number of peaks, and the same values within 1.5 of 32,768 steps and 0.5 on average, since both start at the cheapest video's first frame. The tables are in [docs/benchmarks.md](docs/benchmarks.md).
 

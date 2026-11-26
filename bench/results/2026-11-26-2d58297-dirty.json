@@ -1,0 +1,1438 @@
+{
+  "commit": "2d58297-dirty",
+  "date": "2026-11-26",
+  "browser": "Chromium 156.0.8078.4",
+  "machine": "Apple M4, darwin",
+  "headless": true,
+  "runs": 5,
+  "results": [
+    {
+      "label": "Shaka BBB (separate audio, fMP4)",
+      "url": "https://storage.googleapis.com/shaka-demo-assets/bbb-dark-truths-hls/hls.m3u8",
+      "network": "unlimited",
+      "seconds": 372.35999999994226,
+      "first": {
+        "median": 743.6000000014901,
+        "min": 738,
+        "max": 793.0999999977648
+      },
+      "total": {
+        "median": 1297.699999999255,
+        "min": 1268.199999999255,
+        "max": 1343.699999999255
+      },
+      "longTasks": {
+        "median": 0,
+        "min": 0,
+        "max": 0
+      },
+      "bytes": {
+        "playlists": {
+          "median": 11018,
+          "min": 10988,
+          "max": 11021
+        },
+        "init": {
+          "median": 2138,
+          "min": 2133,
+          "max": 2146
+        },
+        "segments": {
+          "median": 6002376,
+          "min": 6002354,
+          "max": 6002387
+        }
+      },
+      "requests": {
+        "playlists": {
+          "median": 3,
+          "min": 3,
+          "max": 3
+        },
+        "init": {
+          "median": 2,
+          "min": 2,
+          "max": 2
+        },
+        "segments": {
+          "median": 95,
+          "min": 95,
+          "max": 95
+        }
+      }
+    },
+    {
+      "label": "Shaka BBB (separate audio, fMP4)",
+      "url": "https://storage.googleapis.com/shaka-demo-assets/bbb-dark-truths-hls/hls.m3u8",
+      "network": "100 Mbps",
+      "seconds": 372.35999999994226,
+      "first": {
+        "median": 750.5999999977648,
+        "min": 740.6000000014901,
+        "max": 1071.4000000022352
+      },
+      "total": {
+        "median": 1372,
+        "min": 1333.199999999255,
+        "max": 1679.6000000014901
+      },
+      "longTasks": {
+        "median": 0,
+        "min": 0,
+        "max": 0
+      },
+      "bytes": {
+        "playlists": {
+          "median": 10988,
+          "min": 10988,
+          "max": 11016
+        },
+        "init": {
+          "median": 2139,
+          "min": 1879,
+          "max": 2143
+        },
+        "segments": {
+          "median": 6002362,
+          "min": 6002353,
+          "max": 6002403
+        }
+      },
+      "requests": {
+        "playlists": {
+          "median": 3,
+          "min": 3,
+          "max": 3
+        },
+        "init": {
+          "median": 2,
+          "min": 2,
+          "max": 2
+        },
+        "segments": {
+          "median": 95,
+          "min": 95,
+          "max": 95
+        }
+      }
+    },
+    {
+      "label": "Shaka BBB (separate audio, fMP4)",
+      "url": "https://storage.googleapis.com/shaka-demo-assets/bbb-dark-truths-hls/hls.m3u8",
+      "network": "20 Mbps",
+      "seconds": 372.35999999994226,
+      "first": {
+        "median": 752.2999999970198,
+        "min": 744.6999999992549,
+        "max": 852.9000000022352
+      },
+      "total": {
+        "median": 3254.5,
+        "min": 3169.39999999851,
+        "max": 3794.599999997765
+      },
+      "longTasks": {
+        "median": 0,
+        "min": 0,
+        "max": 0
+      },
+      "bytes": {
+        "playlists": {
+          "median": 10988,
+          "min": 10988,
+          "max": 11016
+        },
+        "init": {
+          "median": 2133,
+          "min": 1880,
+          "max": 2140
+        },
+        "segments": {
+          "median": 6002372,
+          "min": 6002361,
+          "max": 6002446
+        }
+      },
+      "requests": {
+        "playlists": {
+          "median": 3,
+          "min": 3,
+          "max": 3
+        },
+        "init": {
+          "median": 2,
+          "min": 2,
+          "max": 2
+        },
+        "segments": {
+          "median": 95,
+          "min": 95,
+          "max": 95
+        }
+      }
+    },
+    {
+      "label": "Mux BBB (muxed audio, TS)",
+      "url": "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8",
+      "network": "unlimited",
+      "seconds": 634.1877551020291,
+      "first": {
+        "median": 220.59999999776483,
+        "min": 211.80000000074506,
+        "max": 356.0999999977648
+      },
+      "total": {
+        "median": 1187.699999999255,
+        "min": 1161.1000000014901,
+        "max": 2698.800000000745
+      },
+      "longTasks": {
+        "median": 0,
+        "min": 0,
+        "max": 0
+      },
+      "bytes": {
+        "playlists": {
+          "median": 5142,
+          "min": 5139,
+          "max": 5144
+        },
+        "init": {
+          "median": 0,
+          "min": 0,
+          "max": 0
+        },
+        "segments": {
+          "median": 22452850,
+          "min": 22452774,
+          "max": 22453175
+        }
+      },
+      "requests": {
+        "playlists": {
+          "median": 2,
+          "min": 2,
+          "max": 2
+        },
+        "init": {
+          "median": 0,
+          "min": 0,
+          "max": 0
+        },
+        "segments": {
+          "median": 64,
+          "min": 64,
+          "max": 64
+        }
+      }
+    },
+    {
+      "label": "Mux BBB (muxed audio, TS)",
+      "url": "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8",
+      "network": "100 Mbps",
+      "seconds": 634.1877551020291,
+      "first": {
+        "median": 228.80000000074506,
+        "min": 223.20000000298023,
+        "max": 237.60000000149012
+      },
+      "total": {
+        "median": 2165.800000000745,
+        "min": 2151.800000000745,
+        "max": 2224.699999999255
+      },
+      "longTasks": {
+        "median": 0,
+        "min": 0,
+        "max": 0
+      },
+      "bytes": {
+        "playlists": {
+          "median": 5143,
+          "min": 5139,
+          "max": 5143
+        },
+        "init": {
+          "median": 0,
+          "min": 0,
+          "max": 0
+        },
+        "segments": {
+          "median": 22452964,
+          "min": 22452793,
+          "max": 22453263
+        }
+      },
+      "requests": {
+        "playlists": {
+          "median": 2,
+          "min": 2,
+          "max": 2
+        },
+        "init": {
+          "median": 0,
+          "min": 0,
+          "max": 0
+        },
+        "segments": {
+          "median": 64,
+          "min": 64,
+          "max": 64
+        }
+      }
+    },
+    {
+      "label": "Mux BBB (muxed audio, TS)",
+      "url": "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8",
+      "network": "20 Mbps",
+      "seconds": 634.1877551020291,
+      "first": {
+        "median": 276.5999999977648,
+        "min": 273.20000000298023,
+        "max": 290.19999999925494
+      },
+      "total": {
+        "median": 9347.300000000745,
+        "min": 9335.10000000149,
+        "max": 9409.60000000149
+      },
+      "longTasks": {
+        "median": 0,
+        "min": 0,
+        "max": 0
+      },
+      "bytes": {
+        "playlists": {
+          "median": 5142,
+          "min": 5140,
+          "max": 5163
+        },
+        "init": {
+          "median": 0,
+          "min": 0,
+          "max": 0
+        },
+        "segments": {
+          "median": 22452796,
+          "min": 22452560,
+          "max": 22453023
+        }
+      },
+      "requests": {
+        "playlists": {
+          "median": 2,
+          "min": 2,
+          "max": 2
+        },
+        "init": {
+          "median": 0,
+          "min": 0,
+          "max": 0
+        },
+        "segments": {
+          "median": 64,
+          "min": 64,
+          "max": 64
+        }
+      }
+    },
+    {
+      "label": "Fixture: sine, separate audio, fMP4",
+      "url": "/sine/separate/master.m3u8",
+      "network": "unlimited",
+      "seconds": 6.0199999999999685,
+      "first": {
+        "median": 21.600000001490116,
+        "min": 21.400000002235174,
+        "max": 23.399999998509884
+      },
+      "total": {
+        "median": 32.900000002235174,
+        "min": 32.80000000074506,
+        "max": 35.30000000074506
+      },
+      "longTasks": {
+        "median": 0,
+        "min": 0,
+        "max": 0
+      },
+      "bytes": {
+        "playlists": {
+          "median": 1055,
+          "min": 1055,
+          "max": 1055
+        },
+        "init": {
+          "median": 1621,
+          "min": 1621,
+          "max": 1621
+        },
+        "segments": {
+          "median": 107942,
+          "min": 107942,
+          "max": 107942
+        }
+      },
+      "requests": {
+        "playlists": {
+          "median": 3,
+          "min": 3,
+          "max": 3
+        },
+        "init": {
+          "median": 2,
+          "min": 2,
+          "max": 2
+        },
+        "segments": {
+          "median": 5,
+          "min": 5,
+          "max": 5
+        }
+      }
+    },
+    {
+      "label": "Fixture: sine, separate audio, fMP4",
+      "url": "/sine/separate/master.m3u8",
+      "network": "100 Mbps",
+      "seconds": 6.0199999999999685,
+      "first": {
+        "median": 25.100000001490116,
+        "min": 23.800000000745058,
+        "max": 27
+      },
+      "total": {
+        "median": 41.80000000074506,
+        "min": 39.70000000298023,
+        "max": 44
+      },
+      "longTasks": {
+        "median": 0,
+        "min": 0,
+        "max": 0
+      },
+      "bytes": {
+        "playlists": {
+          "median": 1055,
+          "min": 1055,
+          "max": 1055
+        },
+        "init": {
+          "median": 1621,
+          "min": 1621,
+          "max": 1621
+        },
+        "segments": {
+          "median": 107942,
+          "min": 107942,
+          "max": 107942
+        }
+      },
+      "requests": {
+        "playlists": {
+          "median": 3,
+          "min": 3,
+          "max": 3
+        },
+        "init": {
+          "median": 2,
+          "min": 2,
+          "max": 2
+        },
+        "segments": {
+          "median": 5,
+          "min": 5,
+          "max": 5
+        }
+      }
+    },
+    {
+      "label": "Fixture: sine, separate audio, fMP4",
+      "url": "/sine/separate/master.m3u8",
+      "network": "20 Mbps",
+      "seconds": 6.0199999999999685,
+      "first": {
+        "median": 38.100000001490116,
+        "min": 35.69999999925494,
+        "max": 40.20000000298023
+      },
+      "total": {
+        "median": 76.69999999925494,
+        "min": 72.39999999850988,
+        "max": 78.40000000223517
+      },
+      "longTasks": {
+        "median": 0,
+        "min": 0,
+        "max": 0
+      },
+      "bytes": {
+        "playlists": {
+          "median": 1055,
+          "min": 1055,
+          "max": 1055
+        },
+        "init": {
+          "median": 1621,
+          "min": 1621,
+          "max": 1621
+        },
+        "segments": {
+          "median": 107942,
+          "min": 107942,
+          "max": 107942
+        }
+      },
+      "requests": {
+        "playlists": {
+          "median": 3,
+          "min": 3,
+          "max": 3
+        },
+        "init": {
+          "median": 2,
+          "min": 2,
+          "max": 2
+        },
+        "segments": {
+          "median": 5,
+          "min": 5,
+          "max": 5
+        }
+      }
+    },
+    {
+      "label": "Fixture: sine, muxed, TS",
+      "url": "/sine/muxed/master.m3u8",
+      "network": "unlimited",
+      "seconds": 6.0199999999999685,
+      "first": {
+        "median": 21.300000000745058,
+        "min": 20,
+        "max": 21.599999997764826
+      },
+      "total": {
+        "median": 33.19999999925494,
+        "min": 31.399999998509884,
+        "max": 34.099999997764826
+      },
+      "longTasks": {
+        "median": 0,
+        "min": 0,
+        "max": 0
+      },
+      "bytes": {
+        "playlists": {
+          "median": 598,
+          "min": 598,
+          "max": 598
+        },
+        "init": {
+          "median": 0,
+          "min": 0,
+          "max": 0
+        },
+        "segments": {
+          "median": 107724,
+          "min": 107724,
+          "max": 107724
+        }
+      },
+      "requests": {
+        "playlists": {
+          "median": 2,
+          "min": 2,
+          "max": 2
+        },
+        "init": {
+          "median": 0,
+          "min": 0,
+          "max": 0
+        },
+        "segments": {
+          "median": 3,
+          "min": 3,
+          "max": 3
+        }
+      }
+    },
+    {
+      "label": "Fixture: sine, muxed, TS",
+      "url": "/sine/muxed/master.m3u8",
+      "network": "100 Mbps",
+      "seconds": 6.0199999999999685,
+      "first": {
+        "median": 24.300000000745058,
+        "min": 21.899999998509884,
+        "max": 28.800000000745058
+      },
+      "total": {
+        "median": 41.30000000074506,
+        "min": 38.80000000074506,
+        "max": 46.5
+      },
+      "longTasks": {
+        "median": 0,
+        "min": 0,
+        "max": 0
+      },
+      "bytes": {
+        "playlists": {
+          "median": 598,
+          "min": 598,
+          "max": 598
+        },
+        "init": {
+          "median": 0,
+          "min": 0,
+          "max": 0
+        },
+        "segments": {
+          "median": 107724,
+          "min": 107724,
+          "max": 107724
+        }
+      },
+      "requests": {
+        "playlists": {
+          "median": 2,
+          "min": 2,
+          "max": 2
+        },
+        "init": {
+          "median": 0,
+          "min": 0,
+          "max": 0
+        },
+        "segments": {
+          "median": 3,
+          "min": 3,
+          "max": 3
+        }
+      }
+    },
+    {
+      "label": "Fixture: sine, muxed, TS",
+      "url": "/sine/muxed/master.m3u8",
+      "network": "20 Mbps",
+      "seconds": 6.0199999999999685,
+      "first": {
+        "median": 35.5,
+        "min": 33.30000000074506,
+        "max": 37.600000001490116
+      },
+      "total": {
+        "median": 77.69999999925494,
+        "min": 74.40000000223517,
+        "max": 79.80000000074506
+      },
+      "longTasks": {
+        "median": 0,
+        "min": 0,
+        "max": 0
+      },
+      "bytes": {
+        "playlists": {
+          "median": 598,
+          "min": 598,
+          "max": 598
+        },
+        "init": {
+          "median": 0,
+          "min": 0,
+          "max": 0
+        },
+        "segments": {
+          "median": 107724,
+          "min": 107724,
+          "max": 107724
+        }
+      },
+      "requests": {
+        "playlists": {
+          "median": 2,
+          "min": 2,
+          "max": 2
+        },
+        "init": {
+          "median": 0,
+          "min": 0,
+          "max": 0
+        },
+        "segments": {
+          "median": 3,
+          "min": 3,
+          "max": 3
+        }
+      }
+    }
+  ],
+  "thumbnails": [
+    {
+      "label": "Shaka BBB (separate audio, fMP4)",
+      "url": "https://storage.googleapis.com/shaka-demo-assets/bbb-dark-truths-hls/hls.m3u8",
+      "network": "unlimited",
+      "frames": 94,
+      "first": {
+        "median": 1432,
+        "min": 779.3999999985099,
+        "max": 1654.800000000745
+      },
+      "total": {
+        "median": 10535.199999999255,
+        "min": 973,
+        "max": 11046.60000000149
+      },
+      "longTasks": {
+        "median": 0,
+        "min": 0,
+        "max": 0
+      },
+      "bytes": {
+        "playlists": {
+          "median": 6614,
+          "min": 6614,
+          "max": 6646
+        },
+        "init": {
+          "median": 1111,
+          "min": 1110,
+          "max": 1117
+        },
+        "segments": {
+          "median": 3962970,
+          "min": 3962964,
+          "max": 3963179
+        }
+      },
+      "requests": {
+        "playlists": {
+          "median": 2,
+          "min": 2,
+          "max": 2
+        },
+        "init": {
+          "median": 1,
+          "min": 1,
+          "max": 1
+        },
+        "segments": {
+          "median": 94,
+          "min": 94,
+          "max": 94
+        }
+      }
+    },
+    {
+      "label": "Shaka BBB (separate audio, fMP4)",
+      "url": "https://storage.googleapis.com/shaka-demo-assets/bbb-dark-truths-hls/hls.m3u8",
+      "network": "100 Mbps",
+      "frames": 94,
+      "first": {
+        "median": 792,
+        "min": 765,
+        "max": 871.5999999977648
+      },
+      "total": {
+        "median": 1160.8999999985099,
+        "min": 1103.9000000022352,
+        "max": 1220.5999999977648
+      },
+      "longTasks": {
+        "median": 0,
+        "min": 0,
+        "max": 0
+      },
+      "bytes": {
+        "playlists": {
+          "median": 6614,
+          "min": 6614,
+          "max": 6646
+        },
+        "init": {
+          "median": 1112,
+          "min": 1112,
+          "max": 1117
+        },
+        "segments": {
+          "median": 3962978,
+          "min": 3962974,
+          "max": 3962989
+        }
+      },
+      "requests": {
+        "playlists": {
+          "median": 2,
+          "min": 2,
+          "max": 2
+        },
+        "init": {
+          "median": 1,
+          "min": 1,
+          "max": 1
+        },
+        "segments": {
+          "median": 94,
+          "min": 94,
+          "max": 94
+        }
+      }
+    },
+    {
+      "label": "Shaka BBB (separate audio, fMP4)",
+      "url": "https://storage.googleapis.com/shaka-demo-assets/bbb-dark-truths-hls/hls.m3u8",
+      "network": "20 Mbps",
+      "frames": 94,
+      "first": {
+        "median": 871.4000000022352,
+        "min": 865.8000000007451,
+        "max": 925.8999999985099
+      },
+      "total": {
+        "median": 2433,
+        "min": 2399.300000000745,
+        "max": 2490.89999999851
+      },
+      "longTasks": {
+        "median": 0,
+        "min": 0,
+        "max": 0
+      },
+      "bytes": {
+        "playlists": {
+          "median": 6614,
+          "min": 6614,
+          "max": 6618
+        },
+        "init": {
+          "median": 1111,
+          "min": 1109,
+          "max": 1111
+        },
+        "segments": {
+          "median": 3962986,
+          "min": 3962979,
+          "max": 3963005
+        }
+      },
+      "requests": {
+        "playlists": {
+          "median": 2,
+          "min": 2,
+          "max": 2
+        },
+        "init": {
+          "median": 1,
+          "min": 1,
+          "max": 1
+        },
+        "segments": {
+          "median": 94,
+          "min": 94,
+          "max": 94
+        }
+      }
+    },
+    {
+      "label": "Mux BBB (muxed audio, TS)",
+      "url": "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8",
+      "network": "unlimited",
+      "frames": 64,
+      "first": {
+        "median": 312.19999999925494,
+        "min": 299.19999999925494,
+        "max": 331.4000000022352
+      },
+      "total": {
+        "median": 720.9000000022352,
+        "min": 711.9000000022352,
+        "max": 901.2000000029802
+      },
+      "longTasks": {
+        "median": 0,
+        "min": 0,
+        "max": 0
+      },
+      "bytes": {
+        "playlists": {
+          "median": 5144,
+          "min": 5144,
+          "max": 5168
+        },
+        "init": {
+          "median": 0,
+          "min": 0,
+          "max": 0
+        },
+        "segments": {
+          "median": 22452981,
+          "min": 22452633,
+          "max": 22453487
+        }
+      },
+      "requests": {
+        "playlists": {
+          "median": 2,
+          "min": 2,
+          "max": 2
+        },
+        "init": {
+          "median": 0,
+          "min": 0,
+          "max": 0
+        },
+        "segments": {
+          "median": 64,
+          "min": 64,
+          "max": 64
+        }
+      }
+    },
+    {
+      "label": "Mux BBB (muxed audio, TS)",
+      "url": "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8",
+      "network": "100 Mbps",
+      "frames": 64,
+      "first": {
+        "median": 406.80000000074506,
+        "min": 386,
+        "max": 414.69999999925494
+      },
+      "total": {
+        "median": 2140.599999997765,
+        "min": 2107.7999999970198,
+        "max": 2161.400000002235
+      },
+      "longTasks": {
+        "median": 0,
+        "min": 0,
+        "max": 0
+      },
+      "bytes": {
+        "playlists": {
+          "median": 5143,
+          "min": 5139,
+          "max": 5143
+        },
+        "init": {
+          "median": 0,
+          "min": 0,
+          "max": 0
+        },
+        "segments": {
+          "median": 22453031,
+          "min": 22452906,
+          "max": 22453222
+        }
+      },
+      "requests": {
+        "playlists": {
+          "median": 2,
+          "min": 2,
+          "max": 2
+        },
+        "init": {
+          "median": 0,
+          "min": 0,
+          "max": 0
+        },
+        "segments": {
+          "median": 64,
+          "min": 64,
+          "max": 64
+        }
+      }
+    },
+    {
+      "label": "Mux BBB (muxed audio, TS)",
+      "url": "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8",
+      "network": "20 Mbps",
+      "frames": 64,
+      "first": {
+        "median": 1016,
+        "min": 1011.1000000014901,
+        "max": 1016.4000000022352
+      },
+      "total": {
+        "median": 9256.60000000149,
+        "min": 9251.900000002235,
+        "max": 9259.599999997765
+      },
+      "longTasks": {
+        "median": 0,
+        "min": 0,
+        "max": 0
+      },
+      "bytes": {
+        "playlists": {
+          "median": 5144,
+          "min": 5143,
+          "max": 5163
+        },
+        "init": {
+          "median": 0,
+          "min": 0,
+          "max": 0
+        },
+        "segments": {
+          "median": 22452925,
+          "min": 22452760,
+          "max": 22453163
+        }
+      },
+      "requests": {
+        "playlists": {
+          "median": 2,
+          "min": 2,
+          "max": 2
+        },
+        "init": {
+          "median": 0,
+          "min": 0,
+          "max": 0
+        },
+        "segments": {
+          "median": 64,
+          "min": 64,
+          "max": 64
+        }
+      }
+    },
+    {
+      "label": "Fixture: sine, separate audio, fMP4",
+      "url": "/sine/separate/master.m3u8",
+      "network": "unlimited",
+      "frames": 3,
+      "first": {
+        "median": 23.199999999254942,
+        "min": 22.899999998509884,
+        "max": 23.800000000745058
+      },
+      "total": {
+        "median": 24.300000000745058,
+        "min": 24,
+        "max": 24.800000000745058
+      },
+      "longTasks": {
+        "median": 0,
+        "min": 0,
+        "max": 0
+      },
+      "bytes": {
+        "playlists": {
+          "median": 814,
+          "min": 814,
+          "max": 814
+        },
+        "init": {
+          "median": 845,
+          "min": 845,
+          "max": 845
+        },
+        "segments": {
+          "median": 36035,
+          "min": 36035,
+          "max": 36035
+        }
+      },
+      "requests": {
+        "playlists": {
+          "median": 2,
+          "min": 2,
+          "max": 2
+        },
+        "init": {
+          "median": 1,
+          "min": 1,
+          "max": 1
+        },
+        "segments": {
+          "median": 3,
+          "min": 3,
+          "max": 3
+        }
+      }
+    },
+    {
+      "label": "Fixture: sine, separate audio, fMP4",
+      "url": "/sine/separate/master.m3u8",
+      "network": "100 Mbps",
+      "frames": 3,
+      "first": {
+        "median": 28,
+        "min": 27.199999999254942,
+        "max": 35.399999998509884
+      },
+      "total": {
+        "median": 29.099999997764826,
+        "min": 28.099999997764826,
+        "max": 36.5
+      },
+      "longTasks": {
+        "median": 0,
+        "min": 0,
+        "max": 0
+      },
+      "bytes": {
+        "playlists": {
+          "median": 814,
+          "min": 814,
+          "max": 814
+        },
+        "init": {
+          "median": 845,
+          "min": 845,
+          "max": 845
+        },
+        "segments": {
+          "median": 36035,
+          "min": 36035,
+          "max": 36035
+        }
+      },
+      "requests": {
+        "playlists": {
+          "median": 2,
+          "min": 2,
+          "max": 2
+        },
+        "init": {
+          "median": 1,
+          "min": 1,
+          "max": 1
+        },
+        "segments": {
+          "median": 3,
+          "min": 3,
+          "max": 3
+        }
+      }
+    },
+    {
+      "label": "Fixture: sine, separate audio, fMP4",
+      "url": "/sine/separate/master.m3u8",
+      "network": "20 Mbps",
+      "frames": 3,
+      "first": {
+        "median": 43.80000000074506,
+        "min": 39.20000000298023,
+        "max": 45.20000000298023
+      },
+      "total": {
+        "median": 45,
+        "min": 40.30000000074506,
+        "max": 46.400000002235174
+      },
+      "longTasks": {
+        "median": 0,
+        "min": 0,
+        "max": 0
+      },
+      "bytes": {
+        "playlists": {
+          "median": 814,
+          "min": 814,
+          "max": 814
+        },
+        "init": {
+          "median": 845,
+          "min": 845,
+          "max": 845
+        },
+        "segments": {
+          "median": 36035,
+          "min": 36035,
+          "max": 36035
+        }
+      },
+      "requests": {
+        "playlists": {
+          "median": 2,
+          "min": 2,
+          "max": 2
+        },
+        "init": {
+          "median": 1,
+          "min": 1,
+          "max": 1
+        },
+        "segments": {
+          "median": 3,
+          "min": 3,
+          "max": 3
+        }
+      }
+    },
+    {
+      "label": "Fixture: sine, muxed, TS",
+      "url": "/sine/muxed/master.m3u8",
+      "network": "unlimited",
+      "frames": 3,
+      "first": {
+        "median": 23.300000000745058,
+        "min": 22.600000001490116,
+        "max": 24.300000000745058
+      },
+      "total": {
+        "median": 24.600000001490116,
+        "min": 24,
+        "max": 25.600000001490116
+      },
+      "longTasks": {
+        "median": 0,
+        "min": 0,
+        "max": 0
+      },
+      "bytes": {
+        "playlists": {
+          "median": 598,
+          "min": 598,
+          "max": 598
+        },
+        "init": {
+          "median": 0,
+          "min": 0,
+          "max": 0
+        },
+        "segments": {
+          "median": 107724,
+          "min": 107724,
+          "max": 107724
+        }
+      },
+      "requests": {
+        "playlists": {
+          "median": 2,
+          "min": 2,
+          "max": 2
+        },
+        "init": {
+          "median": 0,
+          "min": 0,
+          "max": 0
+        },
+        "segments": {
+          "median": 3,
+          "min": 3,
+          "max": 3
+        }
+      }
+    },
+    {
+      "label": "Fixture: sine, muxed, TS",
+      "url": "/sine/muxed/master.m3u8",
+      "network": "100 Mbps",
+      "frames": 3,
+      "first": {
+        "median": 33,
+        "min": 30.699999999254942,
+        "max": 36.70000000298023
+      },
+      "total": {
+        "median": 34.70000000298023,
+        "min": 32,
+        "max": 38.400000002235174
+      },
+      "longTasks": {
+        "median": 0,
+        "min": 0,
+        "max": 0
+      },
+      "bytes": {
+        "playlists": {
+          "median": 598,
+          "min": 598,
+          "max": 598
+        },
+        "init": {
+          "median": 0,
+          "min": 0,
+          "max": 0
+        },
+        "segments": {
+          "median": 107724,
+          "min": 107724,
+          "max": 107724
+        }
+      },
+      "requests": {
+        "playlists": {
+          "median": 2,
+          "min": 2,
+          "max": 2
+        },
+        "init": {
+          "median": 0,
+          "min": 0,
+          "max": 0
+        },
+        "segments": {
+          "median": 3,
+          "min": 3,
+          "max": 3
+        }
+      }
+    },
+    {
+      "label": "Fixture: sine, muxed, TS",
+      "url": "/sine/muxed/master.m3u8",
+      "network": "20 Mbps",
+      "frames": 3,
+      "first": {
+        "median": 70.80000000074506,
+        "min": 65.39999999850988,
+        "max": 71.30000000074506
+      },
+      "total": {
+        "median": 72.19999999925494,
+        "min": 66.59999999776483,
+        "max": 72.89999999850988
+      },
+      "longTasks": {
+        "median": 0,
+        "min": 0,
+        "max": 0
+      },
+      "bytes": {
+        "playlists": {
+          "median": 598,
+          "min": 598,
+          "max": 598
+        },
+        "init": {
+          "median": 0,
+          "min": 0,
+          "max": 0
+        },
+        "segments": {
+          "median": 107724,
+          "min": 107724,
+          "max": 107724
+        }
+      },
+      "requests": {
+        "playlists": {
+          "median": 2,
+          "min": 2,
+          "max": 2
+        },
+        "init": {
+          "median": 0,
+          "min": 0,
+          "max": 0
+        },
+        "segments": {
+          "median": 3,
+          "min": 3,
+          "max": 3
+        }
+      }
+    }
+  ],
+  "backend": [
+    {
+      "label": "Shaka BBB (separate audio, fMP4)",
+      "total": {
+        "median": 2226.213333000007,
+        "min": 2078.842875000002,
+        "max": 2616.7752080000064
+      },
+      "bytes": {
+        "playlists": 8611,
+        "init": 1645,
+        "segments": 6042289
+      },
+      "requests": {
+        "playlists": 2,
+        "init": 2,
+        "segments": 96
+      },
+      "difference": {
+        "values": [
+          74472,
+          74472
+        ],
+        "max": 1.49249267578125,
+        "mean": 0.5281806035183544
+      }
+    },
+    {
+      "label": "Mux BBB (muxed audio, TS)",
+      "total": {
+        "median": 3190.1269589999574,
+        "min": 3135.0996670000022,
+        "max": 3214.7372500000056
+      },
+      "bytes": {
+        "playlists": 7218,
+        "init": 0,
+        "segments": 23107080
+      },
+      "requests": {
+        "playlists": 2,
+        "init": 0,
+        "segments": 66
+      },
+      "difference": {
+        "values": [
+          116532,
+          116532
+        ],
+        "max": 1.4944953918457031,
+        "mean": 0.541677786120996
+      }
+    },
+    {
+      "label": "Fixture: sine, separate audio, fMP4",
+      "total": {
+        "median": 57.56812499999069,
+        "min": 56.383250000013504,
+        "max": 61.089999999967404
+      },
+      "bytes": {
+        "playlists": 457,
+        "init": 1621,
+        "segments": 120715
+      },
+      "requests": {
+        "playlists": 2,
+        "init": 2,
+        "segments": 6
+      },
+      "difference": {
+        "values": [
+          1204,
+          1204
+        ],
+        "max": 1.2783203125,
+        "mean": 0.5060810963576814
+      }
+    },
+    {
+      "label": "Fixture: sine, muxed, TS",
+      "total": {
+        "median": 56.25716600002488,
+        "min": 55.92412500001956,
+        "max": 57.22524999995949
+      },
+      "bytes": {
+        "playlists": 370,
+        "init": 0,
+        "segments": 177660
+      },
+      "requests": {
+        "playlists": 2,
+        "init": 0,
+        "segments": 5
+      },
+      "difference": {
+        "values": [
+          1204,
+          1204
+        ],
+        "max": 1.1845703125,
+        "mean": 0.5079102373598422
+      }
+    }
+  ]
+}
