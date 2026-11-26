@@ -28,6 +28,8 @@ src/                 the library
       decode.ts      openVideo(url, ahead): the cheapest video's duration and segment starts, read from its playlists; then frames(times, width): its frames at or before those times, as ImageBitmaps
       decode.browser.test.ts
       types.ts       Thumbnail
+    idb/
+      request.ts     request(database, store, mode, call): one IndexedDB request, the database opened for it (created with its one store) and closed after
   waveform/
     data/            what `scrubline` exports that only computes and draws nothing; tested in Node, `peaks()` in Chromium
       peaks.ts       peaks(url, samplesPerPeak): min/max pairs as audiowaveform makes them, in batches with the sample rate
