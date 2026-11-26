@@ -21,9 +21,7 @@ let media: HTMLVideoElement;
 
 beforeEach(async () => {
   // Nothing cached from an earlier test.
-  for (const { name } of await indexedDB.databases()) {
-    await new Promise((resolve) => (indexedDB.deleteDatabase(name!).onsuccess = resolve));
-  }
+  await new Promise((resolve) => (indexedDB.deleteDatabase('scrubline').onsuccess = resolve));
   document.body.innerHTML = '<video></video><div style="width: 640px"></div>';
   media = document.querySelector('video')!;
   media.currentTime = 3;

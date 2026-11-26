@@ -2,9 +2,9 @@ import { asc, CanvasSink, HLS_FORMATS, Input } from 'mediabunny';
 import { prefetchingSource } from '../hls/prefetch';
 import type { Thumbnail } from './types';
 
-// Reads the cheapest video's duration and segment starts from its playlists; `frames` decodes the frame at or before each time, `width` wide, fetching `ahead` segments ahead (4 unless given).
+// Reads the cheapest video's duration, segment starts and version (the playlists' text for a VOD) from its playlists; `frames` decodes the frame at or before each time, `width` wide, fetching `ahead` segments ahead (4 unless given).
 export async function openVideo(url: string, ahead?: number) {
-  const { source, starts } = prefetchingSource(url, ahead);
+  const { source, version, starts } = prefetchingSource(url, ahead);
   const input = new Input({ source, formats: HLS_FORMATS });
   try {
     const track = await input.getPrimaryVideoTrack({ sortBy: async (track) => asc(await track.getBitrate()) });
@@ -19,6 +19,7 @@ export async function openVideo(url: string, ahead?: number) {
     return {
       duration,
       starts: starts(),
+      version: version(),
       async *frames(times: number[], width?: number): AsyncGenerator<Thumbnail> {
         try {
           for await (const canvas of new CanvasSink(track, { width }).canvasesAtTimestamps(times)) {
@@ -30,6 +31,7 @@ export async function openVideo(url: string, ahead?: number) {
           input.dispose();
         }
       },
+      close: () => input.dispose(),
     };
   } catch (error) {
     input.dispose();

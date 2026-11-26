@@ -15,7 +15,9 @@ const missing = '/missing/master.m3u8';
 
 let container: HTMLElement;
 
-beforeEach(() => {
+beforeEach(async () => {
+  // Nothing cached from an earlier test.
+  await new Promise((resolve) => (indexedDB.deleteDatabase('scrubline-strips').onsuccess = resolve));
   document.body.innerHTML = '<div style="width: 400px"></div>';
   container = document.querySelector('div')!;
 });
@@ -110,4 +112,70 @@ test('fetches only the segments its frames are in', async () => {
     '/sine/muxed/90p/s1.ts',
     '/sine/muxed/master.m3u8',
   ]);
+});
+
+test.each(['separate', 'muxed'])('draws a %s stream it drew before from its playlists alone', async (fixture) => {
+  const stream = `/sine/${fixture}/master.m3u8`;
+  const first = createThumbnails({ container, url: stream });
+  await new Promise((resolve) => first.addEventListener('load', resolve));
+  // Round-trips Playwright so the first draw's last request event lands before recordFetches clears it.
+  await expect.element(page.elementLocator(container)).toMatchScreenshot('thumbnails');
+  first.destroy();
+
+  await commands.recordFetches();
+  await new Promise((resolve) => createThumbnails({ container, url: stream }).addEventListener('load', resolve));
+
+  // Same before recordedFetches: every request event before load has landed by the time it reads.
+  await expect.element(page.elementLocator(container)).toMatchScreenshot('thumbnails');
+  const fetched = (await commands.recordedFetches()).filter((path) => path.startsWith(`/sine/${fixture}/`));
+  expect(fetched.sort()).toEqual([`/sine/${fixture}/90p/playlist.m3u8`, `/sine/${fixture}/master.m3u8`]);
+});
+
+test('decodes a stream again when its playlists changed', async () => {
+  container.style.width = '480px';
+  const muxed = '/sine/muxed/master.m3u8';
+  const first = createThumbnails({ container, url: muxed });
+  await new Promise((resolve) => first.addEventListener('load', resolve));
+  first.destroy();
+  const realFetch = window.fetch;
+  onTestFinished(() => {
+    window.fetch = realFetch;
+  });
+  window.fetch = async (input, init) => {
+    const response = await realFetch(input, init);
+    if (!response.url.endsWith(muxed)) {
+      return response;
+    }
+    const changed = new Response(`${await response.text()}\n# changed\n`);
+    // prefetch.ts resolves the playlist's URIs against it, and a new Response has none.
+    return Object.defineProperty(changed, 'url', { value: response.url });
+  };
+
+  await commands.recordFetches();
+  await new Promise((resolve) => createThumbnails({ container, url: muxed }).addEventListener('load', resolve));
+
+  expect((await commands.recordedFetches()).some((path) => path.endsWith('.ts'))).toBe(true);
+});
+
+test('decodes a stream again at another width', async () => {
+  const muxed = '/sine/muxed/master.m3u8';
+  const first = createThumbnails({ container, url: muxed });
+  await new Promise((resolve) => first.addEventListener('load', resolve));
+  first.destroy();
+  container.style.width = '640px';
+
+  await commands.recordFetches();
+  await new Promise((resolve) => createThumbnails({ container, url: muxed }).addEventListener('load', resolve));
+
+  expect((await commands.recordedFetches()).some((path) => path.endsWith('.ts'))).toBe(true);
+});
+
+test('draws as if nothing were cached when IndexedDB fails', async () => {
+  // A newer version of its database than the strip opens, so each of its requests fails.
+  const open = indexedDB.open('scrubline-strips', 2);
+  await new Promise((resolve) => (open.onsuccess = resolve));
+  open.result.close();
+
+  await new Promise((resolve) => createThumbnails({ container, url }).addEventListener('load', resolve));
+  await expect.element(page.elementLocator(container)).toMatchScreenshot('thumbnails');
 });

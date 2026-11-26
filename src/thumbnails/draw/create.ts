@@ -2,13 +2,15 @@ import { openVideo } from '../../core/video/decode';
 import { dispatchError } from '../../waveform/draw/create';
 import { times } from '../data/times';
 import type { Thumbnails, ThumbnailsOptions } from '../types';
+import { readStrip, writeStrip } from './cache';
 
 // The width of YouTube's storyboard frames.
 const WIDTH = 160;
 
 /**
  * Draws a strip of the stream's frames on a canvas appended to `container`: as many 160 px wide
- * frames as its width takes, side by side, each showing the moment at its left edge.
+ * frames as its width takes, side by side, each showing the moment at its left edge. A VOD drawn
+ * before at the same width is drawn again from IndexedDB, after fetching only its playlists.
  */
 export function createThumbnails({ container, url }: ThumbnailsOptions): Thumbnails {
   // By the page's <base>, as the waveform resolves it; openVideo alone would go by the page's address.
@@ -30,21 +32,47 @@ export function createThumbnails({ container, url }: ThumbnailsOptions): Thumbna
 
   async function draw(): Promise<void> {
     try {
-      let x = 0;
       // Nothing ahead: the frames are segments apart, so what's fetched ahead mostly holds none of them.
       const video = await openVideo(href, 0);
-      const at = times(video.starts, video.duration, (video.duration * WIDTH) / canvas.width);
-      for await (const { image } of video.frames(at, WIDTH)) {
-        // Leaving the loop ends the decode.
+      const key = `${canvas.width} ${href}`;
+      // Storage can be blocked or full, and then the strip is drawn as if nothing were cached.
+      const cached = !stopped && video.version && (await readStrip(key, video.version).catch(() => undefined));
+      if (stopped) {
+        video.close();
+        return;
+      }
+      if (cached) {
+        video.close();
+        const image = await createImageBitmap(cached);
         if (stopped) {
+          image.close();
           return;
         }
-        if (x === 0) {
-          canvas.height = image.height;
-        }
-        context.drawImage(image, x, 0);
+        canvas.height = image.height;
+        context.drawImage(image, 0, 0);
         image.close();
-        x += WIDTH;
+      } else {
+        let x = 0;
+        const at = times(video.starts, video.duration, (video.duration * WIDTH) / canvas.width);
+        for await (const { image } of video.frames(at, WIDTH)) {
+          // Leaving the loop ends the decode.
+          if (stopped) {
+            return;
+          }
+          if (x === 0) {
+            canvas.height = image.height;
+          }
+          context.drawImage(image, x, 0);
+          image.close();
+          x += WIDTH;
+        }
+        // Before load, so a strip started on load finds it in the cache.
+        if (!stopped && video.version) {
+          const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve));
+          if (blob && !stopped) {
+            await writeStrip(key, video.version, blob).catch(() => {});
+          }
+        }
       }
       if (!stopped) {
         strip.dispatchEvent(new Event('load'));
