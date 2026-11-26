@@ -172,11 +172,13 @@ playground/
     waveform/
       attach.ts          createWaveform from scrubline under the player, following its playback, with a select of appearance presets,
                          a checkbox for the worker from scrubline/worker and a button that clears the cache, to time both ways
+    thumbnails/
+      attach.ts          createThumbnails from scrubline under the waveform, as wide as the player, with the time it took to draw
 ```
 
 ### Rules
 
-A feature is one panel. Its `attach.ts` exports `attachX(url, root)`, plus the `<video>` if the panel follows playback, as the waveform does. That function builds the panel's DOM and keeps its state in a closure. A setting that should outlast a new URL, like the waveform's "Decode in a worker", is the exception: it sits at module level, with a comment that says why. Loading a new URL destroys the old `Hls`, clears `#panels` and attaches everything again, so there's no reset code. A panel that keeps working after it's drawn returns something `main.ts` can destroy on the next load, the way the waveform returns a function that destroys its `Waveform`.
+A feature is one panel. Its `attach.ts` exports `attachX(url, root)`, plus the `<video>` if the panel follows playback, as the waveform does, or lines up under the player, as the thumbnails do. That function builds the panel's DOM and keeps its state in a closure. A setting that should outlast a new URL, like the waveform's "Decode in a worker", is the exception: it sits at module level, with a comment that says why. Loading a new URL destroys the old `Hls`, clears `#panels` and attaches everything again, so there's no reset code. A panel that keeps working after it's drawn returns something `main.ts` can destroy on the next load, the way the waveform returns a function that destroys its `Waveform`.
 
 A feature only gets the folders it needs: `components/` for DOM, `utils/` for plain logic, `types.ts` for its types.
 
@@ -184,6 +186,6 @@ Imports go one way: shared (`scrubline`, `streams.json`, and `components/` or `l
 
 No barrel `index.ts` files. Import the file itself.
 
-Want a new panel, say thumbnails? Add `features/thumbnails/` and one `attachThumbnails(url, panels)` line in `app/main.ts`.
+Want a new panel? Add `features/<name>/` and one `attach<Name>(url, panels)` line in `app/main.ts`.
 
 These rules aren't enforced by a linter yet, only by review.
