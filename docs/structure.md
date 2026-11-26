@@ -26,7 +26,7 @@ src/                 the library
       prefetch.ts    the source decode.ts reads through: fetches a VOD's segments 4 ahead (or as many as asked), from the second on, and keeps the playlists it read and the segment starts
       input.ts       hlsInput(source): the Input every decode.ts opens, on the stream's own clock from 0 even when its playlists carry a date
     video/
-      decode.ts      openVideo(url, ahead): the cheapest video's duration and segment starts, read from its playlists; then frames(times, width): its frames at or before those times, as ImageBitmaps, with the playlists as the version of a VOD
+      decode.ts      openVideo(url, ahead): the cheapest full video's (not an I-frame playlist) duration and segment starts, read from its playlists; then frames(times, width): its frames at or before those times, as ImageBitmaps, with the playlists as the version of a VOD
       decode.browser.test.ts
       types.ts       Thumbnail
     idb/

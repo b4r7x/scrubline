@@ -37,6 +37,30 @@ function dated(): void {
   };
 }
 
+// The muxed master also lists a cheaper I-frame playlist, its ranges past each segment's tables, as Apple's are.
+function withIFrames(): void {
+  const realFetch = window.fetch;
+  onTestFinished(() => {
+    window.fetch = realFetch;
+  });
+  window.fetch = async (input, init) => {
+    const response = await realFetch(input, init);
+    const { pathname } = new URL(response.url);
+    let text: string | undefined;
+    if (pathname === '/sine/muxed/master.m3u8') {
+      text = `${await response.text()}\n#EXT-X-I-FRAME-STREAM-INF:BANDWIDTH=20000,RESOLUTION=160x90,CODECS="avc1.64000b",URI="90p/iframes.m3u8"\n`;
+    } else if (pathname === '/sine/muxed/90p/iframes.m3u8') {
+      const segments = ['s0.ts', 's1.ts', 's2.ts'].map((name) => `#EXTINF:2.000000,\n#EXT-X-BYTERANGE:18800@564\n${name}`);
+      text = ['#EXTM3U', '#EXT-X-VERSION:4', '#EXT-X-TARGETDURATION:2', '#EXT-X-PLAYLIST-TYPE:VOD', '#EXT-X-I-FRAMES-ONLY', ...segments, '#EXT-X-ENDLIST', ''].join('\n');
+    }
+    if (text === undefined) {
+      return response;
+    }
+    // prefetch.ts resolves the playlist's URIs against it, and a new Response has none.
+    return Object.defineProperty(new Response(text), 'url', { value: response.url });
+  };
+}
+
 for (const [fixture, expected] of [
   ['separate', ['master.m3u8', '90p/playlist.m3u8', '90p/init_3.mp4', '90p/s0.m4s', '90p/s1.m4s', '90p/s2.m4s']],
   ['muxed', ['master.m3u8', '90p/playlist.m3u8', '90p/s0.ts', '90p/s1.ts', '90p/s2.ts']],
@@ -87,6 +111,16 @@ test("opens a relative url by the page's <base>", async () => {
 
   expect(video.starts).toEqual([0, 2, 4]);
   video.close();
+});
+
+test('takes the frames from the cheapest full video when a cheaper I-frame playlist is listed', async () => {
+  withIFrames();
+  const start = performance.now();
+  const video = await openVideo('/sine/muxed/master.m3u8');
+  const frames = await collect(video.frames(video.starts));
+
+  expect(frames.map((frame) => frame.time)).toEqual([0, 2, 4]);
+  expect(fetched(start)).not.toContain('/sine/muxed/90p/iframes.m3u8');
 });
 
 test('takes the frame at or before each time asked, at the width asked', async () => {
