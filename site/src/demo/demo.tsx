@@ -5,6 +5,8 @@ import { Stream } from './stream';
 
 export function Demo() {
   const [src, setSrc] = createSignal(new URLSearchParams(location.search).get('src') ?? presets[0].url);
+  const [copied, setCopied] = createSignal(false);
+  let timer: ReturnType<typeof setTimeout>;
   function load(url: string) {
     history.replaceState(null, '', link(url));
     setSrc(url);
@@ -18,6 +20,7 @@ export function Demo() {
         <button>Draw</button>
       </form>
       <For each={presets}>{(preset) => <button type="button" aria-current={src() === preset.url} onClick={() => load(preset.url)}>{preset.label} <small>{preset.note}</small></button>}</For>
+      <button type="button" onClick={async () => { await navigator.clipboard.writeText(new URL(link(src()), location.href).href); setCopied(true); clearTimeout(timer); timer = setTimeout(() => setCopied(false), 2000); }}>{copied() ? 'Copied' : 'Copy link'}</button>
       <Show when={src()} keyed>{(url) => <Stream src={url} />}</Show>
     </section>
   );

@@ -15,7 +15,7 @@ export default defineConfig({
         test: {
           name: 'browser',
           include: ['src/**/*.browser.test.tsx'],
-          browser: { enabled: true, provider: playwright(), headless: true, instances: [{ browser: 'chromium' }] },
+          browser: { enabled: true, provider: playwright({ contextOptions: { permissions: ['clipboard-read', 'clipboard-write'] } }), headless: true, instances: [{ browser: 'chromium' }] },
         },
       },
     ],

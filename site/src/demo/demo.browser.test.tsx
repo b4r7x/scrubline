@@ -1,5 +1,5 @@
 import { render } from 'solid-js/web';
-import { expect, onTestFinished, test } from 'vitest';
+import { expect, onTestFinished, test, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import { Demo } from './demo';
 
@@ -27,4 +27,19 @@ test('draws a playlist pasted into the form and puts it in the link', async () =
   expect(location.search).toBe(`?src=${url}`);
   expect(player.isConnected).toBe(false);
   await expect.poll(statuses, { timeout: 10000 }).toEqual([drawn, drawn]);
+});
+
+test('copies the link with the drawn URL in ?src=, and reads Copied until 2 s after the last copy', async () => {
+  vi.useFakeTimers();
+  onTestFinished(() => { vi.useRealTimers(); });
+  history.replaceState(null, '', '?src=%2Fsine%2Fmuxed%2Fmaster.m3u8');
+  show();
+  await userEvent.click(page.getByRole('button', { name: 'Copy link' }));
+  vi.advanceTimersByTime(1500);
+  await userEvent.click(page.getByRole('button', { name: 'Copied' }));
+  expect(await navigator.clipboard.readText()).toBe(`${location.origin}/?src=/sine/muxed/master.m3u8`);
+  vi.advanceTimersByTime(1000);
+  await expect.element(page.getByRole('button', { name: 'Copied' })).toBeInTheDocument();
+  vi.advanceTimersByTime(1000);
+  await expect.element(page.getByRole('button', { name: 'Copy link' })).toBeInTheDocument();
 });

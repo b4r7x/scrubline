@@ -213,12 +213,12 @@ The project page: one page in Solid. Like the playground, it's a package in the 
 site/
   package.json           depends on scrubline, solid-js and hls.js
   index.html             the head and #root
-  vite.config.ts         the Solid plugin; a Node project, and a browser project that serves fixtures/ like the root's
+  vite.config.ts         the Solid plugin; a Node project, and a browser project that serves fixtures/ like the root's and allows the clipboard
   src/
     main.tsx             renders the demo
     elements.d.ts        the two custom elements in Solid's JSX: for goes through attr:, the worker through prop:
     demo/
-      demo.tsx           #demo: the form and the presets; the chosen URL goes into ?src= and gets a fresh <Stream>
+      demo.tsx           #demo: the form, the presets and Copy link; the chosen URL goes into ?src= and gets a fresh <Stream>
       demo.browser.test.tsx
       stream.tsx         one recording: the hls.js <video>, the waveform following it from a worker, the strip, and a status under each
       presets.ts         the three public streams: label, note, URL
