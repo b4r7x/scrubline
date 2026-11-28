@@ -95,6 +95,7 @@ src/                 the library
       react.browser.test.tsx
     types.ts         Tile, Sprite, ThumbnailOptions, ThumbnailsOptions, Thumbnails and its events, ThumbnailsProps
 playground/          dev page: hls.js player + the waveform of its audio; its own package
+site/                the project page: Solid, its own package; pnpm --filter site dev serves it
 fixtures/            small HLS streams made by ffmpeg, served at / by the playground and the browser tests
   generate.sh        rebuilds them with ffmpeg and audiowaveform (pnpm fixtures)
   sine/separate/     like the Shaka stream: fMP4, 3 video variants + one audio rendition
@@ -134,7 +135,7 @@ docs/
   worker.md          when to plug in the worker and how to start it with each bundler
 streams.json         test streams (label, URL, the rendition peaks() decodes and the cheapest video playlist, where the bench's ffmpeg cuts and the one its sprite is made from): the two public ones and the two fixtures
 package.json         the scrubline package; `exports` has `scrubline`, `scrubline/element`, `scrubline/react` and `scrubline/worker`
-pnpm-workspace.yaml  the root package + playground/
+pnpm-workspace.yaml  the root package + playground/ + site/
 ```
 
 The `scrubline/waveform` and `scrubline/thumbnails` entry points don't exist yet.
