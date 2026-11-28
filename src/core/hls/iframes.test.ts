@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { readIFrames, snap } from './iframes';
+import { fetchAhead, readIFrames, snap } from './iframes';
 
 const base = 'https://cdn.example/stream/v2/iframes.m3u8';
 
@@ -90,4 +90,42 @@ test('asks for a time 4 ms past the start of the I-frame at or before it', () =>
 test('leaves a time with no I-frame at or before it as it is', () => {
   expect(snap([0, 2, 4], -1)).toBe(-1);
   expect(snap([], 3)).toBe(3);
+});
+
+const segments = ['s0', 's1', 's2', 's3', 's4', 's5', 's6', 's7'];
+const starts = [0, 2, 4, 6, 8, 10, 12, 14];
+
+test('fetches the next 4 I-frames asked along with each one asked', () => {
+  expect(fetchAhead({ starts, segments, inits: ['init'] }, [0, 2, 4, 6, 8, 10])).toEqual(
+    new Map([
+      ['s0', ['s1', 's2', 's3', 's4']],
+      ['s1', ['s2', 's3', 's4', 's5']],
+      ['s2', ['s3', 's4', 's5']],
+      ['s3', ['s4', 's5']],
+      ['s4', ['s5']],
+      ['s5', []],
+    ]),
+  );
+});
+
+test('on TS, fetches the I-frame after each of them too, and after the one asked', () => {
+  expect(fetchAhead({ starts, segments, inits: [] }, [0, 5, 14])).toEqual(
+    new Map([
+      ['s0', ['s1', 's2', 's3', 's7']],
+      ['s2', ['s3', 's7']],
+      ['s7', []],
+    ]),
+  );
+});
+
+test('asks once for two times on one I-frame, and for none before the first', () => {
+  expect(fetchAhead({ starts, segments, inits: ['init'] }, [-1, 0, 2, 3, 4, 6, 8])).toEqual(
+    new Map([
+      ['s0', ['s1', 's2', 's3', 's4']],
+      ['s1', ['s2', 's3', 's4']],
+      ['s2', ['s3', 's4']],
+      ['s3', ['s4']],
+      ['s4', []],
+    ]),
+  );
 });

@@ -121,3 +121,33 @@ test('asks for the times as they are when no I-frame playlist was read', () => {
 
   expect(index.ask([3, 5])).toEqual([3, 5]);
 });
+
+const iframePlaylist = `#EXTM3U
+#EXT-X-I-FRAMES-ONLY
+#EXT-X-MAP:URI="init.mp4",BYTERANGE="720@0"
+${[0, 1, 2, 3, 4, 5].map((i) => `#EXTINF:2,\n#EXT-X-BYTERANGE:9000@0\ns${i}.m4s`).join('\n')}
+#EXT-X-ENDLIST
+`;
+const iframe = (i: number) => `https://cdn.example/stream/audio/s${i}.m4s#bytes=0-8999`;
+
+test('fetches the next I-frames asked along with each one asked, whatever is fetched ahead of a segment', () => {
+  const index = playlists(0);
+  index.read(iframePlaylist, audioUrl);
+  index.ask([0, 4, 8]);
+
+  expect(index.following(iframe(0))).toEqual([iframe(2), iframe(4)]);
+});
+
+test("doesn't fetch the next I-frames in the playlist ahead of one", () => {
+  const index = playlists(4);
+  index.read(iframePlaylist, audioUrl);
+
+  expect(index.following(iframe(1))).toEqual([]);
+});
+
+test("fetches an I-frame playlist's init whole when it's a file of its own", () => {
+  const index = playlists(4);
+  index.read(iframePlaylist.replace(',BYTERANGE="720@0"', ''), audioUrl);
+
+  expect(index.following('https://cdn.example/stream/audio/init.mp4')).toEqual([]);
+});

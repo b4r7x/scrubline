@@ -47,3 +47,10 @@ export function snap(starts: number[], time: number): number {
   const start = starts.filter((at) => at <= time).at(-1);
   return start === undefined ? time : start + 0.004;
 }
+
+// For each I-frame asked, the ones to fetch along with it: the next 4 asked (more gained little in a probe) and, on TS (no init), the one after each of them and after itself, whose first packet ends its key frame.
+export function fetchAhead({ starts, segments, inits }: { starts: number[]; segments: string[]; inits: string[] }, times: number[]): Map<string, string[]> {
+  const asked = [...new Set(times.map((time) => starts.filter((at) => at <= time).length - 1))].filter((entry) => entry >= 0);
+  const withNext = (entry: number) => (inits.length === 0 ? segments.slice(entry, entry + 2) : [segments[entry]]);
+  return new Map(asked.map((entry, j) => [segments[entry], [...new Set([...withNext(entry).slice(1), ...asked.slice(j + 1, j + 5).flatMap(withNext)])]]));
+}

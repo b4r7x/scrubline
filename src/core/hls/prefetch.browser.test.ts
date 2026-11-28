@@ -55,3 +55,27 @@ test('takes the I-frame at or before each time asked', async () => {
   expect(await iframes('/sine/muxed/master.m3u8', [1, 3, 4.5])).toEqual([0, 2, 4]);
   expect(await iframes('/sine/separate/master.m3u8', [1, 3, 4.5])).toEqual([0, 2, 4]);
 });
+
+test('fetches the next I-frames asked while the first one loads', async () => {
+  withIFrames();
+  const realFetch = globalThis.fetch;
+  const requested: string[] = [];
+  let atFirst: string[] = [];
+  const spy = vi.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
+    const url = String(input);
+    if (/\.m4s#/.test(url)) {
+      requested.push(new URL(url).pathname);
+    }
+    const response = await realFetch(input, init);
+    if (url.includes('/s0.m4s#')) {
+      atFirst = [...requested];
+    }
+    return response;
+  });
+  try {
+    expect(await iframes('/sine/separate/master.m3u8', [0, 4])).toEqual([0, 4]);
+  } finally {
+    spy.mockRestore();
+  }
+  expect(atFirst.sort()).toEqual(['/sine/separate/90p/s0.m4s', '/sine/separate/90p/s2.m4s']);
+});
