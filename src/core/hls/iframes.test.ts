@@ -92,40 +92,31 @@ test('leaves a time with no I-frame at or before it as it is', () => {
   expect(snap([], 3)).toBe(3);
 });
 
-const segments = ['s0', 's1', 's2', 's3', 's4', 's5', 's6', 's7'];
-const starts = [0, 2, 4, 6, 8, 10, 12, 14];
+const segments = Array.from({ length: 20 }, (_, i) => `s${i}`);
+const starts = segments.map((_, i) => 2 * i);
 
-test('fetches the next 4 I-frames asked along with each one asked', () => {
-  expect(fetchAhead({ starts, segments, inits: ['init'] }, [0, 2, 4, 6, 8, 10])).toEqual(
-    new Map([
-      ['s0', ['s1', 's2', 's3', 's4']],
-      ['s1', ['s2', 's3', 's4', 's5']],
-      ['s2', ['s3', 's4', 's5']],
-      ['s3', ['s4', 's5']],
-      ['s4', ['s5']],
-      ['s5', []],
-    ]),
-  );
+test('fetches the next 16 I-frames asked along with each one asked', () => {
+  const next = fetchAhead({ starts, segments, inits: ['init'] }, starts.slice(0, 18));
+
+  expect(next.get('s0')).toEqual(segments.slice(1, 17));
+  expect(next.get('s1')).toEqual(segments.slice(2, 18));
+  expect(next.get('s16')).toEqual(['s17']);
+  expect(next.get('s17')).toEqual([]);
 });
 
 test('on TS, fetches the I-frame after each of them too, and after the one asked', () => {
-  expect(fetchAhead({ starts, segments, inits: [] }, [0, 5, 14])).toEqual(
+  expect(fetchAhead({ starts, segments, inits: [] }, [0, 5, 38])).toEqual(
     new Map([
-      ['s0', ['s1', 's2', 's3', 's7']],
-      ['s2', ['s3', 's7']],
-      ['s7', []],
+      ['s0', ['s1', 's2', 's3', 's19']],
+      ['s2', ['s3', 's19']],
+      ['s19', []],
     ]),
   );
 });
 
 test('asks once for two times on one I-frame, and for none before the first', () => {
-  expect(fetchAhead({ starts, segments, inits: ['init'] }, [-1, 0, 2, 3, 4, 6, 8])).toEqual(
-    new Map([
-      ['s0', ['s1', 's2', 's3', 's4']],
-      ['s1', ['s2', 's3', 's4']],
-      ['s2', ['s3', 's4']],
-      ['s3', ['s4']],
-      ['s4', []],
-    ]),
-  );
+  const next = fetchAhead({ starts, segments, inits: ['init'] }, [-1, 0, 2, 3, ...starts.slice(2, 18)]);
+
+  expect([...next.keys()]).toEqual(segments.slice(0, 18));
+  expect(next.get('s0')).toEqual(segments.slice(1, 17));
 });
