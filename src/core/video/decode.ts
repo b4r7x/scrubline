@@ -1,21 +1,24 @@
-import { asc, CanvasSink, prefer } from 'mediabunny';
+import { asc, CanvasSink } from 'mediabunny';
 import { hlsInput } from '../hls/input';
 import { prefetchingSource } from '../hls/prefetch';
 import type { Thumbnail } from './types';
 
-// Reads the cheapest full video's (an I-frame playlist only if there's no other) duration, segment starts and version (the playlists' text for a VOD) from its playlists; `frames` decodes the frame at or before each time, `width` wide, fetching `ahead` segments ahead (4 unless given).
+// Reads the cheapest full video's duration, segment starts and version (the playlists' text for a VOD) from its playlists; `frames` decodes the frame at or before each time, `width` wide, from the cheapest I-frame playlist when the master lists one and no two times fall on one I-frame, else from the full video, fetching `ahead` segments ahead (4 unless given).
 export async function openVideo(url: string, ahead?: number) {
-  const { source, version, starts } = prefetchingSource(url, ahead);
+  const { source, version, starts, ask } = prefetchingSource(url, ahead);
   const input = hlsInput(source);
   try {
-    const track = await input.getPrimaryVideoTrack({
-      sortBy: async (track) => [prefer(!(await track.hasOnlyKeyPackets())), asc(await track.getBitrate())],
-    });
+    const cheapest = (keyOnly: boolean) =>
+      input.getPrimaryVideoTrack({ filter: async (track) => (await track.hasOnlyKeyPackets()) === keyOnly, sortBy: async (track) => asc(await track.getBitrate()) });
+    const full = await cheapest(false);
+    const track = (await cheapest(true)) ?? full;
     if (track === null) {
       throw new Error(`No video track in ${url}`);
     }
-    // Fetches the video's media playlist, which gives the source its segment starts.
-    const duration = await track.getDurationFromMetadata();
+    // Fetches the track's playlist now, so the source knows its I-frames before `frames` asks for them.
+    await track.getDurationFromMetadata();
+    // Fetches the full video's playlist last, which gives the source its segment starts; an I-frame playlist's sum can fall short of the stream.
+    const duration = await (full ?? track).getDurationFromMetadata();
     if (duration === null) {
       throw new Error(`No duration in the playlists of ${url}`);
     }
@@ -24,8 +27,11 @@ export async function openVideo(url: string, ahead?: number) {
       starts: starts(),
       version: version(),
       async *frames(times: number[], width?: number): AsyncGenerator<Thumbnail> {
+        const asked = ask(times);
+        // An I-frame can't give two different frames.
+        const fallback = full !== null && new Set(asked).size < asked.length;
         try {
-          for await (const canvas of new CanvasSink(track, { width }).canvasesAtTimestamps(times)) {
+          for await (const canvas of new CanvasSink(fallback ? full : track, { width }).canvasesAtTimestamps(fallback ? times : asked)) {
             if (canvas !== null) {
               yield { time: canvas.timestamp, image: await createImageBitmap(canvas.canvas) };
             }

@@ -1,4 +1,4 @@
-import { expect, onTestFinished, test } from 'vitest';
+import { expect, onTestFinished, test, vi } from 'vitest';
 import { withIFrames } from '../hls/iframes.fixture';
 import { openVideo } from './decode';
 
@@ -90,14 +90,56 @@ test("opens a relative url by the page's <base>", async () => {
   video.close();
 });
 
-test('takes the frames from the cheapest full video when a cheaper I-frame playlist is listed', async () => {
-  withIFrames();
-  const start = performance.now();
-  const video = await openVideo('/sine/muxed/master.m3u8');
-  const frames = await collect(video.frames(video.starts));
+for (const fixture of ['separate', 'muxed']) {
+  test(`takes the frames of ${fixture} from its I-frame playlist, each the I-frame at or before the time asked`, async () => {
+    withIFrames();
+    const spy = vi.spyOn(window, 'fetch');
+    const video = await openVideo(`/sine/${fixture}/master.m3u8`);
+    const frames = await collect(video.frames([1, 3]));
 
-  expect(frames.map((frame) => frame.time)).toEqual([0, 2, 4]);
-  expect(fetched(start)).not.toContain('/sine/muxed/90p/iframes.m3u8');
+    expect(frames.map((frame) => frame.time)).toEqual([0, 2]);
+    expect(spy.mock.calls.filter(([, init]) => new Headers(init?.headers).has('Range'))).not.toEqual([]);
+  });
+
+  test(`opens the I-frame playlist of ${fixture} from its playlists alone, with the full video's duration and segment starts`, async () => {
+    withIFrames();
+    // Its I-frame playlist then says its I-frames start at 0, 1 and 4, not at the segment starts.
+    const inner = window.fetch;
+    window.fetch = async (input, init) => {
+      const response = await inner(input, init);
+      if (!response.url.endsWith('/iframes.m3u8')) {
+        return response;
+      }
+      const changed = new Response((await response.text()).replace('#EXTINF:2,', '#EXTINF:1,').replace('#EXTINF:2,', '#EXTINF:3,'));
+      return Object.defineProperty(changed, 'url', { value: response.url });
+    };
+    const start = performance.now();
+    const video = await openVideo(`/sine/${fixture}/master.m3u8`);
+    const opensIn = performance.now() - start;
+    await new Promise((resolve) => setTimeout(resolve, 3 * opensIn + 100));
+
+    expect([video.starts, video.duration]).toEqual([[0, 2, 4], 6]);
+    expect(fetched(start)).toEqual([`/sine/${fixture}/90p/iframes.m3u8`, `/sine/${fixture}/90p/playlist.m3u8`, `/sine/${fixture}/master.m3u8`]);
+    video.close();
+  });
+}
+
+test('takes the frames of an I-frame playlist given alone', async () => {
+  withIFrames();
+  const video = await openVideo('/sine/muxed/90p/iframes.m3u8');
+  const frames = await collect(video.frames([1, 3]));
+
+  expect([video.duration, frames.map((frame) => frame.time)]).toEqual([5.96, [0, 2]]);
+});
+
+test('takes two times on one I-frame from the full video', async () => {
+  withIFrames();
+  const video = await openVideo('/sine/muxed/master.m3u8');
+  const frames = await collect(video.frames([1, 1.5]));
+
+  expect(frames).toHaveLength(2);
+  expect(frames[0].time).toBeCloseTo(1);
+  expect(frames[1].time).toBeCloseTo(1.48);
 });
 
 test('takes the frame at or before each time asked, at the width asked', async () => {

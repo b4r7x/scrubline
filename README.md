@@ -33,7 +33,7 @@ Output formats must be standard so the library can replace a server-side step wi
 
 ## How it works
 
-1. Master playlist → pick the **lowest-quality rendition** for thumbnails and the **separate audio rendition** for the waveform (we assume our playlists have both — to be confirmed).
+1. Master playlist → pick the **I-frame playlist** for thumbnails (the **lowest-quality rendition** when there's none) and the **separate audio rendition** for the waveform (we assume our playlists have both — to be confirmed).
 2. Thumbnails: keyframe timestamps → decode only those → compose the sprite on an `OffscreenCanvas`.
 3. Waveform: decode audio → min/max per bucket.
 4. Results streamed (first thumbnails after ~1 s). The waveform decodes on the page's thread unless you plug in its Web Worker, `scrubline/worker` (see [docs/worker.md](docs/worker.md)).

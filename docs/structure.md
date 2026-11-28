@@ -23,7 +23,7 @@ src/                 the library
       playlist.test.ts
       iframes.ts     readIFrames(text, base): an I-frame playlist with each I-frame, and an init in a byte range, at a URI of its own, and the ranges to fetch for it: on TS its file's head (the bytes before the file's first I-frame), then its own; snap(starts, time): the time to ask for on an I-frame track, the start of its I-frame, 4 ms in; fetchAhead(playlist, times): what each asked I-frame fetches along with it, the next 4 asked, on TS each with the one after it
       iframes.test.ts
-      iframes.fixture.ts  withIFrames(): the muxed and separate masters list a cheaper I-frame playlist too, muxed's over its three segments served as one file, shared by the browser tests
+      iframes.fixture.ts  withIFrames(): the muxed and separate masters list a cheaper I-frame playlist too, muxed's over its three segments served as one file, the last I-frame 1.96 s so its duration isn't the full video's, shared by the browser tests
       playlists.ts   playlists(ahead): what the playlists read so far say, for prefetch.ts: which URLs are playlists,
                      what each VOD segment after the first and each asked I-frame fetches ahead and that its inits are fetched whole, the byte ranges of each I-frame, the segment starts of the last media playlist read, the times to ask for on the I-frame playlist read (snap), and the version of a VOD, none once one is live. read() gives the text Mediabunny reads: an I-frame playlist's copy from iframes.ts
       playlists.test.ts
@@ -31,7 +31,7 @@ src/                 the library
       prefetch.browser.test.ts  the fixtures' I-frame playlists decode: TS with its file's tables, mid-file I-frames too, fMP4 with its init by its range, and each time asked gives the I-frame at or before it; the next ones asked are fetched while the first loads
       input.ts       hlsInput(source): the Input every decode.ts opens, on the stream's own clock from 0 even when its playlists carry a date
     video/
-      decode.ts      openVideo(url, ahead): the cheapest full video's (not an I-frame playlist) duration and segment starts, read from its playlists; then frames(times, width): its frames at or before those times, as ImageBitmaps, with the playlists as the version of a VOD
+      decode.ts      openVideo(url, ahead): the cheapest full video's duration and segment starts, read from its playlists; then frames(times, width): the frames at or before those times, as ImageBitmaps, from the cheapest I-frame playlist when the master lists one and no two times fall on one I-frame, else from the full video, with the playlists as the version of a VOD
       decode.browser.test.ts
       types.ts       Thumbnail
     idb/
@@ -74,7 +74,7 @@ src/                 the library
     types.ts         PeakBatch, WaveformAppearance and FullAppearance with Paint and Gradient, WaveformOptions, Waveform and its events with SeekEvent, WaveformProps
   thumbnails/
     data/            what `scrubline` exports for the thumbnails; tested in Node, `thumbnails()` in Chromium
-      thumbnails.ts  thumbnails(url, { width, interval }): the lowest video's frames as ImageBitmaps, one per segment or every interval
+      thumbnails.ts  thumbnails(url, { width, interval }): the frames of the I-frame playlist, else of the lowest video, as ImageBitmaps, one per segment or every interval
       thumbnails.browser.test.ts
       sprite.ts      sprite(count, width, height, columns): the sheet's size and each frame's place on it
       sprite.test.ts
@@ -83,7 +83,7 @@ src/                 the library
       times.ts       times(starts, duration, interval): when thumbnails() takes its frames, the segment starts or one every interval
       times.test.ts
     draw/            the strip, on a canvas; tested in Chromium against a screenshot
-      create.ts      createThumbnails({ container, url }): as many 160 px frames as the container's width takes, each the moment at its left edge, fetching only the segments they're in; a VOD drawn before at the same width comes from cache.ts after its playlists
+      create.ts      createThumbnails({ container, url }): as many 160 px frames as the container's width takes, each the moment at its left edge (the I-frame at or before it when there are I-frames), fetching only the segments or I-frames they're in; a VOD drawn before at the same width comes from cache.ts after its playlists
       create.browser.test.ts
       cache.ts       the strip of a VOD in IndexedDB (scrubline-strips), a PNG per URL and width, with the version it was drawn from
     element/         the custom element, <scrubline-thumbnails>

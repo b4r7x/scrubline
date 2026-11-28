@@ -9,8 +9,10 @@ const WIDTH = 160;
 
 /**
  * Draws a strip of the stream's frames on a canvas appended to `container`: as many 160 px wide
- * frames as its width takes, side by side, each showing the moment at its left edge. A VOD drawn
- * before at the same width is drawn again from IndexedDB, after fetching only its playlists.
+ * frames as its width takes, side by side, each showing the moment at its left edge, or the
+ * I-frame at or before it when the master lists an I-frame playlist and no two frames share one.
+ * A VOD drawn before at the same width is drawn again from IndexedDB, after fetching only its
+ * playlists.
  */
 export function createThumbnails({ container, url }: ThumbnailsOptions): Thumbnails {
   // Absolute, so the cache has one key per stream whichever way its URL was written.
