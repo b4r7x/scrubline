@@ -204,3 +204,20 @@ No barrel `index.ts` files. Import the file itself.
 Want a new panel? Add `features/<name>/` and one `attach<Name>(url, panels)` line in `app/main.ts`.
 
 These rules aren't enforced by a linter yet, only by review.
+
+## Site
+
+The project page: one page in Solid. Like the playground, it's a package in the workspace that imports `scrubline` by name, never `src/` by path. It never imports `scrubline/react`, whose TSX would be checked against Solid's JSX. `base: './'` lets the build sit at any path.
+
+```
+site/
+  package.json           depends on scrubline, solid-js and hls.js
+  index.html             the head and #root
+  vite.config.ts         the Solid plugin; the browser project serves fixtures/ like the root's
+  src/
+    main.tsx             renders the page
+    elements.d.ts        the two custom elements in Solid's JSX: for goes through attr:, the worker through prop:
+    demo/
+      stream.tsx         one recording: the hls.js <video>, the waveform following it from a worker, the strip, and a status under each
+      stream.browser.test.tsx
+```

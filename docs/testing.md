@@ -42,3 +42,7 @@ Tests use the streams in `fixtures/sine/`, not the public ones. All three start 
 ## The playground isn't tested
 
 It's a tool for looking at streams, it doesn't ship, and when it breaks you see it the next time you open it.
+
+## The site
+
+`pnpm --filter site test` runs one browser test. It draws the muxed fixture through `<Stream>` and waits until both panels say they're drawn. The site's browser project serves `fixtures/` the way the root's does. The rest of the page is copy and wiring, and it isn't tested.

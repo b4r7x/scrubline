@@ -1,3 +1,4 @@
 import { render } from 'solid-js/web';
+import { Stream } from './demo/stream';
 
-render(() => <h1>scrubline</h1>, document.getElementById('root')!);
+render(() => <Stream src="https://storage.googleapis.com/shaka-demo-assets/bbb-dark-truths-hls/hls.m3u8" />, document.getElementById('root')!);
