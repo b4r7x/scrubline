@@ -1,0 +1,24 @@
+import { createSignal, For, Show } from 'solid-js';
+import { link } from './permalink';
+import { presets } from './presets';
+import { Stream } from './stream';
+
+export function Demo() {
+  const [src, setSrc] = createSignal(new URLSearchParams(location.search).get('src') ?? presets[0].url);
+  function load(url: string) {
+    history.replaceState(null, '', link(url));
+    setSrc(url);
+  }
+  return (
+    <section id="demo">
+      <h2>Try it</h2>
+      <p>Pick a stream or paste your own <code>.m3u8</code>. The stream has to be a recording, and its server has to send CORS headers.</p>
+      <form onSubmit={(e) => { e.preventDefault(); load(new FormData(e.currentTarget).get('src') as string); }}>
+        <label>Playlist URL <input name="src" type="url" required placeholder="https://…/master.m3u8" value={src()} /></label>
+        <button>Draw</button>
+      </form>
+      <For each={presets}>{(preset) => <button type="button" aria-current={src() === preset.url} onClick={() => load(preset.url)}>{preset.label} <small>{preset.note}</small></button>}</For>
+      <Show when={src()} keyed>{(url) => <Stream src={url} />}</Show>
+    </section>
+  );
+}

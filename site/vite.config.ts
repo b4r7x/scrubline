@@ -7,9 +7,10 @@ export default defineConfig({
   plugins: [solid()],
   test: {
     projects: [
+      { extends: true, test: { name: 'node', include: ['src/**/*.test.ts'], environment: 'node' } },
       {
         extends: true,
-        // The stream's test draws the repo's fixtures; the built site doesn't ship them.
+        // The demo's tests draw the repo's fixtures; the built site doesn't ship them.
         publicDir: '../fixtures',
         test: {
           name: 'browser',

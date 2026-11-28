@@ -45,4 +45,4 @@ It's a tool for looking at streams, it doesn't ship, and when it breaks you see 
 
 ## The site
 
-`pnpm --filter site test` runs one browser test. It draws the muxed fixture through `<Stream>` and waits until both panels say they're drawn. The site's browser project serves `fixtures/` the way the root's does. The rest of the page is copy and wiring, and it isn't tested.
+`pnpm --filter site test` runs the site's Node tests of its plain logic, and two browser tests of the demo. One draws the muxed fixture from `?src=` and checks that the form shows its URL. The other pastes the separate fixture's URL into the form, and checks the link and that the old player is gone. Both wait until both panels say they're drawn. The site's browser project serves `fixtures/` the way the root's does. The rest of the page is copy and wiring, and it isn't tested.

@@ -1,4 +1,4 @@
 import { render } from 'solid-js/web';
-import { Stream } from './demo/stream';
+import { Demo } from './demo/demo';
 
-render(() => <Stream src="https://storage.googleapis.com/shaka-demo-assets/bbb-dark-truths-hls/hls.m3u8" />, document.getElementById('root')!);
+render(() => <Demo />, document.getElementById('root')!);
