@@ -92,6 +92,14 @@ test('leaves a time with no I-frame at or before it as it is', () => {
   expect(snap([], 3)).toBe(3);
 });
 
+test('takes the I-frame that starts at a time, though its start sums to a float a bit past it', () => {
+  // 1.6 + 1.6 + 1.6 is 4.800000000000001, where a full playlist's one segment of 4.8 gives 4.8.
+  expect(snap([0, 1.6, 3.2, 4.800000000000001], 4.8)).toBeCloseTo(4.804, 9);
+  expect(snap([0, 1.6, 3.2, 4.800000000000001], 4.79)).toBeCloseTo(3.204, 9);
+  // 7200 I-frames of 1.001 s sum 1.2 ns past 2400 segments of 3.003 s, two hours in.
+  expect(snap([0, 7207.200000001008], 7207.199999999779)).toBeCloseTo(7207.204, 6);
+});
+
 const segments = Array.from({ length: 20 }, (_, i) => `s${i}`);
 const starts = segments.map((_, i) => 2 * i);
 
@@ -119,4 +127,13 @@ test('asks once for two times on one I-frame, and for none before the first', ()
 
   expect([...next.keys()]).toEqual(segments.slice(0, 18));
   expect(next.get('s0')).toEqual(segments.slice(1, 17));
+});
+
+test('fetches along the I-frame that starts at a time, though its start sums to a float a bit past it', () => {
+  expect(fetchAhead({ starts: [0, 1.6, 3.2, 4.800000000000001], segments: ['s0', 's1', 's2', 's3'], inits: ['init'] }, [0, 4.8])).toEqual(
+    new Map([
+      ['s0', ['s3']],
+      ['s3', []],
+    ]),
+  );
 });
