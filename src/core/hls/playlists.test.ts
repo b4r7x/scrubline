@@ -91,3 +91,18 @@ test("doesn't fetch an init whole when it's a byte range of a file", () => {
 
   expect(index.following('https://cdn.example/stream/audio/all.mp4')).toBeUndefined();
 });
+
+test('hands Mediabunny an I-frame playlist with each I-frame at a URI of its own, and gives its ranges', () => {
+  const index = playlists(4);
+  const text = index.read('#EXTM3U\n#EXT-X-I-FRAMES-ONLY\n#EXTINF:2,\n#EXT-X-BYTERANGE:9212@376\ns0.ts\n#EXT-X-ENDLIST\n', audioUrl);
+
+  expect(text).toContain('https://cdn.example/stream/audio/s0.ts#bytes=0-9587');
+  expect(index.ranges('https://cdn.example/stream/audio/s0.ts#bytes=0-9587')).toEqual(['bytes=0-9587']);
+});
+
+test('fetches each I-frame of a live I-frame playlist too, nothing ahead', () => {
+  const index = playlists(4);
+  index.read('#EXTM3U\n#EXT-X-I-FRAMES-ONLY\n#EXTINF:2,\n#EXT-X-BYTERANGE:9212@376\ns0.ts\n', audioUrl);
+
+  expect(index.following('https://cdn.example/stream/audio/s0.ts#bytes=0-9587')).toEqual([]);
+});

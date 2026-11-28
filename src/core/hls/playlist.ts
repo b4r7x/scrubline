@@ -15,7 +15,7 @@ export function readPlaylist(text: string, base: string): Playlist {
       start += parseFloat(line.slice('#EXTINF:'.length));
     }
     const init = line.startsWith('#EXT-X-MAP:');
-    const uri = init || (master && line.startsWith('#EXT-X-MEDIA:')) ? /URI="([^"]+)"/.exec(line)?.[1] : line.trim();
+    const uri = init || (master && /^#EXT-X-(MEDIA|I-FRAME-STREAM-INF):/.test(line)) ? /URI="([^"]+)"/.exec(line)?.[1] : line.trim();
     if (uri && !uri.startsWith('#')) {
       (init ? inits : uris).push(new URL(uri, base).href);
     }

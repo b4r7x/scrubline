@@ -3,7 +3,7 @@ import { readPlaylist } from './playlist';
 
 const base = 'https://cdn.example/stream/master.m3u8';
 
-test('lists the variants and the audio renditions of a master, against where it was fetched from', () => {
+test('lists the variants, the I-frame playlists and the audio renditions of a master, against where it was fetched from', () => {
   const playlist = readPlaylist(
     `#EXTM3U
 #EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID="audio",NAME="en",URI="audio/playlist.m3u8"
@@ -13,6 +13,7 @@ test('lists the variants and the audio renditions of a master, against where it 
 
 #EXT-X-STREAM-INF:BANDWIDTH=53471,AUDIO="audio"
 https://other.example/90p.m3u8
+#EXT-X-I-FRAME-STREAM-INF:BANDWIDTH=20000,URI="90p/iframes.m3u8"
 `,
     base,
   );
@@ -23,6 +24,7 @@ https://other.example/90p.m3u8
       'https://cdn.example/stream/audio/playlist.m3u8',
       'https://cdn.example/stream/360p/playlist.m3u8',
       'https://other.example/90p.m3u8',
+      'https://cdn.example/stream/90p/iframes.m3u8',
     ],
   });
 });

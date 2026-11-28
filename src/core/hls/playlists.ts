@@ -1,16 +1,25 @@
+import { readIFrames } from './iframes';
 import { readPlaylist } from './playlist';
 
-// What the playlists read so far say: which URLs are playlists, what to fetch ahead of each VOD segment and init, the segment starts of the last media playlist read, and the version of a VOD.
+// What the playlists read so far say: which URLs are playlists, what to fetch ahead of each VOD segment and init, the byte ranges of each I-frame, the segment starts of the last media playlist read, and the version of a VOD.
 export function playlists(ahead: number) {
   const listed = new Set<string>();
   const texts: string[] = [];
   let live = false;
   const following = new Map<string, string[]>();
+  const ranges = new Map<string, string[]>();
   let starts: number[] = [];
   return {
-    read(text: string, base: string): void {
+    // Gives the text for Mediabunny: an I-frame playlist's copy from iframes.ts, any other as it is.
+    read(text: string, base: string): string {
       texts.push(`${base}\n${text}`);
-      const playlist = readPlaylist(text, base);
+      const iframes = text.includes('#EXT-X-I-FRAMES-ONLY') ? readIFrames(text, base) : undefined;
+      iframes?.ranges.forEach((parts, uri) => {
+        ranges.set(uri, parts);
+        following.set(uri, []);
+      });
+      const body = iframes?.text ?? text;
+      const playlist = readPlaylist(body, base);
       if (playlist.master) {
         playlist.playlists.forEach((uri) => listed.add(uri));
       } else {
@@ -25,9 +34,11 @@ export function playlists(ahead: number) {
           playlist.inits.forEach((uri) => following.set(uri, []));
         }
       }
+      return body;
     },
     isPlaylist: (href: string) => listed.has(href),
     following: (href: string) => following.get(href),
+    ranges: (href: string) => ranges.get(href),
     starts: () => starts,
     version: () => (live ? undefined : texts.join('\n')),
   };

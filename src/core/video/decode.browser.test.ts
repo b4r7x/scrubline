@@ -1,4 +1,5 @@
 import { expect, onTestFinished, test } from 'vitest';
+import { withIFrames } from '../hls/iframes.fixture';
 import { openVideo } from './decode';
 
 // Not cleared between tests: a request the test before left in flight can land after the clear.
@@ -34,30 +35,6 @@ function dated(): void {
     // prefetch.ts resolves the playlist's URIs against it, and a new Response has none.
     Object.defineProperty(changed, 'url', { value: response.url });
     return changed;
-  };
-}
-
-// The muxed master also lists a cheaper I-frame playlist, its ranges past each segment's tables, as Apple's are.
-function withIFrames(): void {
-  const realFetch = window.fetch;
-  onTestFinished(() => {
-    window.fetch = realFetch;
-  });
-  window.fetch = async (input, init) => {
-    const response = await realFetch(input, init);
-    const { pathname } = new URL(response.url);
-    let text: string | undefined;
-    if (pathname === '/sine/muxed/master.m3u8') {
-      text = `${await response.text()}\n#EXT-X-I-FRAME-STREAM-INF:BANDWIDTH=20000,RESOLUTION=160x90,CODECS="avc1.64000b",URI="90p/iframes.m3u8"\n`;
-    } else if (pathname === '/sine/muxed/90p/iframes.m3u8') {
-      const segments = ['s0.ts', 's1.ts', 's2.ts'].map((name) => `#EXTINF:2.000000,\n#EXT-X-BYTERANGE:18800@564\n${name}`);
-      text = ['#EXTM3U', '#EXT-X-VERSION:4', '#EXT-X-TARGETDURATION:2', '#EXT-X-PLAYLIST-TYPE:VOD', '#EXT-X-I-FRAMES-ONLY', ...segments, '#EXT-X-ENDLIST', ''].join('\n');
-    }
-    if (text === undefined) {
-      return response;
-    }
-    // prefetch.ts resolves the playlist's URIs against it, and a new Response has none.
-    return Object.defineProperty(new Response(text), 'url', { value: response.url });
   };
 }
 
