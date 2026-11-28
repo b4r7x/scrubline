@@ -5,7 +5,7 @@ import { playlists } from './playlists';
 const AHEAD = 4;
 
 // Fetches a VOD's segments `ahead` at a time, its init segments whole and each I-frame by its byte ranges; other live segments, other byte ranges and keys go through UrlSource.
-export function prefetchingSource(url: string, ahead = AHEAD): { source: CustomPathedSource; version: () => string | undefined; starts: () => number[] } {
+export function prefetchingSource(url: string, ahead = AHEAD): { source: CustomPathedSource; version: () => string | undefined; starts: () => number[]; ask: (times: number[]) => number[] } {
   const index = playlists(ahead);
   const prefetched = new Map<string, Promise<ArrayBuffer>>();
 
@@ -47,7 +47,7 @@ export function prefetchingSource(url: string, ahead = AHEAD): { source: CustomP
     prefetched.delete(href);
     return new BufferSource(await bytes);
   });
-  return { source, version: index.version, starts: index.starts };
+  return { source, version: index.version, starts: index.starts, ask: index.ask };
 }
 
 async function fetchOk(href: string, init?: RequestInit): Promise<Response> {

@@ -106,3 +106,18 @@ test('fetches each I-frame of a live I-frame playlist too, nothing ahead', () =>
 
   expect(index.following('https://cdn.example/stream/audio/s0.ts#bytes=0-9587')).toEqual([]);
 });
+
+test('asks for the times on the I-frame playlist read, though the full one is read after it', () => {
+  const index = playlists(4);
+  index.read('#EXTM3U\n#EXT-X-I-FRAMES-ONLY\n#EXTINF:4,\n#EXT-X-BYTERANGE:9212@376\ns0.ts\n#EXTINF:4,\n#EXT-X-BYTERANGE:9400@376\ns1.ts\n#EXT-X-ENDLIST\n', audioUrl);
+  index.read(vod, audioUrl);
+
+  expect(index.ask([3, 5])).toEqual([0.004, 4.004]);
+});
+
+test('asks for the times as they are when no I-frame playlist was read', () => {
+  const index = playlists(4);
+  index.read(vod, audioUrl);
+
+  expect(index.ask([3, 5])).toEqual([3, 5]);
+});

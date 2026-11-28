@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { readIFrames } from './iframes';
+import { readIFrames, snap } from './iframes';
 
 const base = 'https://cdn.example/stream/v2/iframes.m3u8';
 
@@ -81,4 +81,13 @@ main.mp4
     ['https://cdn.example/stream/v2/main.mp4#bytes=720-10364', ['bytes=720-10364']],
     ['https://cdn.example/stream/v2/main.mp4#bytes=91474-101340', ['bytes=91474-101340']],
   ]);
+});
+
+test('asks for a time 4 ms past the start of the I-frame at or before it', () => {
+  expect([0, 1.9, 2, 3, 9].map((time) => snap([0, 2, 4], time))).toEqual([0.004, 0.004, 2.004, 2.004, 4.004]);
+});
+
+test('leaves a time with no I-frame at or before it as it is', () => {
+  expect(snap([0, 2, 4], -1)).toBe(-1);
+  expect(snap([], 3)).toBe(3);
 });

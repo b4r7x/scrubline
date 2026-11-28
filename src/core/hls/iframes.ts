@@ -41,3 +41,9 @@ export function readIFrames(text: string, base: string): { text: string; ranges:
   });
   return { text: lines.join('\n'), ranges };
 }
+
+// A time past an I-frame decodes the start of the frame after it, which its range cuts off, and a time before it loses it: a time asks for the start of the I-frame at or before it, 4 ms in.
+export function snap(starts: number[], time: number): number {
+  const start = starts.filter((at) => at <= time).at(-1);
+  return start === undefined ? time : start + 0.004;
+}

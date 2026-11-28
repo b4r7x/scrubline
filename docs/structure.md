@@ -21,14 +21,14 @@ src/                 the library
     hls/
       playlist.ts    readPlaylist(text, base): what a playlist lists (a master's I-frame playlists too), its init segments apart, when each segment starts, and whether it's live or in byte ranges, for playlists.ts
       playlist.test.ts
-      iframes.ts     readIFrames(text, base): an I-frame playlist with each I-frame, and an init in a byte range, at a URI of its own, and the ranges to fetch for it: on TS its file's head (the bytes before the file's first I-frame), then its own
+      iframes.ts     readIFrames(text, base): an I-frame playlist with each I-frame, and an init in a byte range, at a URI of its own, and the ranges to fetch for it: on TS its file's head (the bytes before the file's first I-frame), then its own; snap(starts, time): the time to ask for on an I-frame track, the start of its I-frame, 4 ms in
       iframes.test.ts
       iframes.fixture.ts  withIFrames(): the muxed and separate masters list a cheaper I-frame playlist too, muxed's over its three segments served as one file, shared by the browser tests
       playlists.ts   playlists(ahead): what the playlists read so far say, for prefetch.ts: which URLs are playlists,
-                     what each VOD segment after the first fetches ahead and that its inits are fetched whole, the byte ranges of each I-frame, the segment starts of the last media playlist read, and the version of a VOD, none once one is live. read() gives the text Mediabunny reads: an I-frame playlist's copy from iframes.ts
+                     what each VOD segment after the first fetches ahead and that its inits are fetched whole, the byte ranges of each I-frame, the segment starts of the last media playlist read, the times to ask for on the I-frame playlist read (snap), and the version of a VOD, none once one is live. read() gives the text Mediabunny reads: an I-frame playlist's copy from iframes.ts
       playlists.test.ts
-      prefetch.ts    the source decode.ts reads through: fetches a VOD's segments 4 ahead (or as many as asked), from the second on, its inits whole and each I-frame by its byte ranges, joined, and keeps the playlists it read and the segment starts
-      prefetch.browser.test.ts  the fixtures' I-frame playlists decode: TS with its file's tables, mid-file I-frames too, fMP4 with its init by its range
+      prefetch.ts    the source decode.ts reads through: fetches a VOD's segments 4 ahead (or as many as asked), from the second on, its inits whole and each I-frame by its byte ranges, joined, and keeps the playlists it read, the segment starts and the times to ask for on an I-frame track
+      prefetch.browser.test.ts  the fixtures' I-frame playlists decode: TS with its file's tables, mid-file I-frames too, fMP4 with its init by its range, and each time asked gives the I-frame at or before it
       input.ts       hlsInput(source): the Input every decode.ts opens, on the stream's own clock from 0 even when its playlists carry a date
     video/
       decode.ts      openVideo(url, ahead): the cheapest full video's (not an I-frame playlist) duration and segment starts, read from its playlists; then frames(times, width): its frames at or before those times, as ImageBitmaps, with the playlists as the version of a VOD

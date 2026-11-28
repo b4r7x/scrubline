@@ -1,7 +1,7 @@
-import { readIFrames } from './iframes';
+import { readIFrames, snap } from './iframes';
 import { readPlaylist } from './playlist';
 
-// What the playlists read so far say: which URLs are playlists, what to fetch ahead of each VOD segment and init, the byte ranges of each I-frame, the segment starts of the last media playlist read, and the version of a VOD.
+// What the playlists read so far say: which URLs are playlists, what to fetch ahead of each VOD segment and init, the byte ranges of each I-frame, the segment starts of the last media playlist read, the times to ask for on the I-frame playlist read, and the version of a VOD.
 export function playlists(ahead: number) {
   const listed = new Set<string>();
   const texts: string[] = [];
@@ -9,6 +9,7 @@ export function playlists(ahead: number) {
   const following = new Map<string, string[]>();
   const ranges = new Map<string, string[]>();
   let starts: number[] = [];
+  let iframeStarts: number[] = [];
   return {
     // Gives the text for Mediabunny: an I-frame playlist's copy from iframes.ts, any other as it is.
     read(text: string, base: string): string {
@@ -24,6 +25,9 @@ export function playlists(ahead: number) {
         playlist.playlists.forEach((uri) => listed.add(uri));
       } else {
         starts = playlist.starts;
+        if (iframes) {
+          iframeStarts = playlist.starts;
+        }
         if (playlist.live) {
           live = true;
         } else if (!playlist.byteRanges) {
@@ -40,6 +44,8 @@ export function playlists(ahead: number) {
     following: (href: string) => following.get(href),
     ranges: (href: string) => ranges.get(href),
     starts: () => starts,
+    // The times to ask Mediabunny for on the I-frame playlist read; any other time as it is.
+    ask: (times: number[]) => times.map((time) => snap(iframeStarts, time)),
     version: () => (live ? undefined : texts.join('\n')),
   };
 }
