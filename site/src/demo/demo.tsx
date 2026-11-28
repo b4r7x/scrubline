@@ -1,10 +1,12 @@
-import { createSignal, For, Show } from 'solid-js';
+import { createResource, createSignal, For, Match, Switch } from 'solid-js';
+import { check } from './check';
 import { link } from './permalink';
 import { presets } from './presets';
 import { Stream } from './stream';
 
 export function Demo() {
   const [src, setSrc] = createSignal(new URLSearchParams(location.search).get('src') ?? presets[0].url);
+  const [problem] = createResource(src, check);
   const [copied, setCopied] = createSignal(false);
   let timer: ReturnType<typeof setTimeout>;
   function load(url: string) {
@@ -21,7 +23,10 @@ export function Demo() {
       </form>
       <For each={presets}>{(preset) => <button type="button" aria-current={src() === preset.url} onClick={() => load(preset.url)}>{preset.label} <small>{preset.note}</small></button>}</For>
       <button type="button" onClick={async () => { await navigator.clipboard.writeText(new URL(link(src()), location.href).href); setCopied(true); clearTimeout(timer); timer = setTimeout(() => setCopied(false), 2000); }}>{copied() ? 'Copied' : 'Copy link'}</button>
-      <Show when={src()} keyed>{(url) => <Stream src={url} />}</Show>
+      <Switch fallback={<Stream src={src()} />}>
+        <Match when={problem.loading}><p role="status">Reading the playlist…</p></Match>
+        <Match when={problem()}><p role="alert">{problem()}</p></Match>
+      </Switch>
     </section>
   );
 }

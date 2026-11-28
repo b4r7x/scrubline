@@ -20,6 +20,7 @@ test('draws the waveform and the strip of the recording in ?src=', async () => {
 test('draws a playlist pasted into the form and puts it in the link', async () => {
   history.replaceState(null, '', '?src=/sine/muxed/master.m3u8');
   show();
+  await expect.poll(() => document.querySelector('video')).not.toBeNull();
   const [player] = document.getElementsByTagName('video');
   const url = `${location.origin}/sine/separate/master.m3u8`;
   await userEvent.fill(page.getByLabelText('Playlist URL'), url);
@@ -42,4 +43,12 @@ test('copies the link with the drawn URL in ?src=, and reads Copied until 2 s af
   await expect.element(page.getByRole('button', { name: 'Copied' })).toBeInTheDocument();
   vi.advanceTimersByTime(1000);
   await expect.element(page.getByRole('button', { name: 'Copy link' })).toBeInTheDocument();
+});
+
+test('says it reads the playlist, then why it stops on a URL that is no playlist', async () => {
+  history.replaceState(null, '', '?src=/sine/muxed/peaks.json');
+  show();
+  expect(page.getByText('Reading the playlist…').element()).toBeInTheDocument();
+  await expect.element(page.getByRole('alert')).toHaveTextContent(`${location.origin}/sine/muxed/peaks.json isn't an HLS playlist: it doesn't start with #EXTM3U.`);
+  expect(document.querySelector('video')).toBeNull();
 });
