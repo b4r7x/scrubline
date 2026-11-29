@@ -5,10 +5,12 @@ import type { PeakBatch } from '../types';
 
 export type Message = { duration: number } | PeakBatch | { done: true } | { error: unknown };
 
-// What the waveform draws from, on the page's thread or in worker.ts: the duration, the batches, then done or the error.
-export async function* loadPeaks(url: string, samplesPerPeak: number): AsyncGenerator<Message> {
+// What the waveform draws from, on the page's thread or in worker.ts: the duration, the batches, then done or the error; aborting signal ends the read.
+export async function* loadPeaks(url: string, samplesPerPeak: number, signal?: AbortSignal): AsyncGenerator<Message> {
   try {
     const audio = await openAudio(url);
+    // A live read waits at the stream's edge for its next segment, and only closing the Input stops its reloads.
+    signal?.addEventListener('abort', audio.close);
     // A waveform destroyed before the chunks start still closes the Input.
     try {
       yield { duration: audio.duration };
@@ -31,6 +33,7 @@ export async function* loadPeaks(url: string, samplesPerPeak: number): AsyncGene
       }
     } finally {
       audio.close();
+      signal?.removeEventListener('abort', audio.close);
     }
     yield { done: true };
   } catch (error) {

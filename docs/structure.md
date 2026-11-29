@@ -44,14 +44,15 @@ src/                 the library
       columns.ts     columns(pairs, secondsPerPeak, duration, width): one min/max per pixel column
       columns.test.ts
     load/            decodes, computes and caches the peaks, on the page's thread or in the worker
-      load.ts        loadPeaks(url, samplesPerPeak): yields the duration, the batches and done or the error, for create.ts or worker.ts;
+      load.ts        loadPeaks(url, samplesPerPeak, signal): yields the duration, the batches and done or the error, for create.ts or worker.ts, and closes the read when signal aborts;
                      takes the peaks from cache.ts instead when the version matches
       worker.ts      the worker (`scrubline/worker`): posts what loadPeaks yields, off the page's thread
       cache.ts       the peaks of a VOD in IndexedDB, one entry per URL and samplesPerPeak, with the version they were computed from
     draw/            createWaveform and what it's made of
       create.ts      createWaveform({ container, media, url, appearance, readOnly, worker }): a canvas that fills in while load.ts decodes, on the page
                      or in the worker given, the played part and the playhead over it,
-                     a slider that seeks the media; an EventTarget that fires load, error or seek, setAppearance(), readOnly and destroy()
+                     a slider that seeks the media; an EventTarget that fires load, error or seek, setAppearance(), readOnly and destroy(),
+                     which stops the read, on the page by aborting loadPeaks's signal and in a worker by terminating it
       create.browser.test.ts
       create.csp.browser.test.ts  draws where the page may not start workers, in a file of its own
       bars.ts        bars(columns, appearance): where each bar goes on the canvas, for align, minHeight, normalize and gain

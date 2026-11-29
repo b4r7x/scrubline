@@ -55,6 +55,7 @@ export function createWaveform({
   let secondsPerPeak = 0;
   let duration = 0;
   let stopped = false;
+  const reading = new AbortController();
   // Batches come one per audio frame; drawing each would redraw the whole waveform thousands of times.
   let dirty = false;
   let readOnly = false;
@@ -97,6 +98,7 @@ export function createWaveform({
     }
     destroy() {
       stopped = true;
+      reading.abort();
       worker?.terminate();
       root.remove();
     }
@@ -243,7 +245,7 @@ export function createWaveform({
     try {
       // Not imported up top, so a page that plugs in the worker doesn't load Mediabunny.
       const { loadPeaks } = await import('../load/load');
-      for await (const message of loadPeaks(href, SAMPLES_PER_PEAK)) {
+      for await (const message of loadPeaks(href, SAMPLES_PER_PEAK, reading.signal)) {
         // Leaving the loop ends the decode.
         if (stopped) {
           return;

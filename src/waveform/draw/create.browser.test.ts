@@ -89,6 +89,18 @@ test('decodes a stream again when its playlists changed', async () => {
   expect((await commands.recordedFetches()).some((path) => path.endsWith('.m4s'))).toBe(true);
 });
 
+test('stops fetching a live stream once destroyed', async () => {
+  const id = `s${Math.random().toString(36).slice(2, 8)}`;
+  const waveform = createWaveform({ container, media, url: `/live/${id}/sine/separate/master.m3u8` });
+  // Past the first reload: Mediabunny reloads a live playlist once per target duration, 2 s here.
+  await new Promise((resolve) => setTimeout(resolve, 2500));
+  waveform.destroy();
+  await commands.recordFetches();
+  await new Promise((resolve) => setTimeout(resolve, 4500));
+
+  expect((await commands.recordedFetches()).filter((path) => path.startsWith(`/live/${id}/`))).toEqual([]);
+}, 20_000);
+
 test('keeps decoding in a worker while the page is busy', async () => {
   // Busy the way an app is: long tasks with a short break between them.
   const task = 100;
