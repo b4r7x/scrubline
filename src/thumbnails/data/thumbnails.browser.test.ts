@@ -56,3 +56,37 @@ for (const fixture of ['separate', 'muxed']) {
     }
   });
 }
+
+test("keeps taking a live stream's frames until it ends", async () => {
+  const frames = await collect(thumbnails(`/live/g${Math.random().toString(36).slice(2, 8)}/sine/separate/master.m3u8`));
+
+  expect(frames.map((frame) => frame.time)).toEqual([0, 2, 4]);
+}, 20_000);
+
+test("keeps taking the frames of a live playlist that drops its old segments", async () => {
+  const frames = await collect(thumbnails(`/live/w${Math.random().toString(36).slice(2, 8)}/sine/separate/master.m3u8`));
+
+  expect(frames.map((frame) => frame.time)).toEqual([0, 2, 4]);
+}, 20_000);
+
+test('keeps taking one every interval of a live stream', async () => {
+  const frames = await collect(thumbnails(`/live/g${Math.random().toString(36).slice(2, 8)}/sine/separate/master.m3u8`, { interval: 5 }));
+
+  expect(frames.map((frame) => frame.time)).toEqual([0, 5]);
+}, 20_000);
+
+test("takes a live stream's frames while it's live", async () => {
+  const id = `g${Math.random().toString(36).slice(2, 8)}`;
+  const taken: number[] = [];
+  for await (const frame of thumbnails(`/live/${id}/sine/separate/master.m3u8`)) {
+    taken.push(frame.time);
+    if (taken.length === 2) {
+      break;
+    }
+  }
+  // A `g` stream lists its last segment, and ends, 4 s after its first request.
+  const playlist = await (await fetch(`/live/${id}/sine/separate/90p/playlist.m3u8`)).text();
+
+  expect(taken).toEqual([0, 2]);
+  expect(playlist).not.toContain('#EXT-X-ENDLIST');
+});

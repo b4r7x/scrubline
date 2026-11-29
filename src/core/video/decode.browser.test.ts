@@ -45,7 +45,7 @@ for (const [fixture, expected] of [
   test(`decodes a frame at each segment start of ${fixture}, fetching each segment of its cheapest video once`, async () => {
     const start = performance.now();
     const video = await openVideo(`/sine/${fixture}/master.m3u8`);
-    const frames = await collect(video.frames(video.starts));
+    const frames = await collect(video.frames(video.starts()));
 
     expect(frames.map((frame) => frame.time)).toEqual([0, 2, 4]);
     expect(frames.map((frame) => [frame.image.width, frame.image.height])).toEqual([
@@ -63,16 +63,16 @@ for (const [fixture, expected] of [
     // A segment read started at the open, and not waited for, is fetched by then.
     await new Promise((resolve) => setTimeout(resolve, 3 * opensIn + 100));
 
-    expect([video.starts, video.duration]).toEqual([[0, 2, 4], 6]);
+    expect([video.starts(), video.duration]).toEqual([[0, 2, 4], 6]);
     expect(fetched(start)).toEqual([`/sine/${fixture}/90p/playlist.m3u8`, `/sine/${fixture}/master.m3u8`]);
   });
 
   test(`decodes ${fixture} with dated playlists on its own clock`, async () => {
     dated();
     const video = await openVideo(`/sine/${fixture}/master.m3u8`);
-    const frames = await collect(video.frames(video.starts));
+    const frames = await collect(video.frames(video.starts()));
 
-    expect([video.starts, video.duration]).toEqual([[0, 2, 4], 6]);
+    expect([video.starts(), video.duration]).toEqual([[0, 2, 4], 6]);
     expect(frames.map((frame) => frame.time)).toEqual([0, 2, 4]);
   });
 }
@@ -84,7 +84,7 @@ test("opens a relative url by the page's <base>", async () => {
 
   const video = await openVideo('master.m3u8');
 
-  expect(video.starts).toEqual([0, 2, 4]);
+  expect(video.starts()).toEqual([0, 2, 4]);
   video.close();
 });
 
@@ -92,7 +92,7 @@ test('opens a live stream at what it lists so far', async () => {
   const video = await openVideo(`/live/s${Math.random().toString(36).slice(2, 8)}/sine/separate/master.m3u8`);
   video.close();
 
-  expect([video.starts, video.duration]).toEqual([[0], 2]);
+  expect([video.starts(), video.duration]).toEqual([[0], 2]);
 });
 
 for (const fixture of ['separate', 'muxed']) {
@@ -123,7 +123,7 @@ for (const fixture of ['separate', 'muxed']) {
     const opensIn = performance.now() - start;
     await new Promise((resolve) => setTimeout(resolve, 3 * opensIn + 100));
 
-    expect([video.starts, video.duration]).toEqual([[0, 2, 4], 6]);
+    expect([video.starts(), video.duration]).toEqual([[0, 2, 4], 6]);
     expect(fetched(start)).toEqual([`/sine/${fixture}/90p/iframes.m3u8`, `/sine/${fixture}/90p/playlist.m3u8`, `/sine/${fixture}/master.m3u8`]);
     video.close();
   });

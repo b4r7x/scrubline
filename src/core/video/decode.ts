@@ -3,7 +3,7 @@ import { hlsInput } from '../hls/input';
 import { prefetchingSource } from '../hls/prefetch';
 import type { Thumbnail } from './types';
 
-// Reads the cheapest full video's duration, segment starts (on a live stream, what its playlists list so far) and version (the playlists' text for a VOD) from its playlists; `frames` decodes the frame at or before each time, `width` wide, from the cheapest I-frame playlist when the master lists one, no two times fall on one I-frame and the stream isn't live, else from the full video, fetching `ahead` segments ahead (4 unless given); it can be called again until `close` ends the read; `durations` yields the full video's longer duration each time a live playlist lists more.
+// Reads the cheapest full video's duration, segment starts (a getter: on a live stream, what its playlists list by then) and version (the playlists' text for a VOD) from its playlists; `frames` decodes the frame at or before each time, `width` wide, from the cheapest I-frame playlist when the master lists one, no two times fall on one I-frame and the stream isn't live, else from the full video, fetching `ahead` segments ahead (4 unless given); it can be called again until `close` ends the read; `durations` yields the full video's longer duration each time a live playlist lists more.
 export async function openVideo(url: string, ahead?: number) {
   const { source, version, starts, ask } = prefetchingSource(url, ahead);
   const input = hlsInput(source);
@@ -25,7 +25,7 @@ export async function openVideo(url: string, ahead?: number) {
     }
     return {
       duration,
-      starts: starts(),
+      starts,
       version: version(),
       async *frames(times: number[], width?: number): AsyncGenerator<Thumbnail> {
         const asked = ask(times);

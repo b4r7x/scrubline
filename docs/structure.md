@@ -31,7 +31,7 @@ src/                 the library
       prefetch.browser.test.ts  the fixtures' I-frame playlists decode: TS with its file's tables, mid-file I-frames too, fMP4 with its init by its range, and each time asked gives the I-frame at or before it; the next ones asked are fetched while the first loads
       input.ts       hlsInput(source): the Input every decode.ts opens, on the stream's own clock from 0 even when its playlists carry a date
     video/
-      decode.ts      openVideo(url, ahead): the cheapest full video's duration and segment starts, read from its playlists (on a live stream, what they list so far); then frames(times, width): the frames at or before those times, as ImageBitmaps, from the cheapest I-frame playlist when the master lists one, no two times fall on one I-frame and the stream isn't live, else from the full video, as often as asked until close() ends the read, and durations(): the full video's longer duration each time a live playlist lists more, until it ends, with the playlists as the version of a VOD
+      decode.ts      openVideo(url, ahead): the cheapest full video's duration and segment starts (a getter: on a live stream, what the playlists list by then), read from its playlists; then frames(times, width): the frames at or before those times, as ImageBitmaps, from the cheapest I-frame playlist when the master lists one, no two times fall on one I-frame and the stream isn't live, else from the full video, as often as asked until close() ends the read, and durations(): the full video's longer duration each time a live playlist lists more, until it ends, with the playlists as the version of a VOD
       decode.browser.test.ts
       types.ts       Thumbnail
     idb/
@@ -76,7 +76,7 @@ src/                 the library
     types.ts         PeakBatch, WaveformAppearance and FullAppearance with Paint and Gradient, WaveformOptions, Waveform and its events with SeekEvent, WaveformProps
   thumbnails/
     data/            what `scrubline` exports for the thumbnails; tested in Node, `thumbnails()` in Chromium
-      thumbnails.ts  thumbnails(url, { width, interval }): the frames of the I-frame playlist, else of the lowest video, as ImageBitmaps, one per segment or every interval
+      thumbnails.ts  thumbnails(url, { width, interval }): the frames of the I-frame playlist, else of the lowest video, as ImageBitmaps, one per segment or every interval; on a live stream it keeps yielding as the playlist grows, until it ends
       thumbnails.browser.test.ts
       sprite.ts      sprite(count, width, height, columns): the sheet's size and each frame's place on it
       sprite.test.ts
