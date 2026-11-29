@@ -3,5 +3,7 @@ import { Demo } from './demo/demo';
 import { Code } from './sections/code';
 import { Footer } from './sections/footer';
 import { Hero } from './sections/hero';
+import { How } from './sections/how';
+import { Limits } from './sections/limits';
 
-render(() => <><Hero /><main><Demo /><Code /></main><Footer /></>, document.getElementById('root')!);
+render(() => <><Hero /><main><Demo /><Code /><How /><Limits /></main><Footer /></>, document.getElementById('root')!);

@@ -233,6 +233,8 @@ site/
     sections/
       hero.tsx           the <header>: what scrubline does, Try it and GitHub
       code.tsx           #use: the four samples, imported ?raw, in <pre><code>
+      how.tsx            #how: the four steps from a playlist to a waveform and a strip, and the costs table
+      limits.tsx         #limits: what the library doesn't do
       footer.tsx         the <footer>: the license, the source, Mediabunny and hls.js
       samples/           the code #use shows: never run, typechecked except element.html
         element.html     the custom elements
