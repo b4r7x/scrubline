@@ -21,10 +21,6 @@ const preview = await createHlsPreview('https://…/master.m3u8', {
 preview.sprites  // Blob[]
 preview.vtt      // WebVTT: time range → sprite region
 preview.peaks    // per-channel peaks, ready for wavesurfer.js
-
-for await (const update of preview.live()) {
-  // new thumbnails and peaks from each new segment
-}
 ```
 
 Output formats must be standard so the library can replace a server-side step without UI changes:
@@ -37,7 +33,7 @@ Output formats must be standard so the library can replace a server-side step wi
 2. Thumbnails: keyframe timestamps → decode only those → compose the sprite on an `OffscreenCanvas`.
 3. Waveform: decode audio → min/max per bucket.
 4. Results streamed (first thumbnails after ~1 s). The waveform decodes on the page's thread unless you plug in its Web Worker, `scrubline/worker` (see [docs/worker.md](docs/worker.md)).
-5. Live: incremental per new segment.
+5. Live: Mediabunny reloads the media playlist every target duration. The waveform and the strip are drawn again as it grows, `peaks()` and `thumbnails()` keep yielding, and all of them end at `#EXT-X-ENDLIST`. `sprite()` and `vtt()` take whatever frames you collected.
 
 Demux + decode: **Mediabunny** (MPL-2.0) + WebCodecs. All code touching Mediabunny lives in `src/core/audio/`, `src/core/hls/` and `src/core/video/`, so it can later be swapped for our own demuxer without changing the API.
 

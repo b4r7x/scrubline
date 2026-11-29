@@ -41,7 +41,7 @@ async function* samples(track: InputAudioTrack): AsyncGenerator<AudioChunk> {
   }
 }
 
-/** Decodes the lowest-bitrate audio track of an HLS stream, yielding PCM chunks as they decode. */
+/** Decodes the lowest-bitrate audio track of an HLS stream, yielding PCM chunks as they decode. On a live stream it keeps yielding as the playlist grows, until it ends. */
 export async function* decodeAudio(url: string): AsyncGenerator<AudioChunk> {
   const input = hlsInput(prefetchingSource(url).source);
   try {

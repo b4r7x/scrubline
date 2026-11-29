@@ -10,7 +10,7 @@ src/                 the library
   react-18.browser.test.ts  that the React tests' second run is on React 18
   core/              shared by waveform and thumbnails
     audio/
-      decode.ts      decodeAudio(url): picks the audio track, yields decoded PCM chunks from 0
+      decode.ts      decodeAudio(url): picks the audio track, yields decoded PCM chunks from 0; on a live stream it keeps yielding as the playlist grows, until it ends
                      audioInfo(url): that track's duration from the playlists (on a live stream, what they list so far), sample rate and channels from its first decoded sample
                      openAudio(url): the duration (a function: on a live stream, what its playlist lists by then) and the chunks from one read of the playlists, with those playlists as the
                      version of a VOD, for the waveform
@@ -38,7 +38,7 @@ src/                 the library
       request.ts     request(database, store, mode, call): one IndexedDB request, the database opened for it (created with its one store) and closed after
   waveform/
     data/            what `scrubline` exports that only computes and draws nothing; tested in Node, `peaks()` in Chromium
-      peaks.ts       peaks(url, samplesPerPeak): min/max pairs as audiowaveform makes them, in batches with the sample rate
+      peaks.ts       peaks(url, samplesPerPeak): min/max pairs as audiowaveform makes them, in batches with the sample rate; on a live stream it keeps yielding as the playlist grows, until it ends
       peaks.test.ts
       peaks.browser.test.ts  peaks() on both fixtures against audiowaveform's peaks.json
       columns.ts     columns(pairs, secondsPerPeak, duration, width): one min/max per pixel column
