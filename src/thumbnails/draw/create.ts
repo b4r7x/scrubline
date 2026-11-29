@@ -36,48 +36,50 @@ export function createThumbnails({ container, url }: ThumbnailsOptions): Thumbna
     try {
       // Nothing ahead: the frames are segments apart, so what's fetched ahead mostly holds none of them.
       const video = await openVideo(href, 0);
-      const key = `${canvas.width} ${href}`;
-      // Storage can be blocked or full, and then the strip is drawn as if nothing were cached.
-      const cached = !stopped && video.version && (await readStrip(key, video.version).catch(() => undefined));
-      if (stopped) {
-        video.close();
-        return;
-      }
-      if (cached) {
-        video.close();
-        const image = await createImageBitmap(cached);
+      try {
+        const key = `${canvas.width} ${href}`;
+        // Storage can be blocked or full, and then the strip is drawn as if nothing were cached.
+        const cached = !stopped && video.version && (await readStrip(key, video.version).catch(() => undefined));
         if (stopped) {
-          image.close();
           return;
         }
-        canvas.height = image.height;
-        context.drawImage(image, 0, 0);
-        image.close();
-      } else {
-        let x = 0;
-        const at = times(video.starts, video.duration, (video.duration * WIDTH) / canvas.width);
-        for await (const { image } of video.frames(at, WIDTH)) {
-          // Leaving the loop ends the decode.
+        if (cached) {
+          const image = await createImageBitmap(cached);
           if (stopped) {
+            image.close();
             return;
           }
-          if (x === 0) {
-            canvas.height = image.height;
-          }
-          context.drawImage(image, x, 0);
+          canvas.height = image.height;
+          context.drawImage(image, 0, 0);
           image.close();
-          x += WIDTH;
-        }
-        // Before load, so a strip started on load finds it in the cache.
-        if (!stopped && video.version) {
-          const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve));
-          if (blob && !stopped) {
-            await writeStrip(key, video.version, blob).catch(() => {});
+        } else {
+          let x = 0;
+          const at = times(video.starts, video.duration, (video.duration * WIDTH) / canvas.width);
+          for await (const { image } of video.frames(at, WIDTH)) {
+            // Leaving the loop ends the decode.
+            if (stopped) {
+              return;
+            }
+            if (x === 0) {
+              canvas.height = image.height;
+            }
+            context.drawImage(image, x, 0);
+            image.close();
+            x += WIDTH;
+          }
+          // Before load, so a strip started on load finds it in the cache.
+          if (!stopped && video.version) {
+            const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve));
+            if (blob && !stopped) {
+              await writeStrip(key, video.version, blob).catch(() => {});
+            }
           }
         }
-      }
-      if (!stopped) {
-        strip.dispatchEvent(new Event('load'));
+        if (!stopped) {
+          strip.dispatchEvent(new Event('load'));
+        }
+      } finally {
+        video.close();
       }
     } catch (error) {
       if (!stopped) {

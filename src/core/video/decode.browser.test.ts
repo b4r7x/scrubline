@@ -65,8 +65,6 @@ for (const [fixture, expected] of [
 
     expect([video.starts, video.duration]).toEqual([[0, 2, 4], 6]);
     expect(fetched(start)).toEqual([`/sine/${fixture}/90p/playlist.m3u8`, `/sine/${fixture}/master.m3u8`]);
-    expect(await collect(video.frames([]))).toEqual([]);
-    await expect(collect(video.frames([0]))).rejects.toThrow('Input has been disposed');
   });
 
   test(`decodes ${fixture} with dated playlists on its own clock`, async () => {
@@ -159,6 +157,16 @@ test("takes a live stream's frames from its full video, I-frames or not", async 
   video.close();
 
   expect(frames.map((frame) => frame.time)).toEqual([expect.closeTo(1)]);
+});
+
+test('gives frames from one open more than once, until closed', async () => {
+  const video = await openVideo('/sine/separate/master.m3u8');
+  const first = await collect(video.frames([0]));
+  const again = await collect(video.frames([2]));
+  video.close();
+
+  expect([first, again].map((frames) => frames.map((frame) => frame.time))).toEqual([[0], [2]]);
+  await expect(collect(video.frames([0]))).rejects.toThrow('Input has been disposed');
 });
 
 test('takes the frame at or before each time asked, at the width asked', async () => {
