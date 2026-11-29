@@ -3,7 +3,7 @@ import { hlsInput } from '../hls/input';
 import { prefetchingSource } from '../hls/prefetch';
 import type { Thumbnail } from './types';
 
-// Reads the cheapest full video's duration, segment starts and version (the playlists' text for a VOD) from its playlists; `frames` decodes the frame at or before each time, `width` wide, from the cheapest I-frame playlist when the master lists one and no two times fall on one I-frame, else from the full video, fetching `ahead` segments ahead (4 unless given).
+// Reads the cheapest full video's duration, segment starts (on a live stream, what its playlists list so far) and version (the playlists' text for a VOD) from its playlists; `frames` decodes the frame at or before each time, `width` wide, from the cheapest I-frame playlist when the master lists one and no two times fall on one I-frame, else from the full video, fetching `ahead` segments ahead (4 unless given).
 export async function openVideo(url: string, ahead?: number) {
   const { source, version, starts, ask } = prefetchingSource(url, ahead);
   const input = hlsInput(source);
@@ -16,9 +16,9 @@ export async function openVideo(url: string, ahead?: number) {
       throw new Error(`No video track in ${url}`);
     }
     // Fetches the track's playlist now, so the source knows its I-frames before `frames` asks for them.
-    await track.getDurationFromMetadata();
+    await track.getDurationFromMetadata({ skipLiveWait: true });
     // The full video's duration and segment starts: an I-frame playlist's sum can fall short of the stream.
-    const duration = await (full ?? track).getDurationFromMetadata();
+    const duration = await (full ?? track).getDurationFromMetadata({ skipLiveWait: true });
     if (duration === null) {
       throw new Error(`No duration in the playlists of ${url}`);
     }

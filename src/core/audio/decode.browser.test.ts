@@ -186,3 +186,9 @@ test("tells the decoded rate and channels of HE-AAC v2 in TS, not its header's",
   expect(info.channels).toBe(2);
   expect(info.duration).toBeCloseTo(6, 0);
 });
+
+test('tells the duration a live stream lists so far', async () => {
+  const info = await audioInfo(`/live/s${Math.random().toString(36).slice(2, 8)}/sine/separate/master.m3u8`);
+
+  expect(info.duration).toBeCloseTo(2.005, 3);
+});

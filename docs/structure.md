@@ -11,7 +11,7 @@ src/                 the library
   core/              shared by waveform and thumbnails
     audio/
       decode.ts      decodeAudio(url): picks the audio track, yields decoded PCM chunks from 0
-                     audioInfo(url): that track's duration from the playlists, sample rate and channels from its first decoded sample
+                     audioInfo(url): that track's duration from the playlists (on a live stream, what they list so far), sample rate and channels from its first decoded sample
                      openAudio(url): the duration and the chunks from one read of the playlists, with those playlists as the
                      version of a VOD, for the waveform
       decode.browser.test.ts
@@ -31,7 +31,7 @@ src/                 the library
       prefetch.browser.test.ts  the fixtures' I-frame playlists decode: TS with its file's tables, mid-file I-frames too, fMP4 with its init by its range, and each time asked gives the I-frame at or before it; the next ones asked are fetched while the first loads
       input.ts       hlsInput(source): the Input every decode.ts opens, on the stream's own clock from 0 even when its playlists carry a date
     video/
-      decode.ts      openVideo(url, ahead): the cheapest full video's duration and segment starts, read from its playlists; then frames(times, width): the frames at or before those times, as ImageBitmaps, from the cheapest I-frame playlist when the master lists one and no two times fall on one I-frame, else from the full video, with the playlists as the version of a VOD
+      decode.ts      openVideo(url, ahead): the cheapest full video's duration and segment starts, read from its playlists (on a live stream, what they list so far); then frames(times, width): the frames at or before those times, as ImageBitmaps, from the cheapest I-frame playlist when the master lists one and no two times fall on one I-frame, else from the full video, with the playlists as the version of a VOD
       decode.browser.test.ts
       types.ts       Thumbnail
     idb/
@@ -98,6 +98,7 @@ playground/          dev page: hls.js player + the waveform of its audio; its ow
 site/                the project page: Solid, its own package; pnpm --filter site dev serves it
 fixtures/            small HLS streams made by ffmpeg, served at / by the playground and the browser tests
   generate.sh        rebuilds them with ffmpeg and audiowaveform (pnpm fixtures)
+  live.ts            serves /live/<id>/<path>: a fixture as a live stream from the id's first request, for the root's browser tests
   sine/separate/     like the Shaka stream: fMP4, 3 video variants + one audio rendition
   sine/muxed/        like the Mux stream: TS, 3 variants with muxed audio
   sine/heaac/        HE-AAC v2 audio in TS at 44.1 kHz, whose header says 22050 Hz mono

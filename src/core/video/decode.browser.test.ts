@@ -90,6 +90,13 @@ test("opens a relative url by the page's <base>", async () => {
   video.close();
 });
 
+test('opens a live stream at what it lists so far', async () => {
+  const video = await openVideo(`/live/s${Math.random().toString(36).slice(2, 8)}/sine/separate/master.m3u8`);
+  video.close();
+
+  expect([video.starts, video.duration]).toEqual([[0], 2]);
+});
+
 for (const fixture of ['separate', 'muxed']) {
   test(`takes the frames of ${fixture} from its I-frame playlist, each the I-frame at or before the time asked`, async () => {
     withIFrames();

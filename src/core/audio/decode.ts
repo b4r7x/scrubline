@@ -16,7 +16,7 @@ async function audioTrack(input: Input, url: string): Promise<InputAudioTrack> {
 }
 
 async function trackDuration(track: InputAudioTrack, url: string): Promise<number> {
-  const duration = await track.getDurationFromMetadata();
+  const duration = await track.getDurationFromMetadata({ skipLiveWait: true });
   if (duration === null) {
     throw new Error(`No duration in the playlists of ${url}`);
   }
@@ -51,7 +51,7 @@ export async function* decodeAudio(url: string): AsyncGenerator<AudioChunk> {
   }
 }
 
-/** Returns the duration, sample rate and channel count of the stream's audio, decoding its first sample for the rate and channels. */
+/** Returns the duration, sample rate and channel count of the stream's audio, decoding its first sample for the rate and channels. On a live stream, the duration its playlists list so far. */
 export async function audioInfo(url: string): Promise<AudioInfo> {
   // Without prefetching: it decodes one sample.
   const input = hlsInput(new UrlSource(url));
