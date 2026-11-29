@@ -218,7 +218,7 @@ site/
     main.tsx             renders the demo
     elements.d.ts        the two custom elements in Solid's JSX: for goes through attr:, the worker through prop:
     demo/
-      demo.tsx           #demo: the form, the presets and Copy link; the chosen URL goes into ?src=, its playlist is checked, and a recording gets a fresh <Stream>
+      demo.tsx           #demo: the form, the presets and Copy link, or one line where there's no WebCodecs; the chosen URL goes into ?src=, its playlist is checked, and a recording gets a fresh <Stream>
       demo.browser.test.tsx
       stream.tsx         one recording: the hls.js <video>, the waveform following it from a worker, the strip, and a status under each
       presets.ts         the three public streams: label, note, URL

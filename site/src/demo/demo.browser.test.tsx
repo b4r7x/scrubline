@@ -52,3 +52,12 @@ test('says it reads the playlist, then why it stops on a URL that is no playlist
   await expect.element(page.getByRole('alert')).toHaveTextContent(`${location.origin}/sine/muxed/peaks.json isn't an HLS playlist: it doesn't start with #EXTM3U.`);
   expect(document.querySelector('video')).toBeNull();
 });
+
+test('says so when the browser has no WebCodecs, and shows no form, presets or Copy link', async () => {
+  const decoder = window.AudioDecoder;
+  Reflect.deleteProperty(window, 'AudioDecoder');
+  onTestFinished(() => { window.AudioDecoder = decoder; });
+  show();
+  await expect.element(page.getByText('This browser has no WebCodecs, which scrubline decodes with. Chrome and Edge 94+, Firefox 130+ on desktop and Safari 26+ have it.')).toBeInTheDocument();
+  expect(page.getByRole('button').elements()).toEqual([]);
+});
