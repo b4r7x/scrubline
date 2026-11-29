@@ -98,6 +98,74 @@ test('fires no load after destroy', async () => {
   expect(fired).toBe(false);
 });
 
+test('draws a live stream like its recording once it ends', async () => {
+  const strip = createThumbnails({ container, url: `/live/g${Math.random().toString(36).slice(2, 8)}/sine/separate/master.m3u8` });
+  await new Promise((resolve) => strip.addEventListener('load', resolve));
+
+  await expect.element(page.elementLocator(container)).toMatchScreenshot('thumbnails');
+}, 20_000);
+
+test('draws a live stream that ends during its first draw like its recording', async () => {
+  const id = `g${Math.random().toString(36).slice(2, 8)}`;
+  // Its playlist ends 4 s after its first request: segments held 6.5 s end the first draw after that, with a reload due.
+  const held = new Promise((resolve) => setTimeout(resolve, 6500));
+  const { fetch } = window;
+  window.fetch = async (input, init) => {
+    if (String(input).includes(`/live/${id}/`) && !String(input).endsWith('.m3u8')) {
+      await held;
+    }
+    return fetch(input, init);
+  };
+  onTestFinished(() => {
+    window.fetch = fetch;
+  });
+  const strip = createThumbnails({ container, url: `/live/${id}/sine/separate/master.m3u8` });
+  await new Promise((resolve) => strip.addEventListener('load', resolve));
+
+  await expect.element(page.elementLocator(container)).toMatchScreenshot('thumbnails');
+}, 20_000);
+
+test('draws a live stream before it ends', async () => {
+  const strip = createThumbnails({ container, url: `/live/s${Math.random().toString(36).slice(2, 8)}/sine/separate/master.m3u8` });
+  onTestFinished(() => strip.destroy());
+  const canvas = container.querySelector('canvas')!;
+
+  await expect.poll(() => canvas.height, { timeout: 15_000 }).toBeGreaterThan(0);
+});
+
+test('draws a live stream again each time its playlist lists more', async () => {
+  const strip = createThumbnails({ container, url: `/live/g${Math.random().toString(36).slice(2, 8)}/sine/separate/master.m3u8` });
+  const canvas = container.querySelector('canvas')!;
+  // Its third frame: 1.6 s of the 2 s listed at the open, then 3.2 s of 4 s, then 4.8 s of 6 s.
+  const thirds = new Set<string>();
+  const sample = () => {
+    if (canvas.height > 0) {
+      const pixels = canvas.getContext('2d')!.getImageData(320, 0, 80, canvas.height).data;
+      if (pixels.some((value) => value > 0)) {
+        thirds.add(pixels.join());
+      }
+    }
+  };
+  const timer = setInterval(sample, 50);
+  await new Promise((resolve) => strip.addEventListener('load', resolve));
+  clearInterval(timer);
+  sample();
+
+  expect(thirds.size).toBe(3);
+}, 20_000);
+
+test('stops fetching a live stream once destroyed', async () => {
+  const id = `s${Math.random().toString(36).slice(2, 8)}`;
+  const strip = createThumbnails({ container, url: `/live/${id}/sine/separate/master.m3u8` });
+  // Past the first reload: Mediabunny reloads a live playlist once per target duration, 2 s here.
+  await new Promise((resolve) => setTimeout(resolve, 2500));
+  strip.destroy();
+  await commands.recordFetches();
+  await new Promise((resolve) => setTimeout(resolve, 4500));
+
+  expect((await commands.recordedFetches()).filter((path) => path.startsWith(`/live/${id}/`))).toEqual([]);
+}, 20_000);
+
 test('fetches only the segments its frames are in', async () => {
   // Two frames, at 0 and 3 s: in s0 and s1 of three 2 s segments.
   container.style.width = '320px';
