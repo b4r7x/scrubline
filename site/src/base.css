@@ -1,0 +1,106 @@
+@import '@fontsource-variable/martian-mono/standard.css';
+@import '@fontsource-variable/schibsted-grotesk/wght.css';
+
+:root {
+  color-scheme: dark;
+  --bg: #121211;
+  --ink: #ebebe6;
+  --muted: #a3a39c;
+  --dim: #6f6f68;
+  --accent: #f2a93b;
+  --sans: 'Schibsted Grotesk Variable', system-ui, sans-serif;
+  --mono: 'Martian Mono Variable', ui-monospace, monospace;
+  /* Seven 160 px frames: the strip fills the width with no gap at the right. */
+  --page: 1120px;
+  --scrubline-color: var(--dim);
+  --scrubline-progress-color: var(--ink);
+  --scrubline-playhead-color: var(--accent);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 16px / 1.6 var(--sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+#root {
+  width: min(var(--page), 100% - 32px);
+  margin: 0 auto;
+}
+
+h1,
+h2,
+h3,
+p,
+ol,
+ul,
+pre,
+table {
+  margin: 0;
+}
+
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
+h2 {
+  font-size: clamp(26px, 3vw, 34px);
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
+h3 {
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+a {
+  color: inherit;
+  text-decoration-color: var(--muted);
+  text-underline-offset: 3px;
+}
+
+a:hover {
+  color: var(--ink);
+}
+
+code,
+pre,
+button,
+input,
+output {
+  font-family: var(--mono);
+}
+
+code {
+  font-size: 0.85em;
+}
+
+button {
+  color: inherit;
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--bg);
+}

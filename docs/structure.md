@@ -211,12 +211,13 @@ The project page: one page in Solid. Like the playground, it's a package in the 
 
 ```
 site/
-  package.json           depends on scrubline, solid-js and hls.js
+  package.json           depends on scrubline, solid-js and hls.js; the two fonts are Fontsource packages
   index.html             the head and #root
   tsconfig.json          Solid's JSX over src/ and vite.config.ts, without the React sample
   vite.config.ts         the Solid plugin; a Node project, and a browser project that serves fixtures/ like the root's and allows the clipboard
   src/
     main.tsx             renders the sections in page order
+    base.css             the colours, the fonts, the base type and the waveform's colours
     elements.d.ts        the two custom elements in Solid's JSX: for goes through attr:, the worker through prop:
     links.ts             the repository's URL, which the hero and the footer link
     demo/

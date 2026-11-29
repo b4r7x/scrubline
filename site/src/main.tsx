@@ -1,4 +1,5 @@
 import { render } from 'solid-js/web';
+import './base.css';
 import { Demo } from './demo/demo';
 import { Code } from './sections/code';
 import { Footer } from './sections/footer';
