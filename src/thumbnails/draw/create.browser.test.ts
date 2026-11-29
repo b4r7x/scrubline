@@ -219,10 +219,13 @@ test('decodes a stream again when its playlists changed', async () => {
     return Object.defineProperty(changed, 'url', { value: response.url });
   };
 
+  // Round-trips Playwright so the first draw's last request event lands before recordFetches clears it.
+  await page.screenshot({ save: false });
   await commands.recordFetches();
   await new Promise((resolve) => createThumbnails({ container, url: muxed }).addEventListener('load', resolve));
 
-  expect((await commands.recordedFetches()).some((path) => path.endsWith('.ts'))).toBe(true);
+  // Playwright's request events can land after load.
+  await expect.poll(async () => (await commands.recordedFetches()).some((path) => path.endsWith('.ts'))).toBe(true);
 });
 
 test('decodes a stream again at another width', async () => {
@@ -232,10 +235,11 @@ test('decodes a stream again at another width', async () => {
   first.destroy();
   container.style.width = '640px';
 
+  await page.screenshot({ save: false });
   await commands.recordFetches();
   await new Promise((resolve) => createThumbnails({ container, url: muxed }).addEventListener('load', resolve));
 
-  expect((await commands.recordedFetches()).some((path) => path.endsWith('.ts'))).toBe(true);
+  await expect.poll(async () => (await commands.recordedFetches()).some((path) => path.endsWith('.ts'))).toBe(true);
 });
 
 test('draws as if nothing were cached when IndexedDB fails', async () => {

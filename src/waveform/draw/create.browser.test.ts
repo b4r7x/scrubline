@@ -58,8 +58,10 @@ test('draws a stream it has drawn before from its playlists alone', async () => 
   await new Promise((resolve) => again.addEventListener('load', resolve));
 
   expect(container.querySelector('canvas')!.toDataURL()).toBe(drawn);
+  // Playwright's request events can land after load: poll for the first, then a screenshot round-trips Playwright for the rest.
+  await expect.poll(async () => (await commands.recordedFetches()).filter((path) => path.startsWith('/sine/')).length).toBeGreaterThan(0);
+  await page.screenshot({ save: false });
   const fetched = (await commands.recordedFetches()).filter((path) => path.startsWith('/sine/'));
-  expect(fetched.length).toBeGreaterThan(0);
   expect(fetched.filter((path) => !path.endsWith('.m3u8'))).toEqual([]);
 });
 
@@ -82,11 +84,13 @@ test('decodes a stream again when its playlists changed', async () => {
     return changed;
   };
 
+  // Round-trips Playwright so the first draw's last request event lands before recordFetches clears it.
+  await page.screenshot({ save: false });
   await commands.recordFetches();
   const again = createWaveform({ container, media, url });
   await new Promise((resolve) => again.addEventListener('load', resolve));
 
-  expect((await commands.recordedFetches()).some((path) => path.endsWith('.m4s'))).toBe(true);
+  await expect.poll(async () => (await commands.recordedFetches()).some((path) => path.endsWith('.m4s'))).toBe(true);
 });
 
 test('stops fetching a live stream once destroyed', async () => {
