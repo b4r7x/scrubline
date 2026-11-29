@@ -20,7 +20,7 @@ export function Demo() {
   return (
     <section id="demo">
       <h2>Try it</h2>
-      <p>Pick a stream or paste your own <code>.m3u8</code>. The stream has to be a recording, and its server has to send CORS headers.</p>
+      <p>Pick a stream or paste your own <code>.m3u8</code>. Its server has to send CORS headers.</p>
       <div class="deck">
         <form onSubmit={(e) => { e.preventDefault(); load(new FormData(e.currentTarget).get('src') as string); }}>
           <label>Playlist URL <input name="src" type="url" required placeholder="https://…/master.m3u8" value={src()} /></label>
