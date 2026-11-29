@@ -100,6 +100,75 @@ test('gives the segment starts of the last media playlist read, in byte ranges t
   expect(index.starts()).toEqual([0, 2, 4, 6, 8, 10]);
 });
 
+const live = (sequence: number) => `#EXTM3U
+#EXT-X-TARGETDURATION:2
+#EXT-X-MEDIA-SEQUENCE:${sequence}
+#EXTINF:2,
+s${sequence}.m4s
+#EXTINF:2,
+s${sequence + 1}.m4s
+`;
+
+test("places a sliding live playlist's segments where it first read them", () => {
+  const index = playlists(4);
+  const reload = (sequence: number) => {
+    index.read(live(sequence), audioUrl);
+    return index.starts();
+  };
+
+  expect([reload(0), reload(1), reload(4)]).toEqual([[0, 2], [2, 4], [8, 10]]);
+});
+
+test('keeps the start of a segment read before, whatever the durations', () => {
+  const index = playlists(4);
+  index.read('#EXTM3U\n#EXT-X-TARGETDURATION:3\n#EXT-X-MEDIA-SEQUENCE:0\n#EXTINF:2,\ns0.m4s\n#EXTINF:3,\ns1.m4s\n#EXTINF:1,\ns2.m4s\n', audioUrl);
+  const first = index.starts();
+  index.read('#EXTM3U\n#EXT-X-TARGETDURATION:3\n#EXT-X-MEDIA-SEQUENCE:1\n#EXTINF:3,\ns1.m4s\n#EXTINF:1,\ns2.m4s\n#EXTINF:2,\ns3.m4s\n', audioUrl);
+
+  expect([first, index.starts()]).toEqual([[0, 2, 5], [2, 5, 6]]);
+});
+
+test('places the segment after every one read at the end of the last one', () => {
+  const index = playlists(4);
+  index.read('#EXTM3U\n#EXT-X-TARGETDURATION:3\n#EXT-X-MEDIA-SEQUENCE:0\n#EXTINF:3,\ns0.m4s\n#EXTINF:1,\ns1.m4s\n', audioUrl);
+  index.read('#EXTM3U\n#EXT-X-TARGETDURATION:3\n#EXT-X-MEDIA-SEQUENCE:2\n#EXTINF:2,\ns2.m4s\n', audioUrl);
+
+  expect(index.starts()).toEqual([4]);
+});
+
+test('places a live playlist that listed nothing yet from 0', () => {
+  const index = playlists(4);
+  index.read('#EXTM3U\n#EXT-X-TARGETDURATION:2\n#EXT-X-MEDIA-SEQUENCE:3\n', audioUrl);
+  index.read(live(3), audioUrl);
+
+  expect(index.starts()).toEqual([0, 2]);
+});
+
+test('places each playlist from 0 on its first read, whatever another one listed', () => {
+  const index = playlists(4);
+  index.read(live(0), 'https://cdn.example/stream/90p/playlist.m3u8');
+  index.read(live(4), audioUrl);
+
+  expect(index.starts()).toEqual([0, 2]);
+});
+
+test("keeps the full playlist's starts when an I-frame playlist is read after it", () => {
+  const index = playlists(4);
+  index.read(vod.replace('#EXTINF:2,\ns3.m4s\n#EXTINF:2,\ns4.m4s\n#EXTINF:2,\ns5.m4s\n', ''), audioUrl);
+  index.read('#EXTM3U\n#EXT-X-I-FRAMES-ONLY\n#EXTINF:1,\n#EXT-X-BYTERANGE:9212@376\ns0.ts\n#EXTINF:3,\n#EXT-X-BYTERANGE:9212@376\ns1.ts\n#EXTINF:2,\n#EXT-X-BYTERANGE:9212@376\ns2.ts\n#EXT-X-ENDLIST\n', 'https://cdn.example/stream/90p/iframes.m3u8');
+
+  expect(index.starts()).toEqual([0, 2, 4]);
+});
+
+test("gives the last I-frame playlist's starts when no full one was read", () => {
+  const index = playlists(4);
+  const iframes = (sequence: number) => live(sequence).replace('#EXTM3U', '#EXTM3U\n#EXT-X-I-FRAMES-ONLY');
+  index.read(iframes(0), audioUrl);
+  index.read(iframes(1), audioUrl);
+
+  expect(index.starts()).toEqual([2, 4]);
+});
+
 test("doesn't fetch an init whole when it's a byte range of a file", () => {
   const index = playlists(4);
   index.read(vod.replace('#EXTINF', '#EXT-X-MAP:URI="all.mp4",BYTERANGE="720@0"\n#EXTINF'), audioUrl);

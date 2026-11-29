@@ -48,16 +48,18 @@ s1.m4s\r
     master: false,
     segments: ['https://cdn.example/stream/audio/s0.m4s', 'https://cdn.example/stream/audio/s1.m4s'],
     inits: ['https://cdn.example/stream/audio/init_0.mp4'],
-    starts: [0, 2.005333],
+    sequence: 0,
+    durations: [2.005333, 2.005333],
     live: false,
     byteRanges: false,
   });
 });
 
-test('gives when each segment starts, from the durations before it', () => {
+test("gives each segment's duration and the media sequence of the first", () => {
   const playlist = readPlaylist(
     `#EXTM3U
 #EXT-X-TARGETDURATION:3
+#EXT-X-MEDIA-SEQUENCE:7
 #EXTINF:2,
 s0.m4s
 #EXTINF:2.5,title
@@ -69,7 +71,7 @@ s2.m4s
     base,
   );
 
-  expect(playlist).toMatchObject({ master: false, starts: [0, 2, 4.5] });
+  expect(playlist).toMatchObject({ master: false, sequence: 7, durations: [2, 2.5, 1] });
 });
 
 test('tells a live playlist by its missing end', () => {

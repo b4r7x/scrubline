@@ -17,7 +17,7 @@ export async function openVideo(url: string, ahead?: number) {
     }
     // Fetches the track's playlist now, so the source knows its I-frames before `frames` asks for them.
     await track.getDurationFromMetadata();
-    // Fetches the full video's playlist last, which gives the source its segment starts; an I-frame playlist's sum can fall short of the stream.
+    // The full video's duration and segment starts: an I-frame playlist's sum can fall short of the stream.
     const duration = await (full ?? track).getDurationFromMetadata();
     if (duration === null) {
       throw new Error(`No duration in the playlists of ${url}`);
