@@ -167,6 +167,34 @@ test('replaces its appearance, changes part of it, and follows the CSS variables
   await expect.element(drawn).toMatchScreenshot('restyled');
 });
 
+test('draws again at its new width when its container resizes, and fetches nothing for it', async () => {
+  container.style.width = '960px';
+  const waveform = createWaveform({ container, media, url, appearance: styled });
+  await new Promise((resolve) => waveform.addEventListener('load', resolve));
+  // Round-trips Playwright so the first draw's last request event lands before recordFetches clears it.
+  await page.screenshot({ save: false });
+  await commands.recordFetches();
+
+  container.style.width = '640px';
+
+  await expect.element(page.elementLocator(container)).toMatchScreenshot('styled');
+  expect((await commands.recordedFetches()).filter((path) => path.startsWith('/sine/'))).toEqual([]);
+});
+
+test('raises no error on the page when its container resizes', async () => {
+  const messages: string[] = [];
+  const listener = (event: ErrorEvent) => messages.push(event.message);
+  window.addEventListener('error', listener);
+  onTestFinished(() => window.removeEventListener('error', listener));
+  const waveform = createWaveform({ container, media, url });
+  await new Promise((resolve) => waveform.addEventListener('load', resolve));
+
+  container.style.width = '320px';
+  await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+
+  expect(messages).toEqual([]);
+});
+
 test('leaves the object it was given alone when a function changes its appearance', () => {
   const gradient: Gradient = { direction: 'vertical', stops: [[0, 'red'], [1, 'blue']] };
   const waveform = createWaveform({ container, media, url, appearance: { bar: { color: gradient } } });

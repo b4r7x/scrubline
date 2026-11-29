@@ -14,6 +14,7 @@ type CanvasPaint = string | CanvasGradient;
 
 /**
  * Draws the stream's waveform on a canvas appended to `container`, with a playhead following `media`.
+ * It's drawn again when the container's width changes.
  * A press, a drag or the arrow keys on it seek `media`, unless `readOnly`.
  * A live stream is drawn as its playlist grows, and `load` fires when it ends.
  */
@@ -51,6 +52,16 @@ export function createWaveform({
     colors = read();
     render();
   });
+  // Setting the width clears both canvases, so they're drawn again now, not on the next frame.
+  const sizes = new ResizeObserver(() => {
+    // A detached canvas still fires the observer, with empty computed colors that make addColorStop throw.
+    if (canvas.isConnected) {
+      canvas.width = progress.width = canvas.clientWidth;
+      colors = read();
+      render();
+    }
+  });
+  sizes.observe(canvas);
 
   const pairs: number[] = [];
   let secondsPerPeak = 0;
@@ -101,6 +112,7 @@ export function createWaveform({
       stopped = true;
       reading.abort();
       worker?.terminate();
+      sizes.disconnect();
       root.remove();
     }
   })();
@@ -142,6 +154,8 @@ export function createWaveform({
 
   function style({ height, bar, progress: played, playhead: line }: FullAppearance): () => Colors {
     canvas.height = progress.height = height;
+    // Pinned, so a new width doesn't change the height and call the observer back.
+    canvas.style.height = progress.style.height = `${height}px`;
     playhead.style.background = line.color;
     playhead.style.width = `${line.width}px`;
     sensors.replaceChildren();

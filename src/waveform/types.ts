@@ -60,7 +60,7 @@ export type FullAppearance = { [K in keyof WaveformAppearance]-?: Required<NonNu
 
 /** Options for createWaveform. */
 export type WaveformOptions = {
-  /** Element the waveform is appended to. It takes its width. */
+  /** Element the waveform is appended to. It takes its width, and is drawn again when that changes. */
   container: HTMLElement | ShadowRoot;
   /** The playhead follows its currentTime, and a press, a drag or the arrow keys on the waveform set it. */
   media: HTMLMediaElement;

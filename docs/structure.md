@@ -51,7 +51,8 @@ src/                 the library
       cache.ts       the peaks of a VOD in IndexedDB, one entry per URL and samplesPerPeak, with the version they were computed from
     draw/            createWaveform and what it's made of
       create.ts      createWaveform({ container, media, url, appearance, readOnly, worker }): a canvas that fills in while load.ts decodes, on the page
-                     or in the worker given, the played part and the playhead over it,
+                     or in the worker given, and is drawn again when the container's width changes,
+                     the played part and the playhead over it,
                      a slider that seeks the media; an EventTarget that fires load, error or seek, setAppearance(), readOnly and destroy(),
                      which stops the read, on the page by aborting loadPeaks's signal and in a worker by terminating it
       create.browser.test.ts

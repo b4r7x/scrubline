@@ -64,7 +64,7 @@ A canvas can't read `var()` or `currentColor`. The waveform keeps a hidden span 
 
 ## Progress and playhead
 
-The bars are on a canvas. The played part is a second canvas on top of it, with the same bars in `progress.color`, cut off at the playhead. The playhead is an element over both. While the media plays only the cut and the line move. The canvases are drawn again only when new peaks come in, or when the appearance or one of its colors changes.
+The bars are on a canvas. The played part is a second canvas on top of it, with the same bars in `progress.color`, cut off at the playhead. The playhead is an element over both. While the media plays only the cut and the line move. The canvases are drawn again only when new peaks come in, when the appearance or one of its colors changes, or when the container's width changes.
 
 The line has `part="playhead"`, so CSS can do what its two options can't:
 
@@ -79,6 +79,5 @@ With `createWaveform` it sits in your container, so `[part~='playhead']` selects
 ## Not there yet
 
 - The canvas doesn't use `devicePixelRatio`, so rounded bars look soft on a retina screen.
-- The width is read once, when the waveform is made. Resizing the container doesn't redraw it.
 - No hover color, no SoundCloud-style reflection, no filled-area shape, no dB scale.
 - The element has no attributes for any of this, only the `appearance` property and `setAppearance()`.
