@@ -101,6 +101,22 @@ test('stops fetching a live stream once destroyed', async () => {
   expect((await commands.recordedFetches()).filter((path) => path.startsWith(`/live/${id}/`))).toEqual([]);
 }, 20_000);
 
+test.each([
+  ['on the page', undefined],
+  ['in a worker', worker],
+])('draws a live stream as its playlist grows, and like its recording once it ends, decoding %s', async (_, worker) => {
+  const waveform = createWaveform({ container, media, url: `/live/g${Math.random().toString(36).slice(2, 8)}/sine/separate/master.m3u8`, worker });
+  let loaded = false;
+  waveform.addEventListener('load', () => (loaded = true));
+  const playhead = container.querySelector<HTMLElement>('[part=playhead]')!;
+  // Past the canvas while the duration is the 2.005 s the open listed, and at 0 before the first frame.
+  await expect.poll(() => playhead.getBoundingClientRect().x - container.getBoundingClientRect().x, { timeout: 15_000 }).toSatisfy((x: number) => x > 0 && x < 640);
+  expect(loaded).toBe(false);
+  await new Promise((resolve) => waveform.addEventListener('load', resolve));
+
+  await expect.element(page.elementLocator(container)).toMatchScreenshot('sine');
+}, 20_000);
+
 test('keeps decoding in a worker while the page is busy', async () => {
   // Busy the way an app is: long tasks with a short break between them.
   const task = 100;

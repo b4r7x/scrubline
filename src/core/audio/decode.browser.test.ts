@@ -96,7 +96,7 @@ for (const [fixture, onlyFetched, reference, infoSegments] of [
       end = chunk.timestamp + chunk.channels[0].length / chunk.sampleRate;
     }
 
-    expect(audio.duration).toBeCloseTo(end, 1);
+    expect(await audio.duration()).toBeCloseTo(end, 1);
     const playlists = fetched(start).filter((path) => path.endsWith('.m3u8'));
     expect(playlists.length).toBeGreaterThan(1);
     expect(playlists).toEqual([...new Set(playlists)]);
@@ -122,7 +122,7 @@ for (const [fixture, onlyFetched, reference, infoSegments] of [
     expect((await audioInfo(url)).duration).toBeCloseTo(6, 1);
     const audio = await openAudio(url);
     audio.close();
-    expect(audio.duration).toBeCloseTo(6, 1);
+    expect(await audio.duration()).toBeCloseTo(6, 1);
   });
 }
 

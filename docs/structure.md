@@ -12,7 +12,7 @@ src/                 the library
     audio/
       decode.ts      decodeAudio(url): picks the audio track, yields decoded PCM chunks from 0
                      audioInfo(url): that track's duration from the playlists (on a live stream, what they list so far), sample rate and channels from its first decoded sample
-                     openAudio(url): the duration and the chunks from one read of the playlists, with those playlists as the
+                     openAudio(url): the duration (a function: on a live stream, what its playlist lists by then) and the chunks from one read of the playlists, with those playlists as the
                      version of a VOD, for the waveform
       decode.browser.test.ts
       trim.ts        trim(chunk): the chunk without its frames before 0, the AAC priming
@@ -44,8 +44,9 @@ src/                 the library
       columns.ts     columns(pairs, secondsPerPeak, duration, width): one min/max per pixel column
       columns.test.ts
     load/            decodes, computes and caches the peaks, on the page's thread or in the worker
-      load.ts        loadPeaks(url, samplesPerPeak, signal): yields the duration, the batches and done or the error, for create.ts or worker.ts, and closes the read when signal aborts;
+      load.ts        loadPeaks(url, samplesPerPeak, signal): yields the duration, the batches (on a live stream, each followed by the duration its playlist lists by then) and done or the error, for create.ts or worker.ts, and closes the read when signal aborts;
                      takes the peaks from cache.ts instead when the version matches
+      load.browser.test.ts
       worker.ts      the worker (`scrubline/worker`): posts what loadPeaks yields, off the page's thread
       cache.ts       the peaks of a VOD in IndexedDB, one entry per URL and samplesPerPeak, with the version they were computed from
     draw/            createWaveform and what it's made of
@@ -144,7 +145,7 @@ The `scrubline/waveform` and `scrubline/thumbnails` entry points don't exist yet
 
 The waveform comes in layers, and each one is public. In `src/waveform/` each layer has a folder: `data/`, `load/` for decoding and caching on the page or in the worker, `draw/`, `element/` and `react/`, with the types they share in `types.ts`. `audioInfo`, `peaks` and `columns` only compute, so you can draw the data your own way. `createWaveform` puts them together on a canvas. The custom element and the React component wrap `createWaveform`: they make a new one whenever `src`/`url` or the media changes, hand a new appearance to `setAppearance` and a new `readOnly` to `readOnly`, and pass on its `load`, `error` and `seek` events, the React component as `onLoad`, `onError` and `onSeek`.
 
-`load` comes once the whole stream is drawn, `error` when it can't be decoded. A VOD drawn before is drawn again from IndexedDB, after fetching only its playlists. If they changed, it's decoded again. Live streams aren't cached. Unless a listener calls `preventDefault()`, the error is also reported like an uncaught one. React's `onError` takes it instead of the report.
+`load` comes once the whole stream is drawn (on a live stream, once its playlist ends), `error` when it can't be decoded. A VOD drawn before is drawn again from IndexedDB, after fetching only its playlists. If they changed, it's decoded again. Live streams aren't cached. Unless a listener calls `preventDefault()`, the error is also reported like an uncaught one. React's `onError` takes it instead of the report.
 
 The strip is cached the same way, a PNG per URL and width in a database of its own, scrubline-strips.
 

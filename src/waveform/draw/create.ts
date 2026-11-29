@@ -15,6 +15,7 @@ type CanvasPaint = string | CanvasGradient;
 /**
  * Draws the stream's waveform on a canvas appended to `container`, with a playhead following `media`.
  * A press, a drag or the arrow keys on it seek `media`, unless `readOnly`.
+ * A live stream is drawn as its playlist grows, and `load` fires when it ends.
  */
 export function createWaveform({
   container,

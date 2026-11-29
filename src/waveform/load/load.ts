@@ -13,7 +13,7 @@ export async function* loadPeaks(url: string, samplesPerPeak: number, signal?: A
     signal?.addEventListener('abort', audio.close);
     // A waveform destroyed before the chunks start still closes the Input.
     try {
-      yield { duration: audio.duration };
+      yield { duration: await audio.duration() };
       const key = `${samplesPerPeak} ${url}`;
       // Storage can be blocked or full, and then the peaks are computed as if nothing were cached.
       const cached = audio.version && (await readPeaks(key, audio.version).catch(() => undefined));
@@ -25,6 +25,10 @@ export async function* loadPeaks(url: string, samplesPerPeak: number, signal?: A
           yield batch;
           peaks.sampleRate = batch.sampleRate;
           peaks.data.push(...batch.data);
+          // A live stream's playlist grows while it's read.
+          if (!audio.version) {
+            yield { duration: await audio.duration() };
+          }
         }
         // Before done, since the page terminates the worker on done.
         if (audio.version) {

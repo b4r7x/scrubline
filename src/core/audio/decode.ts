@@ -71,7 +71,7 @@ export async function audioInfo(url: string): Promise<AudioInfo> {
 
 // decodeAudio and the duration on one Input, so each playlist is fetched once; the duration and version need no segment.
 export async function openAudio(url: string): Promise<{
-  duration: number;
+  duration: () => Promise<number>;
   version: string | undefined;
   chunks: AsyncGenerator<AudioChunk>;
   close: () => void;
@@ -80,7 +80,9 @@ export async function openAudio(url: string): Promise<{
   const input = hlsInput(source);
   try {
     const track = await audioTrack(input, url);
-    const duration = await trackDuration(track, url);
+    const duration = () => trackDuration(track, url);
+    // Fetches the track's playlist now, so the version has it.
+    await duration();
     async function* chunks(): AsyncGenerator<AudioChunk> {
       try {
         yield* samples(track);
