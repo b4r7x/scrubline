@@ -86,7 +86,7 @@ src/                 the library
       times.ts       times(starts, duration, interval): when thumbnails() takes its frames, the segment starts or one every interval
       times.test.ts
     draw/            the strip, on a canvas; tested in Chromium against a screenshot
-      create.ts      createThumbnails({ container, url }): as many 160 px frames as the container's width takes, each the moment at its left edge (the I-frame at or before it when there are I-frames), fetching only the segments or I-frames they're in; a VOD drawn before at the same width comes from cache.ts after its playlists; a live stream's strip is drawn again each time its playlist lists more, with load when it ends, and destroy() closes the read
+      create.ts      createThumbnails({ container, url }): as many 160 px frames as the container's width takes, each the moment at its left edge (the I-frame at or before it when there are I-frames), fetching only the segments or I-frames they're in; a VOD drawn before at the same width comes from cache.ts after its playlists; a live stream's strip is drawn again each time its playlist lists more, with load when it ends; drawn again at a new width once it settles, with load again; and destroy() closes the read
       create.browser.test.ts
       cache.ts       the strip of a VOD in IndexedDB (scrubline-strips), a PNG per URL and width, with the version it was drawn from
     element/         the custom element, <scrubline-thumbnails>

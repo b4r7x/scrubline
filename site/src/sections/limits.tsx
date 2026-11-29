@@ -6,7 +6,6 @@ export function Limits() {
         <li>A live stream is drawn from where the page joined it, and drawn again as its playlist grows.</li>
         <li>It needs WebCodecs: Chrome and Edge 94+, Firefox 130+ on desktop, Safari 26+.</li>
         <li>The stream's server has to send CORS headers.</li>
-        <li>The strip takes its width when it's drawn. Resize the window and it isn't redrawn.</li>
       </ul>
     </section>
   );

@@ -244,6 +244,86 @@ test('decodes a stream again at another width', async () => {
   await expect.poll(async () => (await commands.recordedFetches()).some((path) => path.endsWith('.ts'))).toBe(true);
 });
 
+test('draws its frames again at its new width when its container resizes, even during a draw', async () => {
+  container.style.width = '560px';
+  // Its segments held past the wait, so the draw at 560 px is still on when the one at 400 px starts.
+  const held = new Promise((resolve) => setTimeout(resolve, 600));
+  const { fetch } = window;
+  window.fetch = async (input, init) => {
+    if (!String(input).endsWith('.m3u8')) {
+      await held;
+    }
+    return fetch(input, init);
+  };
+  onTestFinished(() => {
+    window.fetch = fetch;
+  });
+  const strip = createThumbnails({ container, url });
+  let loads = 0;
+  strip.addEventListener('load', () => loads++);
+
+  container.style.width = '400px';
+  await new Promise((resolve) => strip.addEventListener('load', resolve, { once: true }));
+
+  await expect.element(page.elementLocator(container)).toMatchScreenshot('thumbnails');
+  expect(loads).toBe(1);
+});
+
+test('keeps its frames while its container is hidden', async () => {
+  const strip = createThumbnails({ container, url });
+  await new Promise((resolve) => strip.addEventListener('load', resolve));
+  const canvas = container.querySelector('canvas')!;
+  const drawn = canvas.toDataURL();
+  // Longer than the strip waits after its first frame changed its height.
+  await new Promise((resolve) => setTimeout(resolve, 400));
+
+  container.style.width = '300px';
+  // The page's own 200 ms timer, started in the frame the width changes in, hides it just before the strip's fires.
+  requestAnimationFrame(() => setTimeout(() => (container.style.display = 'none'), 200));
+  // Longer than the strip waits for its width to settle.
+  await new Promise((resolve) => setTimeout(resolve, 400));
+
+  expect(canvas.toDataURL()).toBe(drawn);
+});
+
+test('fetches its playlists once when drawn, and once more for a resize over several frames', async () => {
+  await page.screenshot({ save: false });
+  await commands.recordFetches();
+  const strip = createThumbnails({ container, url });
+  await new Promise((resolve) => strip.addEventListener('load', resolve, { once: true }));
+  // Longer than the strip waits for its width to settle.
+  await new Promise((resolve) => setTimeout(resolve, 400));
+
+  // Narrower every 50 ms for 500 ms: a strip that drew 200 ms after the first change would draw twice more.
+  for (let width = 380; width > 180; width -= 20) {
+    container.style.width = `${width}px`;
+    await new Promise((resolve) => setTimeout(resolve, 50));
+  }
+  await new Promise((resolve) => strip.addEventListener('load', resolve, { once: true }));
+  // Round-trips Playwright so every request event before load lands before the read.
+  await page.screenshot({ save: false });
+
+  expect((await commands.recordedFetches()).filter((path) => path === url)).toHaveLength(2);
+});
+
+test('fetches nothing once destroyed while its new width settles', async () => {
+  const strip = createThumbnails({ container, url });
+  await new Promise((resolve) => strip.addEventListener('load', resolve));
+  // Longer than the strip waits after its first frame changed its height.
+  await new Promise((resolve) => setTimeout(resolve, 400));
+  container.style.width = '300px';
+  await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+  strip.destroy();
+  await page.screenshot({ save: false });
+  await commands.recordFetches();
+
+  // Longer than the strip waits for its width to settle.
+  await new Promise((resolve) => setTimeout(resolve, 400));
+  await page.screenshot({ save: false });
+
+  expect(await commands.recordedFetches()).toEqual([]);
+});
+
 test('draws as if nothing were cached when IndexedDB fails', async () => {
   // A newer version of its database than the strip opens, so each of its requests fails.
   const open = indexedDB.open('scrubline-strips', 2);

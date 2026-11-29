@@ -14,7 +14,7 @@ export type ThumbnailOptions = {
 
 /** The options of createThumbnails(). */
 export type ThumbnailsOptions = {
-  /** Element the strip is appended to. It takes its width. */
+  /** Element the strip is appended to. It takes its width, and is drawn again when that changes. */
   container: HTMLElement | ShadowRoot;
   url: string;
 };
@@ -25,7 +25,7 @@ type ThumbnailsEventMap = {
 };
 
 /**
- * A strip of thumbnails being drawn. Fires `load` when every frame is drawn and `error` when the
+ * A strip of thumbnails being drawn. Fires `load` when every frame is drawn, again after each resize, and `error` when the
  * stream can't be decoded. An `error` that no listener calls preventDefault() on is also reported
  * as uncaught.
  */
@@ -58,7 +58,7 @@ export interface Thumbnails extends EventTarget {
 /** The props of Thumbnails from scrubline/react. */
 export type ThumbnailsProps = {
   url: string;
-  /** Called when every frame is drawn. */
+  /** Called when every frame is drawn, and again after each resize. */
   onLoad?: () => void;
   /** Called when the stream can't be decoded. The error is then not reported as uncaught. */
   onError?: (error: Error) => void;
