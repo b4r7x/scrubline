@@ -36,6 +36,13 @@ test('takes what a master lists as playlists', () => {
   expect(index.isPlaylist('https://cdn.example/stream/master.m3u8')).toBe(false);
 });
 
+test('knows a media playlist it read as a playlist', () => {
+  const index = playlists(4);
+  index.read(vod, audioUrl);
+
+  expect(index.isPlaylist(audioUrl)).toBe(true);
+});
+
 test('has each VOD segment after the first fetch the 3 after it, fewer near the end', () => {
   const index = playlists(3);
   index.read(vod, audioUrl);
@@ -59,6 +66,14 @@ test('has no version once a playlist is live, and fetches nothing ahead in it', 
 
   expect(index.version()).toBeUndefined();
   expect(index.following(segment(0))).toBeUndefined();
+});
+
+test('has no version though the live playlist it read has ended since', () => {
+  const index = playlists(4);
+  index.read(vod.replace('#EXT-X-ENDLIST\n', ''), audioUrl);
+  index.read(vod, audioUrl);
+
+  expect(index.version()).toBeUndefined();
 });
 
 test('fetches nothing ahead in byte ranges, but still has a version', () => {
