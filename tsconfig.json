@@ -11,5 +11,5 @@
     "allowImportingTsExtensions": true,
     "skipLibCheck": true
   },
-  "include": ["src", "playground", "bench", "vite.config.ts"]
+  "include": ["src", "playground", "bench", "vite.config.ts", "site/src/sections/samples/react.tsx"]
 }

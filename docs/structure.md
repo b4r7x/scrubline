@@ -207,15 +207,16 @@ These rules aren't enforced by a linter yet, only by review.
 
 ## Site
 
-The project page: one page in Solid. Like the playground, it's a package in the workspace that imports `scrubline` by name, never `src/` by path. It never imports `scrubline/react`, whose TSX would be checked against Solid's JSX. `base: './'` lets the build sit at any path.
+The project page: one page in Solid. Like the playground, it's a package in the workspace that imports `scrubline` by name, never `src/` by path. Its code never imports `scrubline/react`, whose TSX would be checked against Solid's JSX. The React sample in `src/sections/samples/` is only shown, so the site's tsconfig leaves it out and the root's tsconfig checks it. `base: './'` lets the build sit at any path.
 
 ```
 site/
   package.json           depends on scrubline, solid-js and hls.js
   index.html             the head and #root
+  tsconfig.json          Solid's JSX over src/ and vite.config.ts, without the React sample
   vite.config.ts         the Solid plugin; a Node project, and a browser project that serves fixtures/ like the root's and allows the clipboard
   src/
-    main.tsx             renders the demo
+    main.tsx             renders the sections in page order
     elements.d.ts        the two custom elements in Solid's JSX: for goes through attr:, the worker through prop:
     demo/
       demo.tsx           #demo: the form, the presets and Copy link, or one line where there's no WebCodecs; the chosen URL goes into ?src=, its playlist is checked, and a recording gets a fresh <Stream>
@@ -228,4 +229,11 @@ site/
       playlist.test.ts
       check.ts           check(url): reads the playlist and a master's first variant; the problem, or undefined for a recording
       check.test.ts
+    sections/
+      code.tsx           #use: the four samples, imported ?raw, in <pre><code>
+      samples/           the code #use shows: never run, typechecked except element.html
+        element.html     the custom elements
+        functions.ts     createWaveform, createThumbnails, peaks() and thumbnails()
+        react.tsx        <Waveform> and <Thumbnails>; checked by the root's tsc (react-jsx), left out of the site's
+        worker.ts        the waveform handed scrubline/worker
 ```
