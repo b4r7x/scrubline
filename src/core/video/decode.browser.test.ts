@@ -149,6 +149,18 @@ test('takes two times on one I-frame from the full video', async () => {
   expect(frames[1].time).toBeCloseTo(1.48);
 });
 
+test("takes a live stream's frames from its full video, I-frames or not", async () => {
+  withIFrames();
+  const live = `/live/s${Math.random().toString(36).slice(2, 8)}/sine/muxed/90p/playlist.m3u8`;
+  const inner = window.fetch;
+  window.fetch = (input, init) => inner(String(input).endsWith('/sine/muxed/90p/playlist.m3u8') ? live : input, init);
+  const video = await openVideo('/sine/muxed/master.m3u8');
+  const frames = await collect(video.frames([1]));
+  video.close();
+
+  expect(frames.map((frame) => frame.time)).toEqual([expect.closeTo(1)]);
+});
+
 test('takes the frame at or before each time asked, at the width asked', async () => {
   const video = await openVideo('/sine/muxed/master.m3u8');
   const frames = await collect(video.frames([-1, 1, 4.99], 80));

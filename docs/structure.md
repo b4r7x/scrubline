@@ -31,7 +31,7 @@ src/                 the library
       prefetch.browser.test.ts  the fixtures' I-frame playlists decode: TS with its file's tables, mid-file I-frames too, fMP4 with its init by its range, and each time asked gives the I-frame at or before it; the next ones asked are fetched while the first loads
       input.ts       hlsInput(source): the Input every decode.ts opens, on the stream's own clock from 0 even when its playlists carry a date
     video/
-      decode.ts      openVideo(url, ahead): the cheapest full video's duration and segment starts, read from its playlists (on a live stream, what they list so far); then frames(times, width): the frames at or before those times, as ImageBitmaps, from the cheapest I-frame playlist when the master lists one and no two times fall on one I-frame, else from the full video, with the playlists as the version of a VOD
+      decode.ts      openVideo(url, ahead): the cheapest full video's duration and segment starts, read from its playlists (on a live stream, what they list so far); then frames(times, width): the frames at or before those times, as ImageBitmaps, from the cheapest I-frame playlist when the master lists one, no two times fall on one I-frame and the stream isn't live, else from the full video, with the playlists as the version of a VOD
       decode.browser.test.ts
       types.ts       Thumbnail
     idb/

@@ -3,7 +3,7 @@ import { hlsInput } from '../hls/input';
 import { prefetchingSource } from '../hls/prefetch';
 import type { Thumbnail } from './types';
 
-// Reads the cheapest full video's duration, segment starts (on a live stream, what its playlists list so far) and version (the playlists' text for a VOD) from its playlists; `frames` decodes the frame at or before each time, `width` wide, from the cheapest I-frame playlist when the master lists one and no two times fall on one I-frame, else from the full video, fetching `ahead` segments ahead (4 unless given).
+// Reads the cheapest full video's duration, segment starts (on a live stream, what its playlists list so far) and version (the playlists' text for a VOD) from its playlists; `frames` decodes the frame at or before each time, `width` wide, from the cheapest I-frame playlist when the master lists one, no two times fall on one I-frame and the stream isn't live, else from the full video, fetching `ahead` segments ahead (4 unless given).
 export async function openVideo(url: string, ahead?: number) {
   const { source, version, starts, ask } = prefetchingSource(url, ahead);
   const input = hlsInput(source);
@@ -28,8 +28,8 @@ export async function openVideo(url: string, ahead?: number) {
       version: version(),
       async *frames(times: number[], width?: number): AsyncGenerator<Thumbnail> {
         const asked = ask(times);
-        // An I-frame can't give two different frames.
-        const fallback = full !== null && new Set(asked).size < asked.length;
+        // An I-frame can't give two different frames. On a live playlist Mediabunny places the I-frame track by its media timestamps, so an EXTINF sum can miss its I-frame by more than the 4 ms asked past it.
+        const fallback = full !== null && (version() === undefined || new Set(asked).size < asked.length);
         try {
           for await (const canvas of new CanvasSink(fallback ? full : track, { width }).canvasesAtTimestamps(fallback ? times : asked)) {
             if (canvas !== null) {
