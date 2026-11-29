@@ -172,6 +172,8 @@ test('fetches only the segments its frames are in', async () => {
   await commands.recordFetches();
   const strip = createThumbnails({ container, url: '/sine/muxed/master.m3u8' });
   await new Promise((resolve) => strip.addEventListener('load', resolve));
+  // Round-trips Playwright so every request event before load lands before the read.
+  await page.screenshot({ save: false });
 
   const fetched = (await commands.recordedFetches()).filter((path) => path.startsWith('/sine/muxed/'));
   expect(fetched.sort()).toEqual([
