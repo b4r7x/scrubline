@@ -218,6 +218,7 @@ site/
   src/
     main.tsx             renders the sections in page order
     elements.d.ts        the two custom elements in Solid's JSX: for goes through attr:, the worker through prop:
+    links.ts             the repository's URL, which the hero and the footer link
     demo/
       demo.tsx           #demo: the form, the presets and Copy link, or one line where there's no WebCodecs; the chosen URL goes into ?src=, its playlist is checked, and a recording gets a fresh <Stream>
       demo.browser.test.tsx
@@ -230,7 +231,9 @@ site/
       check.ts           check(url): reads the playlist and a master's first variant; the problem, or undefined for a recording
       check.test.ts
     sections/
+      hero.tsx           the <header>: what scrubline does, Try it and GitHub
       code.tsx           #use: the four samples, imported ?raw, in <pre><code>
+      footer.tsx         the <footer>: the license, the source, Mediabunny and hls.js
       samples/           the code #use shows: never run, typechecked except element.html
         element.html     the custom elements
         functions.ts     createWaveform, createThumbnails, peaks() and thumbnails()
