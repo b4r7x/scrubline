@@ -1,0 +1,155 @@
+.hero {
+  display: grid;
+  gap: 16px 48px;
+  padding-top: 48px;
+}
+
+.hero h1 {
+  /* Martian's side bearing, so the s lines up with the text below. */
+  margin-left: -0.07em;
+  font: 300 clamp(40px, 14vw, 112px) / 1 var(--mono);
+  font-stretch: 112.5%;
+  letter-spacing: -0.05em;
+}
+
+.hero .lead {
+  font-size: clamp(22px, 2.4vw, 28px);
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+
+.hero .lead + p {
+  max-width: 60ch;
+  color: var(--muted);
+}
+
+.bracket + .bracket {
+  margin-left: 20px;
+}
+
+main > section {
+  display: grid;
+  row-gap: 16px;
+  margin-top: 112px;
+  padding-top: 56px;
+  /* A ruler: a tick every 16 px, a long one every 160 px, one frame of the strip. */
+  background:
+    repeating-linear-gradient(90deg, var(--muted) 0 1px, transparent 0 160px) 0 0 / 100% 10px no-repeat,
+    repeating-linear-gradient(90deg, var(--line) 0 1px, transparent 0 16px) 0 0 / 100% 5px no-repeat;
+}
+
+main > section > p {
+  max-width: 65ch;
+  color: var(--muted);
+}
+
+h3 {
+  margin-top: 24px;
+}
+
+pre {
+  overflow-x: auto;
+  padding: 20px 24px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  font: 12.5px / 1.7 var(--mono);
+  font-stretch: 87.5%;
+}
+
+pre code {
+  font-size: inherit;
+}
+
+ol,
+ul {
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+
+li {
+  padding: 16px 0 16px 48px;
+  border-top: 1px solid var(--line);
+  counter-increment: step;
+}
+
+li::before {
+  float: left;
+  margin-left: -48px;
+  font: 12px / 2.1 var(--mono);
+  color: var(--muted);
+}
+
+ol li::before {
+  content: counter(step, decimal-leading-zero);
+}
+
+ul li::before {
+  content: '—';
+}
+
+table {
+  border-collapse: collapse;
+  font-size: 15px;
+}
+
+th,
+td {
+  padding: 12px 16px 12px 0;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+
+thead th {
+  font: 12px / 1.5 var(--mono);
+  color: var(--muted);
+}
+
+th {
+  font-weight: 500;
+}
+
+td {
+  font: 13px / 1.6 var(--mono);
+}
+
+footer {
+  margin-top: 128px;
+  padding: 24px 0 48px;
+  border-top: 1px solid var(--line);
+  font-size: 14px;
+  color: var(--muted);
+}
+
+@media (min-width: 760px) {
+  .hero {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .hero h1 {
+    grid-column: 1 / -1;
+  }
+
+  .hero .lead {
+    grid-row: span 2;
+  }
+
+  main > section {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
+    column-gap: 48px;
+  }
+
+  main > section > * {
+    grid-column: 2;
+  }
+
+  main > section > h2 {
+    grid-column: 1;
+  }
+
+  .deck {
+    grid-column: 1 / -1;
+  }
+}

@@ -238,6 +238,7 @@ site/
       how.tsx            #how: the four steps from a playlist to a waveform and a strip, and the costs table
       limits.tsx         #limits: what the library doesn't do
       footer.tsx         the <footer>: the license, the source, Mediabunny and hls.js
+      sections.css       the hero, the sections' two columns and ruler, the code blocks, the lists, the costs table and the footer
       samples/           the code #use shows: never run, typechecked except element.html
         element.html     the custom elements
         functions.ts     createWaveform, createThumbnails, peaks() and thumbnails()
