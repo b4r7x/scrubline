@@ -3,6 +3,7 @@ import { check } from './check';
 import { link } from './permalink';
 import { presets } from './presets';
 import { Stream } from './stream';
+import './demo.css';
 
 export function Demo() {
   if (!('AudioDecoder' in window)) {
@@ -20,16 +21,18 @@ export function Demo() {
     <section id="demo">
       <h2>Try it</h2>
       <p>Pick a stream or paste your own <code>.m3u8</code>. The stream has to be a recording, and its server has to send CORS headers.</p>
-      <form onSubmit={(e) => { e.preventDefault(); load(new FormData(e.currentTarget).get('src') as string); }}>
-        <label>Playlist URL <input name="src" type="url" required placeholder="https://…/master.m3u8" value={src()} /></label>
-        <button>Draw</button>
-      </form>
-      <For each={presets}>{(preset) => <button type="button" aria-current={src() === preset.url} onClick={() => load(preset.url)}>{preset.label} <small>{preset.note}</small></button>}</For>
-      <button type="button" onClick={async () => { await navigator.clipboard.writeText(new URL(link(src()), location.href).href); setCopied(true); clearTimeout(timer); timer = setTimeout(() => setCopied(false), 2000); }}>{copied() ? 'Copied' : 'Copy link'}</button>
-      <Switch fallback={<Stream src={src()} />}>
-        <Match when={problem.loading}><p role="status">Reading the playlist…</p></Match>
-        <Match when={problem()}><p role="alert">{problem()}</p></Match>
-      </Switch>
+      <div class="deck">
+        <form onSubmit={(e) => { e.preventDefault(); load(new FormData(e.currentTarget).get('src') as string); }}>
+          <label>Playlist URL <input name="src" type="url" required placeholder="https://…/master.m3u8" value={src()} /></label>
+          <button>Draw</button>
+        </form>
+        <For each={presets}>{(preset) => <button type="button" class="preset" aria-current={src() === preset.url} onClick={() => load(preset.url)}>{preset.label} <small>{preset.note}</small></button>}</For>
+        <button type="button" class="bracket" onClick={async () => { await navigator.clipboard.writeText(new URL(link(src()), location.href).href); setCopied(true); clearTimeout(timer); timer = setTimeout(() => setCopied(false), 2000); }}>{copied() ? 'Copied' : 'Copy link'}</button>
+        <Switch fallback={<Stream src={src()} />}>
+          <Match when={problem.loading}><p role="status">Reading the playlist…</p></Match>
+          <Match when={problem()}><p role="alert">{problem()}</p></Match>
+        </Switch>
+      </div>
     </section>
   );
 }

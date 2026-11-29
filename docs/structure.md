@@ -217,13 +217,14 @@ site/
   vite.config.ts         the Solid plugin; a Node project, and a browser project that serves fixtures/ like the root's and allows the clipboard
   src/
     main.tsx             renders the sections in page order
-    base.css             the colours, the fonts, the base type and the waveform's colours
+    base.css             the colours, the fonts, the base type, the waveform's colours and .bracket, the bracketed link style
     elements.d.ts        the two custom elements in Solid's JSX: for goes through attr:, the worker through prop:
     links.ts             the repository's URL, which the hero and the footer link
     demo/
       demo.tsx           #demo: the form, the presets and Copy link, or one line where there's no WebCodecs; the chosen URL goes into ?src=, its playlist is checked, and a recording gets a fresh <Stream>
       demo.browser.test.tsx
-      stream.tsx         one recording: the hls.js <video>, the waveform following it from a worker, the strip, and a status under each
+      demo.css           the deck: the form, the presets and Copy link beside the player, the waveform and the strip under them
+      stream.tsx         one recording: the hls.js <video>, the waveform following it from a worker, the strip, and a status under each, marked when it's an error
       presets.ts         the three public streams: label, note, URL
       permalink.ts       link(src): ?src= with / and : left readable
       permalink.test.ts

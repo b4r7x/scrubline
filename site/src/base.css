@@ -4,10 +4,14 @@
 :root {
   color-scheme: dark;
   --bg: #121211;
+  --panel: #1a1a18;
+  --well: #0b0b0a;
+  --line: #3b3b37;
   --ink: #ebebe6;
   --muted: #a3a39c;
   --dim: #6f6f68;
   --accent: #f2a93b;
+  --error: #ff8a80;
   --sans: 'Schibsted Grotesk Variable', system-ui, sans-serif;
   --mono: 'Martian Mono Variable', ui-monospace, monospace;
   /* Seven 160 px frames: the strip fills the width with no gap at the right. */
@@ -103,4 +107,31 @@ button {
 ::selection {
   background: var(--accent);
   color: var(--bg);
+}
+
+.bracket {
+  display: inline-flex;
+  justify-self: start;
+  align-items: center;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: 13px / 1 var(--mono);
+  text-decoration: none;
+}
+
+.bracket::before {
+  content: '[\a0' / '';
+  color: var(--muted);
+}
+
+.bracket::after {
+  content: '\a0]' / '';
+  color: var(--muted);
+}
+
+.bracket:hover::before,
+.bracket:hover::after {
+  color: var(--ink);
 }
