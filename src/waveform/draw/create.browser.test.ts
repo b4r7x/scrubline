@@ -112,9 +112,14 @@ test.each([
   // Past the canvas while the duration is the 2.005 s the open listed, and at 0 before the first frame.
   await expect.poll(() => playhead.getBoundingClientRect().x - container.getBoundingClientRect().x, { timeout: 15_000 }).toSatisfy((x: number) => x > 0 && x < 640);
   expect(loaded).toBe(false);
+  // The frame that moved the playhead wrote ARIA too, with the 4 or 6 s listed by then.
+  const slider = page.getByRole('slider', { name: 'Seek' });
+  expect(slider.element().getAttribute('aria-valuetext')).toMatch(/^0:03 of 0:0[46]$/);
   await new Promise((resolve) => waveform.addEventListener('load', resolve));
 
   await expect.element(page.elementLocator(container)).toMatchScreenshot('sine');
+  await expect.element(slider).toHaveAttribute('aria-valuetext', '0:03 of 0:06');
+  await expect.element(slider).toHaveAttribute('aria-valuenow', '3');
 }, 20_000);
 
 test('keeps decoding in a worker while the page is busy', async () => {

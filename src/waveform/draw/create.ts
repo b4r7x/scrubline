@@ -60,8 +60,8 @@ export function createWaveform({
   // Batches come one per audio frame; drawing each would redraw the whole waveform thousands of times.
   let dirty = false;
   let readOnly = false;
-  // The whole second aria-valuenow was last set to, so a frame writes ARIA only when it changes.
-  let second = -1;
+  // The whole second and duration ARIA was last written for, so a frame writes it only when one of them changes.
+  let written = '';
 
   // A class, not Object.assign, because Object.assign would copy the readOnly getter's value.
   const waveform = new (class extends EventTarget {
@@ -94,7 +94,7 @@ export function createWaveform({
         root.ariaValueMin = '0';
         root.style.touchAction = root.style.userSelect = 'none';
         root.style.cursor = 'pointer';
-        second = -1;
+        written = '';
       }
     }
     destroy() {
@@ -232,8 +232,9 @@ export function createWaveform({
       canvas.style.clipPath = `inset(0 0 0 ${x}px)`;
       progress.style.clipPath = `inset(0 ${canvas.width - x}px 0 0)`;
       playhead.style.transform = `translateX(${x}px)`;
-      if (!readOnly && Math.floor(media.currentTime) !== second) {
-        second = Math.floor(media.currentTime);
+      const second = Math.floor(media.currentTime);
+      if (!readOnly && `${second} ${duration}` !== written) {
+        written = `${second} ${duration}`;
         root.ariaValueMax = String(duration);
         root.ariaValueNow = String(second);
         root.ariaValueText = valueText(media.currentTime, duration);
