@@ -231,7 +231,7 @@ site/
       demo.browser.test.tsx
       demo.css           the deck: the form, the presets and Copy link beside the player, the waveform and the strip under them
       stream.tsx         one stream: the hls.js <video>, the waveform following it from a worker, the strip, and a status under each, marked when it's an error
-      presets.ts         the three public streams: label, note, URL
+      presets.ts         the four public streams, three recordings and a live one: label, note, URL
       permalink.ts       link(src): ?src= with / and : left readable
       permalink.test.ts
       playlist.ts        verdict(url, status, text): the problem a fetched playlist gives, or undefined

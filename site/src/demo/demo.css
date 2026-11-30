@@ -130,7 +130,8 @@ scrubline-thumbnails {
 @media (min-width: 760px) {
   .deck {
     grid-template-columns: minmax(0, 5fr) minmax(0, 4fr);
-    grid-template-rows: auto auto auto auto 1fr;
+    /* The form, a row per preset, and Copy link, which takes the rest beside the player. */
+    grid-template-rows: auto auto auto auto auto 1fr;
   }
 
   .deck > * {
@@ -144,7 +145,7 @@ scrubline-thumbnails {
   .deck video,
   .deck > [role] {
     grid-column: 2;
-    grid-row: 2 / 6;
+    grid-row: 2 / 7;
     align-self: stretch;
     border-left: 1px solid var(--line);
   }
