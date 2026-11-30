@@ -1,7 +1,7 @@
 {
   "name": "scrubline",
   "version": "1.0.0",
-  "description": "HLS → thumbnail sprites, WebVTT and waveform peaks in the browser",
+  "description": "Waveforms and thumbnail strips for HLS streams, recorded or live, decoded in the browser",
   "scripts": {
     "dev": "vite",
     "test": "vitest run",

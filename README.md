@@ -1,95 +1,137 @@
 # scrubline
 
-A browser TypeScript library: give it an HLS playlist (m3u8), get back thumbnail sprite sheets + WebVTT and waveform peaks. Works for recordings and live streams.
+Waveforms and thumbnail strips for HLS streams, recorded or live, decoded in the browser.
 
-Status: idea (2026-10-18). The name is free on npm.
+Give it a playlist URL. It fetches the audio and the cheapest video, decodes them with WebCodecs and draws the waveform and a strip of frames. Draw the same recording again and it comes back from IndexedDB in about 0.1 s.
 
-## Why
+## Use it
 
-- Scrubbing previews (thumbnails on the seek bar) and a waveform of the whole recording without waiting for a backend.
-- Beats server-side generation for **live** and for **previews right after recording**. For finished recordings with our own backend, server-side (ffmpeg + audiowaveform) still makes sense.
-- Know-how and control over our own use case at work, then open source (MIT).
+There are three ways in: a custom element, functions and a React component. They take the same options, fire the same events and draw the same picture.
 
-## API (sketch)
+### Custom element
 
-```ts
-const preview = await createHlsPreview('https://…/master.m3u8', {
-  sprite:   { interval: 10, width: 160, columns: 10 },
-  waveform: { pointsPerSecond: 20 },
-});
+`<scrubline-waveform for>` follows the `<video>` or `<audio>` with that id. Both elements fire `load` and `error`, like `<img>`.
 
-preview.sprites  // Blob[]
-preview.vtt      // WebVTT: time range → sprite region
-preview.peaks    // per-channel peaks, ready for wavesurfer.js
+```html
+<script type="module">
+  import 'scrubline/element';
+</script>
+
+<video id="player" controls></video>
+<scrubline-waveform src="https://example.com/master.m3u8" for="player"></scrubline-waveform>
+<scrubline-thumbnails src="https://example.com/master.m3u8"></scrubline-thumbnails>
 ```
 
-Output formats must be standard so the library can replace a server-side step without UI changes:
-- WebVTT with sprites (`#xywh=`) — works with e.g. videojs-vtt-thumbnails
-- peaks compatible with wavesurfer.js (optionally audiowaveform JSON format)
+### Functions
+
+`createWaveform` and `createThumbnails` draw into a container. `peaks()` and `thumbnails()` only compute, and yield as they decode, so you can draw them your own way. `sprite()` lays the frames out on a sheet and `vtt()` writes WebVTT cues that point into it; drawing the sheet and serving it is up to you.
+
+```ts
+import { createThumbnails, createWaveform, peaks, thumbnails } from 'scrubline';
+
+const url = 'https://example.com/master.m3u8';
+const video = document.querySelector('video')!;
+
+const waveform = createWaveform({
+  container: document.getElementById('waveform')!,
+  media: video,
+  url,
+});
+waveform.addEventListener('load', () => console.log('drawn'));
+
+createThumbnails({ container: document.getElementById('strip')!, url });
+
+for await (const { sampleRate, data } of peaks(url, 480)) {
+  console.log(sampleRate, data.length / 2);
+}
+
+for await (const { time, image } of thumbnails(url, { width: 160 })) {
+  console.log(time, image.width);
+}
+```
+
+### React
+
+React 18 or 19, an optional peer dependency. `media` can be null until the ref is set; the waveform waits for it.
+
+```tsx
+import { useState } from 'react';
+import { Thumbnails, Waveform } from 'scrubline/react';
+
+export function Player({ url }: { url: string }) {
+  const [video, setVideo] = useState<HTMLVideoElement | null>(null);
+  return (
+    <>
+      <video ref={setVideo} controls />
+      <Waveform url={url} media={video} onLoad={() => console.log('drawn')} />
+      <Thumbnails url={url} />
+    </>
+  );
+}
+```
+
+### Worker
+
+The waveform decodes on the page's thread unless you hand it a worker. On Firefox, a 6 min stream took 8.6 s on the page and 4.7 s in one. You start the worker, here with Vite's `?worker`; the library never does. [docs/worker.md](docs/worker.md) has webpack, Next.js and esbuild, the CSP rule and the bundle sizes.
+
+```ts
+import { createWaveform } from 'scrubline';
+import ScrublineWorker from 'scrubline/worker?worker';
+
+createWaveform({
+  container: document.getElementById('waveform')!,
+  media: document.querySelector('video')!,
+  url: 'https://example.com/master.m3u8',
+  worker: () => new ScrublineWorker(),
+});
+```
+
+## Seeking and events
+
+The waveform is a `role="slider"` named "Seek". A press seeks the media there, a drag keeps seeking, the arrow keys step 5 s, and Home and End go to the ends. Each one first fires a cancelable `seek` event with the `time`, so a player with its own seek API can take over; React's `onSeek` does that. `readOnly` turns all of it off.
+
+`load` comes once the whole stream is drawn, and on a live stream once its playlist ends. `error` comes when the stream can't be decoded. It's also reported as uncaught unless a listener calls `preventDefault()`; React's `onError` takes it instead.
+
+The colors, the bars, the playhead and the focus ring are set with an `appearance` object or CSS: see [docs/appearance.md](docs/appearance.md).
 
 ## How it works
 
-1. Master playlist → pick the **I-frame playlist** for thumbnails (the **lowest-quality rendition** when there's none) and the **separate audio rendition** for the waveform (we assume our playlists have both — to be confirmed).
-2. Thumbnails: keyframe timestamps → decode only those → compose the sprite on an `OffscreenCanvas`.
-3. Waveform: decode audio → min/max per bucket.
-4. Results streamed (first thumbnails after ~1 s). The waveform decodes on the page's thread unless you plug in its Web Worker, `scrubline/worker` (see [docs/worker.md](docs/worker.md)).
-5. Live: Mediabunny reloads the media playlist every target duration. The waveform and the strip are drawn again as it grows, `peaks()` and `thumbnails()` keep yielding, and all of them end at `#EXT-X-ENDLIST`. `sprite()` and `vtt()` take whatever frames you collected.
+1. It reads the master playlist and picks the audio: the separate rendition when there is one, else the lowest variant.
+2. Mediabunny demuxes the segments and WebCodecs decodes them. The audio becomes min/max pairs, 480 samples each, the way audiowaveform makes them. On four test streams they match audiowaveform's to within 1.5 of its 32,768 steps.
+3. For the strip it decodes the cheapest video, or the I-frame playlist when the master lists one, and fetches only the segments the frames fall in.
+4. Both go into IndexedDB, in the databases `scrubline` and `scrubline-strips`, with the playlists they came from. Next time it fetches the playlists only, and decodes again if they changed or the strip's width did.
 
-Demux + decode: **Mediabunny** (MPL-2.0) + WebCodecs. All code touching Mediabunny lives in `src/core/audio/`, `src/core/hls/` and `src/core/video/`, so it can later be swapped for our own demuxer without changing the API.
+A live stream's playlist is reloaded every target duration. The waveform and the strip are drawn again as it grows, `peaks()` and `thumbnails()` keep yielding until `#EXT-X-ENDLIST`, and nothing live is cached.
 
-## What a 1h recording costs
+## What it costs
 
-CPU (estimates, except peaks): keyframes every 10 s ~1–3 s, audio decode a few s, peaks **~0.26 s (measured, M4, Node 22)**.
+Chromium on an Apple M4, nothing cached, unlimited network, median of 5 runs, 2026-11-26. The server side is ffmpeg + audiowaveform for the peaks and an ffmpeg sprite for the frames, on the same machine. Shaka and Mux are public test streams of Big Buck Bunny, one from the Shaka Player demo assets and one from Mux. Shaka is fMP4 with the audio in its own rendition. Mux is TS with the audio muxed into the video, so the waveform downloads the cheapest variant whole.
 
-Network dominates:
+| | Shaka, 6:12 | Mux, 10:34 |
+|---|---|---|
+| Waveform in the browser | 1.35 s, 6.0 MB | 1.21 s, 22.5 MB |
+| ffmpeg + audiowaveform | 2.03 s | 3.34 s |
+| Thumbnails in the browser | 94 frames, 1.05 s, 4.0 MB | 64 frames, 0.77 s, 22.5 MB |
+| ffmpeg sprite | 1.47 s | 2.54 s |
 
-| What we download | 1h | 100 Mbps | 20 Mbps |
-|---|---|---|---|
-| 1080p 3 Mbps, muxed (naive) | ~1.35 GB | ~1.8 min | ~9 min |
-| lowest video 144p 85 kbps, separate (thumbnails, measured on Shaka) | 38 MB | 11 s | 23 s |
-| audio 128 kbps, separate (waveform, measured on Shaka) | 58 MB | 13 s | 31 s |
-| lowest variant 283 kbps, muxed (waveform or thumbnails, measured on Mux) | 127 MB | 12 s | 53 s |
-| 360p segment heads only (Range) + audio | ~tens to 100 MB (estimate) | a few s | ~30–40 s |
+On these two streams the browser finished first, but a server does the work once per recording and keeps the result. scrubline does it in each viewer's browser, and the cache keeps that to once per browser.
 
-The three measured rows are an hour of what `peaks()` and `thumbnails()` took in Chromium on the example streams (the time and megabytes per minute of audio × 60, at 5 runs per speed), from [docs/benchmarks.md](docs/benchmarks.md). They count decoding as well as the download. The other rows are download estimates. `thumbnails()` reads one frame per segment, so on the muxed stream it fetches the same segments as `peaks()`. At 20 Mbps on the separate stream, `peaks()` took 3.2 s for 6.0 MB that take 2.4 s at that speed, and `thumbnails()` took 2.4 s for 4.0 MB that take 1.6 s. On the muxed stream they took 9.4 s and 9.3 s for 22.5 MB that take 9.0 s. The example streams come from public CDNs, whose edge cache moves these times more than the code does. In this run, at every speed, the separate stream waited 0.74–0.75 s for its first peaks and 0.77–0.86 s for its first frame. When that wait wasn't there (`bench/results/2026-11-25-f9695f2.json`, on the same peaks code), the first peaks came after 0.09–0.13 s, and an hour of the separate stream took 7 s at 100 Mbps and 25 s at 20 Mbps. Single runs also stall: with no cap on the download, one of this run's five took 10.1 s for the separate stream's `peaks()` and one 10.8 s for its `thumbnails()`, where the medians are 1.35 s and 1.05 s.
+[docs/benchmarks.md](docs/benchmarks.md) has the same runs at 100 and 20 Mbps, the spread of each median and the time to the first peaks.
 
-### In the browser or on a server
+## Where it stops
 
-On the same machine, with no cap on the download, ffprobe, ffmpeg and audiowaveform took 2.0 s on the separate example and 3.3 s on the muxed one, where `peaks()` in Chromium took 1.4 s and 1.2 s. Both fetch the same segments. For the thumbnails, ffmpeg made a sprite of the same frames, one at each segment start (94 and 64), in 1.5 s and 2.5 s, where `thumbnails()` took 1.1 s and 0.8 s, also from the same segments. A server does it once per recording and hands every viewer the peaks or the sprite; the browser does it once per viewer, and the cache keeps it to once per browser.
+- It needs WebCodecs: Chrome and Edge 94+, Firefox 130+ on desktop, Safari 26+. Browsers turn it on only for https:// pages and localhost.
+- The stream's server has to send CORS headers.
+- A live stream is drawn from where the page joined it.
 
-On all four streams the two give the same number of peaks, and the same values within 1.5 of 32,768 steps and 0.5 on average, since both start at the cheapest video's first frame. The tables are in [docs/benchmarks.md](docs/benchmarks.md).
+## Docs
 
-## Phases
+- [docs/appearance.md](docs/appearance.md): colors, bars, the playhead and the focus ring.
+- [docs/worker.md](docs/worker.md): starting the worker with each bundler, the CSP rule, the bundle sizes.
+- [docs/benchmarks.md](docs/benchmarks.md): the measurements, written by `pnpm bench`.
+- [docs/structure.md](docs/structure.md): what each file does.
+- [docs/testing.md](docs/testing.md): how it's tested, and the commands.
 
-1. **Spike** on our real playlists: does Mediabunny read them, timing, bytes transferred.
-2. **MVP**: recordings (VOD) → sprite + VTT + peaks, worker, streamed results.
-3. **Live**: incremental updates.
-4. **Optional: own demuxer** (TS + H.264 + AAC) — if measurements show thumbnail bandwidth hurts. Enables fetching only the start of each segment (HTTP Range) up to the first complete keyframe. WebCodecs accepts H.264 Annex B and AAC ADTS without `description`, so it's a few hundred lines (estimate).
-5. **Open source**: extract from the company project.
+## License
 
-## Open questions
-
-- Segments: `.ts` or fMP4/CMAF? Codec (H.264 / HEVC)? Encryption (AES-128 / SAMPLE-AES / DRM)?
-- Do our master playlists always have a low rendition and separate audio?
-- Browser only, or Node too?
-- Target browsers — WebCodecs: Chrome/Edge 94+, Firefox 130+ (desktop), Safari 26+; check `isConfigSupported()` at runtime.
-
-## Licenses
-
-- Our code: MIT. Mediabunny as a dependency (MPL-2.0, file-level copyleft): with no changes to its files there are no obligations beyond keeping license notices; changes to its files → publish them under MPL (ideally as an upstream PR).
-- MIT/Apache/BSD building blocks in case of our own demuxer: hls-parser (MIT), m3u8-parser / mux.js / mpegts.js (Apache-2.0), mp4box (BSD-3), wavesurfer.js (BSD-3).
-- Avoid: waveform-data / peaks.js (LGPL-3.0), @remotion/media-parser (custom license), web-demuxer (no license).
-
-## Competition (as of 2026-10-18)
-
-No package found that does "HLS → sprite sheet + WebVTT + peaks" (checked ~40 packages in the Mediabunny ecosystem + web search). Closest: plyr-stream-thumbs (Cloudflare Stream only), video-thumb-generator (2018, no sprites).
-
-## Sources
-
-- https://mediabunny.dev/blog/mediabunny-now-supports-hls
-- https://mediabunny.dev/guide/media-sinks
-- https://www.w3.org/TR/webcodecs-avc-codec-registration/
-- https://www.w3.org/TR/2023/DNOTE-webcodecs-aac-codec-registration-20230825/
-- https://wavesurfer.xyz/docs/peaks/
-- https://www.mozilla.org/en-US/MPL/2.0/FAQ/
-- https://www.testmuai.com/learning-hub/webcodecs-browser-support/
+[MIT](LICENSE). Mediabunny, which does the demuxing, is a dependency under MPL-2.0, used with its files unchanged.
