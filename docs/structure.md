@@ -217,6 +217,8 @@ The project page: one page in Solid. Like the playground, it's a package in the 
 site/
   package.json           depends on scrubline, solid-js and hls.js; the two fonts are Fontsource packages
   index.html             the head and #root
+  public/
+    favicon.svg          the tab icon: five amber bars on the page's dark colour
   tsconfig.json          Solid's JSX over src/ and vite.config.ts, without the React sample
   vite.config.ts         the Solid plugin; a Node project, and a browser project that serves fixtures/ like the root's and allows the clipboard
   src/
