@@ -266,10 +266,12 @@ test('is no slider and takes no press while readOnly', async () => {
   waveform.readOnly = true;
   await page.elementLocator(container).click({ position: { x: 160, y: 50 } });
   expect(page.getByRole('slider').query()).toBeNull();
+  expect(container.querySelector('[part~=slider]')).toBeNull();
   expect(media.currentTime).toBe(3);
 
   waveform.readOnly = false;
   const slider = page.getByRole('slider', { name: 'Seek' });
+  await expect.element(slider).toHaveAttribute('part', 'slider');
   await expect.element(slider).toHaveAttribute('aria-valuetext', '0:03 of 0:06');
   await slider.click({ position: { x: 160, y: 50 } });
   expect(media.currentTime).toBeCloseTo(duration / 4);

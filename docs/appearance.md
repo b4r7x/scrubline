@@ -76,6 +76,17 @@ scrubline-waveform::part(playhead) {
 
 With `createWaveform` it sits in your container, so `[part~='playhead']` selects it. Its color and width are inline styles, and CSS only beats them with `!important`. Set them in `appearance`, or the color through `--scrubline-playhead-color`.
 
+While it seeks, the waveform's root has `part="slider"`, so CSS can give it a focus ring of its own:
+
+```css
+scrubline-waveform::part(slider):focus-visible {
+  outline: 2px solid gold;
+  outline-offset: 2px;
+}
+```
+
+With `createWaveform` or the React component the selector is `[part~='slider']:focus-visible`. A `readOnly` waveform is no slider, so it has no such part.
+
 ## Not there yet
 
 - The canvas doesn't use `devicePixelRatio`, so rounded bars look soft on a retina screen.

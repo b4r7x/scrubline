@@ -48,6 +48,21 @@ test('lets CSS style its playhead', async () => {
   await expect.element(page.elementLocator(waveform)).toMatchScreenshot('playhead-css');
 });
 
+test('lets CSS style its focus ring', async () => {
+  container.innerHTML = `
+    <style>scrubline-waveform::part(slider):focus-visible { outline: 2px solid gold }</style>
+    <scrubline-waveform src="${url}" for="player"></scrubline-waveform>`;
+  const waveform = container.querySelector('scrubline-waveform')!;
+  await new Promise((resolve) => waveform.addEventListener('load', resolve));
+  const slider = page.getByRole('slider', { name: 'Seek' }).element() as HTMLElement;
+
+  // After an earlier test's click, focus() alone doesn't match :focus-visible; a key press does, and Shift doesn't seek.
+  slider.focus();
+  await userEvent.keyboard('{Shift}');
+
+  expect(getComputedStyle(slider).outlineColor).toBe('rgb(255, 215, 0)');
+});
+
 test('restyles when its appearance is set after it is drawn', async () => {
   container.innerHTML = `<scrubline-waveform src="${url}" for="player"></scrubline-waveform>`;
   const waveform = container.querySelector('scrubline-waveform')!;

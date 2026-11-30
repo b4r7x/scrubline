@@ -7,7 +7,7 @@ import type { Message } from '../load/load';
 import type { Request } from '../load/worker';
 
 const SAMPLES_PER_PEAK = 480;
-const SLIDER_ATTRIBUTES = ['role', 'tabindex', 'aria-label', 'aria-valuemin', 'aria-valuemax', 'aria-valuenow', 'aria-valuetext'];
+const SLIDER_ATTRIBUTES = ['part', 'role', 'tabindex', 'aria-label', 'aria-valuemin', 'aria-valuemax', 'aria-valuenow', 'aria-valuetext'];
 
 type Colors = { bar: CanvasPaint; progress: CanvasPaint };
 type CanvasPaint = string | CanvasGradient;
@@ -99,7 +99,7 @@ export function createWaveform({
         }
         root.style.touchAction = root.style.userSelect = root.style.cursor = '';
       } else {
-        root.role = 'slider';
+        root.role = root.part = 'slider';
         root.tabIndex = 0;
         root.ariaLabel = 'Seek';
         root.ariaValueMin = '0';
