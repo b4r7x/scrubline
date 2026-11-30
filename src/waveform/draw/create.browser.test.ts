@@ -127,25 +127,20 @@ test.each([
 }, 20_000);
 
 test('keeps decoding in a worker while the page is busy', async () => {
-  // Busy the way an app is: long tasks with a short break between them.
-  const task = 100;
-  let busy = true;
-  (async () => {
-    while (busy) {
-      const end = performance.now() + task;
-      while (performance.now() < end);
-      await new Promise((resolve) => setTimeout(resolve));
-    }
-  })();
-  const start = performance.now();
-  // Not the stream the other files draw, which they could cache while this one runs.
-  const waveform = createWaveform({ container, media, url: '/sine/muxed/master.m3u8', readOnly: true, worker });
-  await new Promise((resolve) => waveform.addEventListener('load', resolve));
-  busy = false;
+  const id = Math.random().toString(36).slice(2, 8);
+  const stream = `/held/${id}/sine/muxed/master.m3u8`;
+  await commands.recordFetches();
+  const waveform = createWaveform({ container, media, url: stream, worker });
+  // The worker has booted and started once it asks for the playlist, which the server holds until the page's thread is stuck.
+  await expect.poll(() => commands.recordedFetches(), { timeout: 10_000 }).toContain(stream);
+  // Synchronous: the page's thread runs nothing until the server answers.
+  const busy = new XMLHttpRequest();
+  busy.open('GET', `/held/${id}/release`, false);
+  busy.send();
 
-  // In a worker this takes about 4 breaks, 6 when other test files load the machine; on the page's thread more than 10.
-  expect(performance.now() - start).toBeLessThan(8 * task);
-});
+  expect(busy.responseText).toMatch(/\.ts$/);
+  await new Promise((resolve) => waveform.addEventListener('load', resolve));
+}, 20_000);
 
 test('replaces its appearance, changes part of it, and follows the CSS variables of its container', async () => {
   const waveform = createWaveform({ container, media, url, appearance: { gain: 0.1 } });

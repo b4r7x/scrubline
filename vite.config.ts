@@ -3,6 +3,7 @@ import type { Page } from 'playwright';
 import { defineConfig } from 'vitest/config';
 import type { BrowserConfigOptions } from 'vitest/node';
 import { live } from './fixtures/live.ts';
+import { held } from './fixtures/held.ts';
 
 const fetches = new WeakMap<Page, string[]>();
 
@@ -48,7 +49,7 @@ export default defineConfig({
       {
         // Tests run from the repo root.
         publicDir: 'fixtures',
-        plugins: [live()],
+        plugins: [live(), held()],
         test: {
           name: 'browser',
           include: ['src/**/*.browser.test.{ts,tsx}'],

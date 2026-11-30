@@ -102,6 +102,7 @@ site/                the project page: Solid, its own package; pnpm --filter sit
 fixtures/            small HLS streams made by ffmpeg, served at / by the playground and the browser tests
   generate.sh        rebuilds them with ffmpeg and audiowaveform (pnpm fixtures)
   live.ts            serves /live/<id>/<path>: a fixture as a live stream from the id's first request, for the root's browser tests
+  held.ts            serves /held/<id>/<path> once /held/<id>/release is asked for, and answers the release with the second segment asked for: the worker test's latch
   sine/separate/     like the Shaka stream: fMP4, 3 video variants + one audio rendition
   sine/muxed/        like the Mux stream: TS, 3 variants with muxed audio
   sine/heaac/        HE-AAC v2 audio in TS at 44.1 kHz, whose header says 22050 Hz mono
