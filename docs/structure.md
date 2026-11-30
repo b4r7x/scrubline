@@ -225,7 +225,7 @@ site/
     elements.d.ts        the two custom elements in Solid's JSX: for goes through attr:, the worker through prop:
     links.ts             the repository's URL, which the hero and the footer link
     demo/
-      demo.tsx           #demo: the form, the presets and Copy link, or one line where there's no WebCodecs; the chosen URL goes into ?src=, its playlist is checked, and a playlist it can draw gets a fresh <Stream>
+      demo.tsx           #demo: the form, the presets and Copy link, or one line where there's no WebCodecs, another on a plain http:// page off localhost; the chosen URL goes into ?src=, its playlist is checked, and a playlist it can draw gets a fresh <Stream>
       demo.browser.test.tsx
       demo.css           the deck: the form, the presets and Copy link beside the player, the waveform and the strip under them
       stream.tsx         one stream: the hls.js <video>, the waveform following it from a worker, the strip, and a status under each, marked when it's an error

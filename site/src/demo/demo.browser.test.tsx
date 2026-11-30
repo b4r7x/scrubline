@@ -61,3 +61,15 @@ test('says so when the browser has no WebCodecs, and shows no form, presets or C
   await expect.element(page.getByText('This browser has no WebCodecs, which scrubline decodes with. Chrome and Edge 94+, Firefox 130+ on desktop and Safari 26+ have it.')).toBeInTheDocument();
   expect(page.getByRole('button').elements()).toEqual([]);
 });
+
+test('says to open the page over https or on localhost when it is plain http, and shows no form, presets or Copy link', async () => {
+  const decoder = window.AudioDecoder;
+  Reflect.deleteProperty(window, 'AudioDecoder');
+  onTestFinished(() => { window.AudioDecoder = decoder; });
+  vi.spyOn(window, 'isSecureContext', 'get').mockReturnValue(false);
+  onTestFinished(() => { vi.restoreAllMocks(); });
+  show();
+  await expect.element(page.getByText('scrubline decodes with WebCodecs, which browsers turn off on http:// pages other than localhost. Open this page over https:// or on localhost.')).toBeInTheDocument();
+  expect(page.getByText('This browser has no WebCodecs, which scrubline decodes with. Chrome and Edge 94+, Firefox 130+ on desktop and Safari 26+ have it.').elements()).toEqual([]);
+  expect(page.getByRole('button').elements()).toEqual([]);
+});
