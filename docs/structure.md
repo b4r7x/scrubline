@@ -234,7 +234,7 @@ site/
       permalink.test.ts
       playlist.ts        verdict(url, status, text): the problem a fetched playlist gives, or undefined
       playlist.test.ts
-      check.ts           check(url): reads the playlist; the problem, or undefined for one it can draw
+      check.ts           check(url): reads the start of the playlist; the problem, or undefined for one it can draw
       check.test.ts
     sections/
       hero.tsx           the <header>: what scrubline does, Try it and GitHub
