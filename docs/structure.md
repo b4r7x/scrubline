@@ -219,9 +219,11 @@ site/
   package.json           depends on scrubline, solid-js and hls.js; the two fonts are Fontsource packages
   index.html             the head and #root
   public/
+    _headers             a year's cache for assets/, whose file names carry a hash
     favicon.svg          the tab icon: five amber bars on the page's dark colour
   tsconfig.json          Solid's JSX over src/ and vite.config.ts, without the React sample
   vite.config.ts         the Solid plugin; a Node project, and a browser project that serves fixtures/ like the root's and allows the clipboard
+  wrangler.jsonc         the Cloudflare Worker that serves dist/: static assets only, no script
   src/
     main.tsx             renders the sections in page order
     base.css             the colours, the fonts, the base type, the waveform's colours and .bracket, the bracketed link style

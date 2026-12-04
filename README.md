@@ -132,6 +132,16 @@ On these two streams the browser finished first, but a server does the work once
 - [docs/structure.md](docs/structure.md): what each file does.
 - [docs/testing.md](docs/testing.md): how it's tested, and the commands.
 
+## Deploy
+
+The project page in `site/` is a Cloudflare Worker with static assets and no script, set up in `site/wrangler.jsonc`. Build it, then deploy from `site/`. Wrangler needs a Cloudflare login (`npx wrangler login`) or a `CLOUDFLARE_API_TOKEN`.
+
+```bash
+pnpm --filter site build
+cd site
+npx wrangler deploy
+```
+
 ## License
 
 [MIT](LICENSE). Mediabunny, which does the demuxing, is a dependency under MPL-2.0, used with its files unchanged.
