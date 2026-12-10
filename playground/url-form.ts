@@ -1,4 +1,4 @@
-import streams from '../../../../streams.json';
+import streams from '../streams.json';
 
 export function renderUrlForm(root: HTMLElement, onLoad: (url: string) => void): void {
   const input = document.createElement('input');

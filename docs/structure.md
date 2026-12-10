@@ -70,32 +70,9 @@ Fixtures are committed, not built on install. `generate.sh` produces the same by
 
 ## Playground
 
-Laid out after [bulletproof-react](https://github.com/alan2207/bulletproof-react/blob/master/docs/project-structure.md), minus the React bits.
+One flat folder: `main.ts`, the URL form in `url-form.ts`, and a file per panel. A panel exports `attachX(url, panels)`, plus the `<video>` if it follows playback or lines up under the player. That function builds the panel's DOM and keeps its state in a closure. A setting that should outlast a new URL, like the waveform's "Decode in a worker", sits at module level with a comment that says why. Loading a new URL destroys the old `Hls`, clears `#panels` and attaches everything again, so there's no reset code. A panel that keeps working after it's drawn returns what `main.ts` destroys on the next load, the way the waveform returns a function that destroys its `Waveform`.
 
-```
-playground/
-  app/               main.ts: load(url) makes a new Hls, attaches every feature and loads the source
-  features/          one folder per panel
-    player/          the URL form, with a preset button per stream in streams.json
-    audio/           audioInfo
-    peaks/           peaks() on the page's thread, timed
-    waveform/        createWaveform under the player, with appearance presets, the worker and a cache button
-    thumbnails/      createThumbnails under the waveform, timed, with a cache button
-```
-
-### Rules
-
-A feature is one panel. Its `attach.ts` exports `attachX(url, root)`, plus the `<video>` if the panel follows playback, as the waveform does, or lines up under the player, as the thumbnails do. That function builds the panel's DOM and keeps its state in a closure. A setting that should outlast a new URL, like the waveform's "Decode in a worker", is the exception: it sits at module level, with a comment that says why. Loading a new URL destroys the old `Hls`, clears `#panels` and attaches everything again, so there's no reset code. A panel that keeps working after it's drawn returns something `main.ts` can destroy on the next load, the way the waveform returns a function that destroys its `Waveform`.
-
-A feature only gets the folders it needs: `components/` for DOM, `utils/` for plain logic, `types.ts` for its types.
-
-Imports go one way: shared (`scrubline`, `streams.json`, and `components/` or `lib/` once something is shared) → `features/` → `app/`. Features never import each other. If two of them need the same thing, it moves to shared.
-
-No barrel `index.ts` files. Import the file itself.
-
-Want a new panel? Add `features/<name>/` and one `attach<Name>(url, panels)` line in `app/main.ts`.
-
-These rules aren't enforced by a linter yet, only by review.
+Panels never import each other, and there are no barrel files. A new panel is a file plus one `attach<Name>(url, panels)` line in `main.ts`.
 
 ## Site
 

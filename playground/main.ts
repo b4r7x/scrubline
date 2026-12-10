@@ -1,9 +1,9 @@
 import Hls from 'hls.js';
-import { attachAudio } from '../features/audio/attach';
-import { attachPeaks } from '../features/peaks/attach';
-import { renderUrlForm } from '../features/player/components/url-form';
-import { attachThumbnails } from '../features/thumbnails/attach';
-import { attachWaveform } from '../features/waveform/attach';
+import { attachAudio } from './audio';
+import { attachPeaks } from './peaks';
+import { renderUrlForm } from './url-form';
+import { attachThumbnails } from './thumbnails';
+import { attachWaveform } from './waveform';
 
 const controls = document.querySelector<HTMLDivElement>('#controls')!;
 const video = document.querySelector<HTMLVideoElement>('#video')!;
