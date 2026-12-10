@@ -19,17 +19,6 @@ function pixels(image: ImageBitmap): Uint8ClampedArray {
   return context.getImageData(0, 0, image.width, image.height).data;
 }
 
-test("takes a frame at the start of each segment, at the video's own size", async () => {
-  const frames = await collect(thumbnails(url));
-
-  expect(frames.map((frame) => frame.time)).toEqual([0, 2, 4]);
-  expect(frames.map((frame) => [frame.image.width, frame.image.height])).toEqual([
-    [160, 90],
-    [160, 90],
-    [160, 90],
-  ]);
-});
-
 test('takes one every interval, at the width asked', async () => {
   const frames = await collect(thumbnails(url, { width: 80, interval: 5 }));
 

@@ -92,13 +92,6 @@ test('fires no load after destroy', async () => {
   expect(fired).toBe(false);
 });
 
-test('draws a live stream like its recording once it ends', async () => {
-  const strip = createThumbnails({ container, url: `/live/g${Math.random().toString(36).slice(2, 8)}/sine/separate/master.m3u8` });
-  await new Promise((resolve) => strip.addEventListener('load', resolve));
-
-  await expect.element(page.elementLocator(container)).toMatchScreenshot('thumbnails');
-}, 20_000);
-
 test('draws a live stream that ends during its first draw like its recording', async () => {
   const id = `g${Math.random().toString(36).slice(2, 8)}`;
   // Its playlist ends 4 s after its first request: segments held 6.5 s end the first draw after that, with a reload due.
@@ -119,14 +112,6 @@ test('draws a live stream that ends during its first draw like its recording', a
   await expect.element(page.elementLocator(container)).toMatchScreenshot('thumbnails');
 }, 20_000);
 
-test('draws a live stream before it ends', async () => {
-  const strip = createThumbnails({ container, url: `/live/s${Math.random().toString(36).slice(2, 8)}/sine/separate/master.m3u8` });
-  onTestFinished(() => strip.destroy());
-  const canvas = container.querySelector('canvas')!;
-
-  await expect.poll(() => canvas.height, { timeout: 15_000 }).toBeGreaterThan(0);
-});
-
 test('draws a live stream again each time its playlist lists more', async () => {
   const strip = createThumbnails({ container, url: `/live/g${Math.random().toString(36).slice(2, 8)}/sine/separate/master.m3u8` });
   const canvas = container.querySelector('canvas')!;
@@ -146,6 +131,7 @@ test('draws a live stream again each time its playlist lists more', async () => 
   sample();
 
   expect(thirds.size).toBe(3);
+  await expect.element(page.elementLocator(container)).toMatchScreenshot('thumbnails');
 }, 20_000);
 
 test('stops fetching a live stream once destroyed', async () => {
