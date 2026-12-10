@@ -1,5 +1,5 @@
 // One request in its own transaction; the database is opened for it (created with its one store the first time) and closed after.
-export async function request<T>(
+async function request<T>(
   database: string,
   store: string,
   mode: IDBTransactionMode,
@@ -21,4 +21,16 @@ export async function request<T>(
   } finally {
     db.close();
   }
+}
+
+type Entry<T> = { version: string; value: T };
+
+// One entry per key, so a new version of a stream replaces the old one instead of piling up.
+export async function read<T>(database: string, store: string, key: string, version: string): Promise<T | undefined> {
+  const entry = await request<Entry<T> | undefined>(database, store, 'readonly', (objectStore) => objectStore.get(key));
+  return entry?.version === version ? entry.value : undefined;
+}
+
+export async function write<T>(database: string, store: string, key: string, version: string, value: T): Promise<void> {
+  await request(database, store, 'readwrite', (objectStore) => objectStore.put({ version, value } satisfies Entry<T>, key));
 }

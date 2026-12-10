@@ -1,8 +1,8 @@
 import { openVideo } from '../../core/video/decode';
 import { dispatchError } from '../../core/events';
+import { read, write } from '../../core/idb/request';
 import { times } from '../data/times';
 import type { Thumbnails, ThumbnailsOptions } from '../types';
-import { readStrip, writeStrip } from './cache';
 
 // The width of YouTube's storyboard frames.
 const WIDTH = 160;
@@ -59,7 +59,7 @@ export function createThumbnails({ container, url }: ThumbnailsOptions): Thumbna
       try {
         const key = `${canvas.width} ${href}`;
         // Storage can be blocked or full, and then the strip is drawn as if nothing were cached.
-        const cached = !signal.aborted && video.version && (await readStrip(key, video.version).catch(() => undefined));
+        const cached = !signal.aborted && video.version && (await read<Blob>('scrubline-strips', 'strips', key, video.version).catch(() => undefined));
         if (signal.aborted) {
           return;
         }
@@ -100,7 +100,7 @@ export function createThumbnails({ container, url }: ThumbnailsOptions): Thumbna
           if (!signal.aborted && video.version) {
             const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve));
             if (blob && !signal.aborted) {
-              await writeStrip(key, video.version, blob).catch(() => {});
+              await write('scrubline-strips', 'strips', key, video.version, blob).catch(() => {});
             }
           }
         }

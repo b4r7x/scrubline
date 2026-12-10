@@ -1,5 +1,5 @@
 import { openAudio } from '../../core/audio/decode';
-import { readPeaks, writePeaks } from './cache';
+import { read, write } from '../../core/idb/request';
 import { computePeaks } from '../data/peaks';
 import type { PeakBatch } from '../types';
 
@@ -16,7 +16,7 @@ export async function* loadPeaks(url: string, samplesPerPeak: number, signal?: A
       yield { duration: await audio.duration() };
       const key = `${samplesPerPeak} ${url}`;
       // Storage can be blocked or full, and then the peaks are computed as if nothing were cached.
-      const cached = audio.version && (await readPeaks(key, audio.version).catch(() => undefined));
+      const cached = audio.version && (await read<PeakBatch>('scrubline', 'peaks', key, audio.version).catch(() => undefined));
       if (cached) {
         yield cached;
       } else {
@@ -32,7 +32,7 @@ export async function* loadPeaks(url: string, samplesPerPeak: number, signal?: A
         }
         // Before done, since the page terminates the worker on done.
         if (audio.version) {
-          await writePeaks(key, audio.version, peaks).catch(() => {});
+          await write('scrubline', 'peaks', key, audio.version, peaks).catch(() => {});
         }
       }
     } finally {

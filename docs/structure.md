@@ -10,7 +10,7 @@ src/                 the library
     audio/           decodes the audio track to PCM
     hls/             reads the playlists and fetches the segments ahead for Mediabunny
     video/           decodes frames of the cheapest video or of the I-frame playlist
-    idb/             one IndexedDB request, for both caches
+    idb/             reads and writes an entry by key and version, for both caches
     events.ts        the typed addEventListener of both, and dispatchError, which reports an error nobody handles
   waveform/
     data/            peaks() and columns(): they only compute
