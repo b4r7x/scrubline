@@ -1,6 +1,7 @@
 import element from './samples/element.html?raw';
 import functions from './samples/functions.ts?raw';
 import react from './samples/react.tsx?raw';
+import sprite from './samples/sprite.ts?raw';
 import worker from './samples/worker.ts?raw';
 
 export function Code() {
@@ -14,6 +15,8 @@ export function Code() {
       <h3>Functions</h3>
       <p><code>createWaveform</code> and <code>createThumbnails</code> draw into a container. <code>peaks()</code> and <code>thumbnails()</code> only compute, so you can draw them your own way.</p>
       <pre><code>{functions}</code></pre>
+      <p>For a player that shows thumbnails from a WebVTT track, <code>sprite()</code> lays the frames out on one sheet and <code>vtt()</code> writes the cues that point into it. The last cue ends at the video's duration, which <code>videoInfo()</code> reads from the playlists. Serving the two files is up to you.</p>
+      <pre><code>{sprite}</code></pre>
       <h3>React</h3>
       <p><code>media</code> can be null until the ref is set; the waveform waits for it.</p>
       <pre><code>{react}</code></pre>

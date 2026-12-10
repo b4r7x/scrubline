@@ -20,7 +20,7 @@ src/                 the library
     react/           <Waveform>
     types.ts         the types the layers share, the props included
   thumbnails/
-    data/            thumbnails(), sprite() and vtt(): they only compute
+    data/            thumbnails(), videoInfo(), sprite() and vtt(): they only compute
     draw/            createThumbnails: the strip on a canvas, and its cache
     element/         <scrubline-thumbnails>
     react/           <Thumbnails>

@@ -6,6 +6,12 @@ export type Tile = { x: number; y: number; width: number; height: number };
 /** The size of a sprite sheet and where each frame goes on it, as sprite() lays them out. */
 export type Sprite = { width: number; height: number; tiles: Tile[] };
 
+/** The stream's video as videoInfo() reads it. */
+export type VideoInfo = {
+  /** In seconds, from the playlists. */
+  duration: number;
+};
+
 /** The options of thumbnails(). */
 export type ThumbnailOptions = {
   /** In pixels; the height keeps the video's aspect ratio. @default the video's own width */

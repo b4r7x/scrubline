@@ -24,7 +24,7 @@ There are three ways in: a custom element, functions and a React component. They
 
 ### Functions
 
-`createWaveform` and `createThumbnails` draw into a container. `peaks()` and `thumbnails()` only compute, and yield as they decode, so you can draw them your own way. `sprite()` lays the frames out on a sheet and `vtt()` writes WebVTT cues that point into it; drawing the sheet and serving it is up to you.
+`createWaveform` and `createThumbnails` draw into a container. `peaks()` and `thumbnails()` only compute, and yield as they decode, so you can draw them your own way.
 
 ```ts
 import { createThumbnails, createWaveform, peaks, thumbnails } from 'scrubline';
@@ -48,6 +48,29 @@ for await (const { sampleRate, data } of peaks(url, 480)) {
 for await (const { time, image } of thumbnails(url, { width: 160 })) {
   console.log(time, image.width);
 }
+```
+
+For a player that shows thumbnails from a WebVTT track, `sprite()` lays the frames out on one sheet and `vtt()` writes the cues that point into it. The last cue ends at the video's duration, which `videoInfo()` reads from the playlists. Serving the two files is up to you.
+
+```ts
+import { sprite, thumbnails, videoInfo, vtt } from 'scrubline';
+
+const url = 'https://example.com/master.m3u8';
+
+const frames = [];
+for await (const frame of thumbnails(url, { width: 160 })) {
+  frames.push(frame);
+}
+const { duration } = await videoInfo(url);
+const { width, height, tiles } = sprite(frames.length, 160, frames[0].image.height, 10);
+
+const sheet = new OffscreenCanvas(width, height);
+const context = sheet.getContext('2d')!;
+frames.forEach(({ image }, i) => context.drawImage(image, tiles[i].x, tiles[i].y));
+const jpeg = await sheet.convertToBlob({ type: 'image/jpeg' });
+
+const track = vtt(frames.map(({ time }) => time), duration, 'sheet.jpg', tiles);
+console.log(jpeg.size, track);
 ```
 
 ### React

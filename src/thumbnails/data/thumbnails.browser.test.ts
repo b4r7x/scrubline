@@ -1,5 +1,7 @@
 import { expect, test } from 'vitest';
-import { thumbnails } from './thumbnails';
+import { sprite } from './sprite';
+import { thumbnails, videoInfo } from './thumbnails';
+import { vtt } from './vtt';
 
 const url = '/sine/separate/master.m3u8';
 
@@ -56,6 +58,27 @@ for (const fixture of ['separate', 'muxed']) {
     }
   });
 }
+
+test("makes a sprite sheet of the frames and its WebVTT track, the last cue up to the video's end", async () => {
+  const frames = await collect(thumbnails(url, { width: 160 }));
+  const { duration } = await videoInfo(url);
+  const { width, height, tiles } = sprite(frames.length, 160, frames[0].image.height, 2);
+  const sheet = new OffscreenCanvas(width, height);
+  const context = sheet.getContext('2d')!;
+  frames.forEach(({ image }, i) => context.drawImage(image, tiles[i].x, tiles[i].y));
+  const jpeg = await createImageBitmap(await sheet.convertToBlob({ type: 'image/jpeg' }));
+
+  expect([jpeg.width, jpeg.height]).toEqual([320, 180]);
+  expect(vtt(frames.map(({ time }) => time), duration, 'sheet.jpg', tiles)).toBe(
+    'WEBVTT\n\n' +
+      '00:00:00.000 --> 00:00:02.000\n' +
+      'sheet.jpg#xywh=0,0,160,90\n\n' +
+      '00:00:02.000 --> 00:00:04.000\n' +
+      'sheet.jpg#xywh=160,0,160,90\n\n' +
+      '00:00:04.000 --> 00:00:06.000\n' +
+      'sheet.jpg#xywh=0,90,160,90\n\n',
+  );
+});
 
 test("keeps taking a live stream's frames until it ends", async () => {
   const frames = await collect(thumbnails(`/live/g${Math.random().toString(36).slice(2, 8)}/sine/separate/master.m3u8`));
