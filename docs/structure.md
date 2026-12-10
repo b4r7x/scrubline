@@ -36,7 +36,7 @@ fixtures/            small HLS streams, served at / by the playground and the br
     heaac/           HE-AAC v2 audio in TS at 44.1 kHz, whose header says 22050 Hz mono
 screenshots/         the pictures the drawing tests compare against
 bench/               times peaks() and thumbnails() in Chromium against ffmpeg (pnpm bench [part of a label])
-  results/           one JSON file per full run; the same run writes docs/benchmarks.md
+  results/           the last full run's JSON (earlier runs are in git history); the same run writes docs/benchmarks.md
 docs/                the pages the README links to
 streams.json         test streams for the playground and the bench: the two public ones and the two fixtures
 package.json         the scrubline package; `exports` has `scrubline`, `scrubline/element`, `scrubline/react` and `scrubline/worker`
