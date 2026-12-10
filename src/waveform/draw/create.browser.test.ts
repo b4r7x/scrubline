@@ -81,6 +81,21 @@ test('decodes a stream again when its playlists changed', async () => {
   await expect.poll(async () => (await commands.recordedFetches()).some((path) => path.endsWith('.m4s'))).toBe(true);
 });
 
+test('draws as if nothing were cached when IndexedDB fails', async () => {
+  // A newer version of its database than the waveform opens, so each of its requests fails.
+  const open = indexedDB.open('scrubline', 2);
+  await new Promise((resolve) => (open.onsuccess = resolve));
+  open.result.close();
+  onTestFinished(() => {
+    indexedDB.deleteDatabase('scrubline');
+  });
+
+  const waveform = createWaveform({ container, media, url });
+  await new Promise((resolve) => waveform.addEventListener('load', resolve));
+
+  await expect.element(page.elementLocator(container)).toMatchScreenshot('sine');
+});
+
 test('stops fetching a live stream once destroyed', async () => {
   const id = `s${Math.random().toString(36).slice(2, 8)}`;
   const waveform = createWaveform({ container, media, url: `/live/${id}/sine/separate/master.m3u8` });
@@ -129,6 +144,14 @@ test('keeps decoding in a worker while the page is busy', async () => {
   expect(busy.responseText).toMatch(/\.ts$/);
   await new Promise((resolve) => waveform.addEventListener('load', resolve));
 }, 20_000);
+
+test("takes a relative url from the page's <base>, decoding in a worker", async () => {
+  const base = document.head.appendChild(document.createElement('base'));
+  base.href = '/sine/separate/';
+  onTestFinished(() => base.remove());
+  const waveform = createWaveform({ container, media, url: 'master.m3u8', worker });
+  await new Promise((resolve) => waveform.addEventListener('load', resolve));
+});
 
 test('replaces its appearance, changes part of it, and follows the CSS variables of its container', async () => {
   const waveform = createWaveform({ container, media, url, appearance: { gain: 0.1 } });
