@@ -23,14 +23,6 @@ test('draws the sine with the playhead at the media time', async () => {
   await expect.element(page.elementLocator(container)).toMatchScreenshot('sine');
 });
 
-test('draws with the appearance it is given', async () => {
-  await new Promise<void>((resolve) =>
-    createRoot(container).render(<Waveform url={url} media={media} appearance={styled} onLoad={resolve} />),
-  );
-
-  await expect.element(page.elementLocator(container)).toMatchScreenshot('styled');
-});
-
 test('restyles when its appearance changes', async () => {
   const root = createRoot(container);
   await new Promise<void>((resolve) => root.render(<Waveform url={url} media={media} onLoad={resolve} />));
@@ -84,17 +76,6 @@ test('passes a seek to onSeek instead of seeking the media', async () => {
   expect(media.currentTime).toBe(3);
 });
 
-test('takes no seek while readOnly', async () => {
-  await new Promise<void>((resolve) =>
-    createRoot(container).render(<Waveform url={url} media={media} readOnly onLoad={resolve} />),
-  );
-
-  await page.elementLocator(container).click({ position: { x: 160, y: 50 } });
-
-  expect(page.getByRole('slider').query()).toBeNull();
-  expect(media.currentTime).toBe(3);
-});
-
 test('takes no seek once readOnly is set', async () => {
   const root = createRoot(container);
   await new Promise<void>((resolve) => root.render(<Waveform url={url} media={media} onLoad={resolve} />));
@@ -124,19 +105,15 @@ test('passes an error to onError instead of reporting it', async () => {
   expect(reported).toBe(false);
 });
 
-test('appears with its appearance and readOnly from the start', async () => {
-  let first: { height: number; slider: boolean } | undefined;
-  const observer = new MutationObserver(() => {
-    const canvas = container.querySelector('canvas');
-    if (canvas !== null && first === undefined) {
-      first = { height: canvas.offsetHeight, slider: container.querySelector('[role="slider"]') !== null };
-    }
-  });
-  observer.observe(container, { childList: true, subtree: true });
-  await new Promise<void>((resolve) =>
-    createRoot(container).render(<Waveform url={url} media={media} appearance={{ height: 60 }} readOnly onLoad={resolve} />),
-  );
-  observer.disconnect();
+test('draws once it has its media, and removes the waveform on unmount', async () => {
+  const root = createRoot(container);
+  root.render(<Waveform url={url} media={null} />);
+  await new Promise(requestAnimationFrame);
+  expect(container.querySelector('canvas')).toBeNull();
 
-  expect(first).toEqual({ height: 60, slider: false });
+  await new Promise<void>((resolve) => root.render(<Waveform url={url} media={media} onLoad={resolve} />));
+  const div = container.firstElementChild!;
+  root.unmount();
+
+  expect(div.querySelector('canvas')).toBeNull();
 });

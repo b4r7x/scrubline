@@ -63,7 +63,7 @@ test('lets CSS style its focus ring', async () => {
   expect(getComputedStyle(slider).outlineColor).toBe('rgb(255, 215, 0)');
 });
 
-test('restyles when its appearance is set after it is drawn', async () => {
+test('restyles when its appearance is set after it is drawn, and removes its canvas when it is removed', async () => {
   container.innerHTML = `<scrubline-waveform src="${url}" for="player"></scrubline-waveform>`;
   const waveform = container.querySelector('scrubline-waveform')!;
   await new Promise((resolve) => waveform.addEventListener('load', resolve));
@@ -74,6 +74,9 @@ test('restyles when its appearance is set after it is drawn', async () => {
 
   await expect.element(page.elementLocator(waveform)).toMatchScreenshot('styled');
   expect(waveform.shadowRoot!.querySelector('canvas')).toBe(canvas);
+
+  waveform.remove();
+  expect(waveform.shadowRoot!.querySelector('canvas')).toBeNull();
 });
 
 test('changes part of its appearance with a function, and keeps it when it draws again', async () => {
