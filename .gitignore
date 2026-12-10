@@ -2,6 +2,7 @@
 .nuke/
 node_modules/
 dist/
+.wrangler/
 
 # Vitest browser mode: screenshots of failed tests
 .vitest/

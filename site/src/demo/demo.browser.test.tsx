@@ -81,8 +81,7 @@ test('draws the URL already drawn again when Draw is pressed', async () => {
 });
 
 test('puts the first preset in the form when ?src= is empty', async () => {
-  const fetch = window.fetch;
-  vi.stubGlobal('fetch', (input: RequestInfo | URL) => (input === presets[0].url ? new Promise(() => {}) : fetch(input)));
+  vi.stubGlobal('fetch', () => new Promise(() => {}));
   onTestFinished(() => { vi.unstubAllGlobals(); });
   history.replaceState(null, '', '?src=');
   show();

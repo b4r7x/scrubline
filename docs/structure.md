@@ -33,7 +33,7 @@ fixtures/            small HLS streams, served at / by the playground and the br
   held.ts            holds a fixture back until the test releases it: the worker test's latch
   sine/              the three streams; separate/ and muxed/ with audiowaveform's peaks.json and ffmpeg's frames/ to compare against
     separate/        like the Shaka stream: fMP4, 3 video variants + one audio rendition
-    muxed/           like the Mux stream: TS, 3 variants with muxed audio
+    muxed/           like the Mux stream: TS, 3 variants with muxed audio, the lowest not listed first
     heaac/           HE-AAC v2 audio in TS at 44.1 kHz, whose header says 22050 Hz mono
 screenshots/         the pictures the drawing tests compare against
 bench/               times peaks() and thumbnails() in Chromium against ffmpeg (pnpm bench [part of a label])
