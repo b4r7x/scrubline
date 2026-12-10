@@ -42,7 +42,7 @@ await server.listen();
 const origin = server.resolvedUrls!.local[0];
 const browser = await chromium.launch();
 
-async function measure(html: string, label: string, url: string, throughput: number) {
+async function measure(query: string, label: string, url: string, throughput: number) {
   const runs: { result: BenchResult; bytes: Record<Kind, number>; requests: Record<Kind, number> }[] = [];
   for (let run = 0; run < RUNS; run++) {
     // A new context starts with an empty HTTP cache.
@@ -68,7 +68,7 @@ async function measure(html: string, label: string, url: string, throughput: num
       }
     };
     page.on('requestfinished', count);
-    await page.goto(`${origin}bench/${html}?url=${encodeURIComponent(url)}`);
+    await page.goto(`${origin}bench/index.html?${query}url=${encodeURIComponent(url)}`);
     const result = await (await page.waitForFunction(() => window.result, undefined, { timeout: 0 })).jsonValue();
     await Promise.all(sizes);
     runs.push({ result: result!, bytes, requests });
@@ -111,9 +111,9 @@ const dir = mkdtempSync(join(tmpdir(), 'scrubline-bench-'));
 for (const { label, url, rendition, video } of streams.filter((stream) => stream.label.includes(only))) {
   let data: number[] = [];
   let frames = 0;
-  for (const html of ['index.html', 'thumbnails.html']) {
+  for (const query of ['', 'thumbnails&']) {
     for (const [network, throughput] of Object.entries(NETWORKS)) {
-      const { result, metrics } = await measure(html, label, url, throughput);
+      const { result, metrics } = await measure(query, label, url, throughput);
       if ('data' in result) {
         data = result.data;
         const line = { seconds: result.seconds, ...metrics };
