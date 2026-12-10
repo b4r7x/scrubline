@@ -1,5 +1,6 @@
 import { expect, onTestFinished, test, vi } from 'vitest';
 import { withIFrames } from '../hls/iframes.fixture';
+import { rewrite } from '../hls/rewrite.fixture';
 import { openVideo } from './decode';
 
 // Not cleared between tests: a request the test before left in flight can land after the clear.
@@ -17,25 +18,6 @@ async function collect<T>(values: AsyncIterable<T>): Promise<T[]> {
     result.push(value);
   }
   return result;
-}
-
-// Each media playlist dated at its first segment, as a recording of a live stream often is.
-function dated(): void {
-  const realFetch = window.fetch;
-  onTestFinished(() => {
-    window.fetch = realFetch;
-  });
-  window.fetch = async (input, init) => {
-    const response = await realFetch(input, init);
-    const text = response.url.endsWith('.m3u8') ? await response.clone().text() : '';
-    if (!text.includes('#EXTINF')) {
-      return response;
-    }
-    const changed = new Response(text.replace('#EXTINF', '#EXT-X-PROGRAM-DATE-TIME:2026-01-01T00:00:00.000Z\n#EXTINF'));
-    // prefetch.ts resolves the playlist's URIs against it, and a new Response has none.
-    Object.defineProperty(changed, 'url', { value: response.url });
-    return changed;
-  };
 }
 
 for (const [fixture, expected] of [
@@ -68,7 +50,8 @@ for (const [fixture, expected] of [
   });
 
   test(`decodes ${fixture} with dated playlists on its own clock`, async () => {
-    dated();
+    // Each media playlist dated at its first segment, as a recording of a live stream often is.
+    rewrite((text) => (text.includes('#EXTINF') ? text.replace('#EXTINF', '#EXT-X-PROGRAM-DATE-TIME:2026-01-01T00:00:00.000Z\n#EXTINF') : undefined));
     const video = await openVideo(`/sine/${fixture}/master.m3u8`);
     const frames = await collect(video.frames(video.starts()));
 

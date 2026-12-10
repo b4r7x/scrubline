@@ -7,6 +7,13 @@ import { held } from './fixtures/held.ts';
 
 const fetches = new WeakMap<Page, string[]>();
 
+declare module 'vitest/browser' {
+  interface BrowserCommands {
+    recordFetches: () => Promise<void>;
+    recordedFetches: () => Promise<string[]>;
+  }
+}
+
 const browser = (): BrowserConfigOptions => ({
   enabled: true,
   provider: playwright(),

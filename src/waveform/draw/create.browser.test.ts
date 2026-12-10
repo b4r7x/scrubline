@@ -1,16 +1,10 @@
 import { beforeEach, expect, onTestFinished, test } from 'vitest';
 import { commands, page, userEvent } from 'vitest/browser';
 import { audioInfo } from '../../core/audio/decode';
+import { rewrite } from '../../core/hls/rewrite.fixture';
 import { createWaveform } from './create';
 import type { Gradient, Waveform } from '../types';
 import { styled } from './styled.fixture';
-
-declare module 'vitest/browser' {
-  interface BrowserCommands {
-    recordFetches: () => Promise<void>;
-    recordedFetches: () => Promise<string[]>;
-  }
-}
 
 const url = '/sine/separate/master.m3u8';
 const missing = '/missing/master.m3u8';
@@ -69,20 +63,7 @@ test('decodes a stream again when its playlists changed', async () => {
   const first = createWaveform({ container, media, url });
   await new Promise((resolve) => first.addEventListener('load', resolve));
   first.destroy();
-  const realFetch = window.fetch;
-  onTestFinished(() => {
-    window.fetch = realFetch;
-  });
-  window.fetch = async (input, init) => {
-    const response = await realFetch(input, init);
-    if (!response.url.endsWith(url)) {
-      return response;
-    }
-    const changed = new Response(`${await response.text()}\n# changed\n`);
-    // prefetch.ts resolves the playlist's URIs against it, and a new Response has none.
-    Object.defineProperty(changed, 'url', { value: response.url });
-    return changed;
-  };
+  rewrite((text, href) => (href.endsWith(url) ? `${text}\n# changed\n` : undefined));
 
   // Round-trips Playwright so the first draw's last request event lands before recordFetches clears it.
   await page.screenshot({ save: false });

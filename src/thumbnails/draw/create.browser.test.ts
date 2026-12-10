@@ -1,14 +1,8 @@
 import { beforeEach, expect, onTestFinished, test } from 'vitest';
 import { commands, page } from 'vitest/browser';
+import { rewrite } from '../../core/hls/rewrite.fixture';
 import { createThumbnails } from './create';
 import type { Thumbnails } from '../types';
-
-declare module 'vitest/browser' {
-  interface BrowserCommands {
-    recordFetches: () => Promise<void>;
-    recordedFetches: () => Promise<string[]>;
-  }
-}
 
 const url = '/sine/separate/master.m3u8';
 const missing = '/missing/master.m3u8';
@@ -207,19 +201,7 @@ test('decodes a stream again when its playlists changed', async () => {
   const first = createThumbnails({ container, url: muxed });
   await new Promise((resolve) => first.addEventListener('load', resolve));
   first.destroy();
-  const realFetch = window.fetch;
-  onTestFinished(() => {
-    window.fetch = realFetch;
-  });
-  window.fetch = async (input, init) => {
-    const response = await realFetch(input, init);
-    if (!response.url.endsWith(muxed)) {
-      return response;
-    }
-    const changed = new Response(`${await response.text()}\n# changed\n`);
-    // prefetch.ts resolves the playlist's URIs against it, and a new Response has none.
-    return Object.defineProperty(changed, 'url', { value: response.url });
-  };
+  rewrite((text, href) => (href.endsWith(muxed) ? `${text}\n# changed\n` : undefined));
 
   // Round-trips Playwright so the first draw's last request event lands before recordFetches clears it.
   await page.screenshot({ save: false });
