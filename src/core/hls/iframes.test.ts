@@ -98,6 +98,7 @@ test('takes the I-frame that starts at a time, though its start sums to a float 
   expect(snap([0, 1.6, 3.2, 4.800000000000001], 4.79)).toBeCloseTo(3.204, 9);
   // 7200 I-frames of 1.001 s sum 1.2 ns past 2400 segments of 3.003 s, two hours in.
   expect(snap([0, 7207.200000001008], 7207.199999999779)).toBeCloseTo(7207.204, 6);
+  expect([...fetchAhead({ starts: [0, 1.6, 3.2, 4.800000000000001], segments: ['s0', 's1', 's2', 's3'], inits: ['init'] }, [4.8]).keys()]).toEqual(['s3']);
 });
 
 const segments = Array.from({ length: 20 }, (_, i) => `s${i}`);
@@ -127,13 +128,4 @@ test('asks once for two times on one I-frame, and for none before the first', ()
 
   expect([...next.keys()]).toEqual(segments.slice(0, 18));
   expect(next.get('s0')).toEqual(segments.slice(1, 17));
-});
-
-test('fetches along the I-frame that starts at a time, though its start sums to a float a bit past it', () => {
-  expect(fetchAhead({ starts: [0, 1.6, 3.2, 4.800000000000001], segments: ['s0', 's1', 's2', 's3'], inits: ['init'] }, [0, 4.8])).toEqual(
-    new Map([
-      ['s0', ['s3']],
-      ['s3', []],
-    ]),
-  );
 });

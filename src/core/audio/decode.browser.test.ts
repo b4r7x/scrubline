@@ -118,7 +118,7 @@ test("reads the cheapest video's start while the audio's init is on its way", as
   });
   let releasedBy: Release | undefined;
   const spy = vi.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
-    const path = new URL(input instanceof Request ? input.url : String(input), location.href).pathname;
+    const path = new URL(String(input), location.href).pathname;
     if (path === '/sine/separate/90p/playlist.m3u8') {
       release('video');
     }
@@ -144,9 +144,9 @@ test('fetches the init segments whole, as a player does', async () => {
   const realFetch = globalThis.fetch;
   const inits: [string, string | null][] = [];
   const spy = vi.spyOn(globalThis, 'fetch').mockImplementation((input, init) => {
-    const path = new URL(input instanceof Request ? input.url : String(input), location.href).pathname;
+    const path = new URL(String(input), location.href).pathname;
     if (/init_\d+\.mp4$/.test(path)) {
-      inits.push([path, new Headers(input instanceof Request ? input.headers : init?.headers).get('Range')]);
+      inits.push([path, new Headers(init?.headers).get('Range')]);
     }
     return realFetch(input, init);
   });

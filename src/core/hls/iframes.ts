@@ -1,5 +1,4 @@
-// RFC 8216 4.3.3.6: a TS I-frame's range leaves out its file's head, the bytes before the file's first I-frame, where the tables Mediabunny needs are; with an EXT-X-MAP there is none.
-// Gives the playlist with each I-frame, and an init in a byte range, at a URI of its own: the file's URL with the Range headers to fetch and join as its fragment.
+// RFC 8216 4.3.3.6: a TS I-frame's range leaves out its file's head (the bytes before its first I-frame, with the tables Mediabunny needs; an EXT-X-MAP has none), so each I-frame, and an init in a byte range, gets a URI of its own: the file's URL with the Range headers to fetch and join as its fragment.
 export function readIFrames(text: string, base: string): { text: string; ranges: Map<string, string[]> } {
   const ranges = new Map<string, string[]>();
   const heads = new Map<string, number>();
