@@ -2,8 +2,6 @@
 .nuke/
 node_modules/
 dist/
-coverage/
-*.tsbuildinfo
 
 # Vitest browser mode: screenshots of failed tests
 .vitest/

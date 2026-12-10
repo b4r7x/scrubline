@@ -1,11 +1,5 @@
 #!/bin/sh
-# Generates the HLS fixtures with ffmpeg and audiowaveform: 6 s of a 440 Hz sine (amplitude 0.5, stereo, 48 kHz)
-# over a test pattern, packaged like the two real example streams.
-#   sine/separate/     like Shaka: fMP4, 3 video-only variants + one audio rendition
-#   sine/muxed/        like Mux: TS, 3 variants with muxed audio, lowest bandwidth not listed first
-#   sine/heaac/        like Mux's audio: HE-AAC v2 in TS at 44.1 kHz, whose header gives the AAC core's rate and channels
-#   sine/*/peaks.json  audiowaveform's peaks of the audio peaks() decodes there, for peaks.browser.test.ts
-#   sine/*/frames/     ffmpeg's frames of the cheapest video at its segment starts, for thumbnails.browser.test.ts
+# Generates the HLS fixtures with ffmpeg and audiowaveform; docs/structure.md and docs/testing.md say what each is.
 set -eu
 cd "$(dirname "$0")"
 
@@ -27,8 +21,7 @@ mkdir -p sine/separate sine/muxed sine/heaac
     -hls_segment_filename "%v/s%d.m4s" -master_pl_name master.m3u8 \
     -var_stream_map "a:0,agroup:audio,name:audio,language:en v:0,agroup:audio,name:360p v:1,agroup:audio,name:180p v:2,agroup:audio,name:90p" \
     "%v/playlist.m3u8"
-  # ffmpeg also lists the audio rendition as an audio-only variant. The Shaka master
-  # doesn't have one, so drop that STREAM-INF, its URI line and the blank line after.
+  # Drop the audio-only variant ffmpeg adds (its STREAM-INF, URI and blank line): the Shaka master has none.
   awk '/^#EXT-X-STREAM-INF:.*CODECS="mp4a\.40\.2",/ { skip = 3 } skip > 0 { skip--; next } { print }' \
     master.m3u8 > master.tmp && mv master.tmp master.m3u8
 )
@@ -46,8 +39,7 @@ mkdir -p sine/separate sine/muxed sine/heaac
     "%v/playlist.m3u8"
 )
 
-# HE-AAC v2 in TS: its header says 22050 Hz mono, it decodes to 44100 Hz stereo. ffmpeg's own
-# AAC encoder has no HE-AAC, so this takes AudioToolbox (macOS); -profile:a 28 is HE-AAC v2.
+# HE-AAC v2 (-profile:a 28) takes AudioToolbox's aac_at, so macOS: ffmpeg's own AAC encoder has none.
 ffmpeg -loglevel error -f lavfi -i "aevalsrc=0.5*sin(2*PI*440*t):c=stereo:s=44100:d=6" \
   -c:a aac_at -profile:a 28 -b:a 32k \
   -f hls -hls_time 2 -hls_playlist_type vod -hls_segment_filename "sine/heaac/s%d.ts" sine/heaac/playlist.m3u8
