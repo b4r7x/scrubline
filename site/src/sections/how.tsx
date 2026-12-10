@@ -8,6 +8,7 @@ export function How() {
         <li>For the strip it decodes the cheapest video, or the I-frame playlist when the master lists one, and fetches only the segments the frames fall in.</li>
         <li>Both go into IndexedDB with the playlists they came from. Next time it fetches the playlists only, and decodes again if they changed or the strip's width did.</li>
       </ol>
+      <p>A live stream's playlist is reloaded every target duration. The waveform and the strip are drawn again as it grows, <code>peaks()</code> and <code>thumbnails()</code> keep yielding until <code>#EXT-X-ENDLIST</code>, and nothing live is cached.</p>
       <h3>What it costs</h3>
       <p>Chromium on an Apple M4, nothing cached, unlimited network, median of 5 runs, 2026-11-26. The server side is ffmpeg + audiowaveform for the peaks and an ffmpeg sprite for the frames, on the same machine. Shaka and Mux are public test streams of Big Buck Bunny, one from the Shaka Player demo assets and one from Mux. Shaka is fMP4 with the audio in its own rendition. Mux is TS with the audio muxed into the video, so the waveform downloads the cheapest variant whole.</p>
       <table>
