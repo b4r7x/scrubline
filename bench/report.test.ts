@@ -71,25 +71,25 @@ const run = {
 };
 
 test('makes a row of each stream and network', () => {
-  expect(report(run)).toContain(
+  expect(report(run).split('## ')[0]).toContain(
     '| Fixture: sine, separate audio, fMP4 | unlimited | 6 s | 12 ms (12–14) | 27 ms (26–28) | 0 ms (0–0) | 0.10 MB | 2 + 1 + 4 | 263 ms | 0.99 MB |\n' +
       '| Fixture: sine, separate audio, fMP4 | 20 Mbps | 6 s | 12 ms (12–14) | 27 ms (26–28) | 0 ms (0–0) | 0.10 MB | 2 + 1 + 4 | 263 ms | 0.99 MB |',
   );
 });
 
 test('makes a row of each stream and network for thumbnails()', () => {
-  expect(report(run)).toContain(
+  expect(report(run).split('## ')[1]).toContain(
     '| Fixture: sine, separate audio, fMP4 | unlimited | 3 | 18 ms (17–21) | 41 ms (40–45) | 0 ms (0–0) | 0.16 MB | 2 + 1 + 3 | 409 ms | 1.63 MB |\n' +
       '| Fixture: sine, separate audio, fMP4 | 20 Mbps | 3 | 35 ms (32–38) | 83 ms (80–86) | 63 ms (51–71) | 0.16 MB | 2 + 1 + 3 | 820 ms | 1.63 MB |',
   );
 });
 
 test('makes a row of each stream for ffmpeg + audiowaveform', () => {
-  expect(report(run)).toContain('| Fixture: sine, separate audio, fMP4 | 6 s | 38 ms (33–46) | 0.10 MB | 1 + 1 + 4 | 379 ms | 0.98 MB | 1208 / 1206 | 1.28 | 0.51 |');
+  expect(report(run).split('## ')[2]).toContain('| Fixture: sine, separate audio, fMP4 | 6 s | 38 ms (33–46) | 0.10 MB | 1 + 1 + 4 | 379 ms | 0.98 MB | 1208 / 1206 | 1.28 | 0.51 |');
 });
 
 test('makes a row of each stream for the ffmpeg sprite', () => {
-  expect(report(run)).toContain('| Fixture: sine, separate audio, fMP4 | 3 / 4 | 52 ms (48–60) | 0.15 MB | 1 + 1 + 3 | 521 ms | 1.52 MB |');
+  expect(report(run).split('## ')[3]).toContain('| Fixture: sine, separate audio, fMP4 | 3 / 4 | 52 ms (48–60) | 0.15 MB | 1 + 1 + 3 | 521 ms | 1.52 MB |');
 });
 
 test('says what ran it', () => {
