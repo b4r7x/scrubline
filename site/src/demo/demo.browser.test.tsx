@@ -88,3 +88,13 @@ test('puts the first preset in the form when ?src= is empty', async () => {
   show();
   await expect.element(page.getByLabelText('Playlist URL')).toHaveValue(presets[0].url);
 });
+
+test('decodes the waveform in a worker, so the page fetches no audio segment', async () => {
+  performance.clearResourceTimings();
+  await new Promise((resolve) => { const request = indexedDB.deleteDatabase('scrubline'); request.onsuccess = request.onerror = resolve; });
+  history.replaceState(null, '', '?src=/sine/separate/master.m3u8');
+  show();
+  await expect.poll(statuses, { timeout: 10000 }).toEqual([drawn, drawn]);
+  const fetched = performance.getEntriesByType('resource') as PerformanceResourceTiming[];
+  expect(fetched.filter((entry) => entry.initiatorType === 'fetch' && entry.name.includes('/sine/separate/audio/s'))).toEqual([]);
+});
