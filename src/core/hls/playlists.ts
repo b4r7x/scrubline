@@ -70,6 +70,6 @@ export function playlists(ahead: number) {
       fetchAhead(iframePlaylist, times).forEach((next, uri) => following.set(uri, next));
       return times.map((time) => snap(iframePlaylist.starts, time));
     },
-    version: () => texts?.join('\n'),
+    version: () => texts?.sort().join('\n'),
   };
 }

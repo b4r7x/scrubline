@@ -87,6 +87,20 @@ s7.ts
   expect(playlist).toMatchObject({ master: false, live: true });
 });
 
+test('tells a VOD by its playlist type, though it has no end yet', () => {
+  const playlist = readPlaylist(
+    `#EXTM3U
+#EXT-X-TARGETDURATION:2
+#EXT-X-PLAYLIST-TYPE:VOD
+#EXTINF:2,
+s0.ts
+`,
+    base,
+  );
+
+  expect(playlist).toMatchObject({ master: false, live: false });
+});
+
 test('tells a playlist whose segments are byte ranges of one file', () => {
   const playlist = readPlaylist(
     `#EXTM3U

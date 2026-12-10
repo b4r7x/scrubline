@@ -30,7 +30,7 @@ export function readPlaylist(text: string, base: string): Playlist {
     inits,
     sequence,
     durations,
-    live: !text.includes('#EXT-X-ENDLIST'),
+    live: !/#EXT-X-ENDLIST|#EXT-X-PLAYLIST-TYPE:VOD/.test(text),
     // The init's BYTERANGE attribute too: fetched whole, it would be the whole file.
     byteRanges: text.includes('BYTERANGE'),
   };

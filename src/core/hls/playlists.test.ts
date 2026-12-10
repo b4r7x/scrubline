@@ -3,6 +3,7 @@ import { playlists } from './playlists';
 
 const masterUrl = 'https://cdn.example/stream/master.m3u8';
 const audioUrl = 'https://cdn.example/stream/audio/playlist.m3u8';
+const videoUrl = 'https://cdn.example/stream/90p/playlist.m3u8';
 const segment = (i: number) => `https://cdn.example/stream/audio/s${i}.m4s`;
 
 const master = `#EXTM3U
@@ -84,12 +85,15 @@ test('fetches nothing ahead in byte ranges, but still has a version', () => {
   expect(index.version()).toBeDefined();
 });
 
-test('gives the playlists read, with where they came from, as the version of a VOD', () => {
-  const index = playlists(4);
-  index.read(master, masterUrl);
-  index.read(vod, audioUrl);
+test('gives the playlists read, with where they came from, as the version of a VOD, whichever came first', () => {
+  const versions = [[audioUrl, videoUrl], [videoUrl, audioUrl]].map((urls) => {
+    const index = playlists(4);
+    index.read(master, masterUrl);
+    urls.forEach((url) => index.read(vod, url));
+    return index.version();
+  });
 
-  expect(index.version()).toBe(`${masterUrl}\n${master}\n${audioUrl}\n${vod}`);
+  expect(versions).toEqual(Array(2).fill(`${videoUrl}\n${vod}\n${audioUrl}\n${vod}\n${masterUrl}\n${master}`));
 });
 
 test('gives the segment starts of the last media playlist read, in byte ranges too', () => {
