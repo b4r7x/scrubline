@@ -44,10 +44,6 @@ main > section > p {
   color: var(--muted);
 }
 
-h3 {
-  margin-top: 24px;
-}
-
 pre {
   overflow-x: auto;
   padding: 20px 24px;
@@ -147,9 +143,5 @@ footer {
 
   main > section > h2 {
     grid-column: 1;
-  }
-
-  .deck {
-    grid-column: 1 / -1;
   }
 }

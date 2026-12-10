@@ -63,6 +63,7 @@ h2 {
 }
 
 h3 {
+  margin-top: 24px;
   font-size: 19px;
   font-weight: 600;
   line-height: 1.3;
@@ -82,19 +83,15 @@ a:hover {
   color: var(--ink);
 }
 
-code,
-pre,
-button,
-input,
-output {
-  font-family: var(--mono);
-}
-
 code {
+  font-family: var(--mono);
   font-size: 0.85em;
 }
 
 button {
+  padding: 0;
+  border: 0;
+  background: none;
   color: inherit;
   cursor: pointer;
 }
@@ -115,8 +112,6 @@ scrubline-waveform::part(slider):focus-visible {
   justify-self: start;
   align-items: center;
   min-height: 44px;
-  padding: 0;
-  border: 0;
   background: none;
   font: 13px / 1 var(--mono);
   text-decoration: none;
