@@ -150,6 +150,21 @@ test('replaces its appearance, changes part of it, and follows the CSS variables
   await expect.element(drawn).toMatchScreenshot('restyled');
 });
 
+test('follows a CSS variable where the page stops transitions', async () => {
+  // A common reduced-motion rule: no transition runs, so no transitionend fires.
+  const reduced = document.createElement('style');
+  reduced.textContent = '* { transition: none !important }';
+  document.head.append(reduced);
+  onTestFinished(() => reduced.remove());
+  container.style.setProperty('--scrubline-color', 'red');
+  const waveform = createWaveform({ container, media, url });
+  await new Promise((resolve) => waveform.addEventListener('load', resolve));
+
+  container.style.removeProperty('--scrubline-color');
+
+  await expect.element(page.elementLocator(container)).toMatchScreenshot('sine');
+});
+
 test('draws again at its new width when its container resizes, and fetches nothing for it', async () => {
   container.style.width = '960px';
   const waveform = createWaveform({ container, media, url, appearance: styled });

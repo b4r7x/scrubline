@@ -7,8 +7,7 @@ export function Waveform({ url, media, appearance, readOnly = false, worker, onL
   const container = useRef<HTMLDivElement>(null);
   const [waveform, setWaveform] = useState<WaveformInstance | null>(null);
 
-  // Leaves worker, appearance and readOnly out, so a new inline value doesn't recreate the waveform.
-  // A layout effect, so the listeners below are on before a fetch that fails at once fires error.
+  // Only on url and media, so a new inline worker, appearance or readOnly doesn't recreate it; a layout effect, so the listeners are on before an early error.
   useLayoutEffect(() => {
     if (media === null) {
       return;

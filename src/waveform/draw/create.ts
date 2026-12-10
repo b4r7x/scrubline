@@ -80,10 +80,9 @@ export function createWaveform({
       if (typeof next === 'function') {
         const copy = structuredClone(appearance);
         next(copy);
-        appearance = copy;
-      } else {
-        appearance = withDefaults(next);
+        next = copy;
       }
+      appearance = withDefaults(next);
       read = style(appearance);
       colors = read();
       render();
@@ -186,7 +185,8 @@ export function createWaveform({
   function sensor(color: string): HTMLSpanElement {
     const span = document.createElement('span');
     span.style.color = color;
-    span.style.transition = 'color 1ms';
+    // Important, so a page's reduced-motion `transition: none !important` doesn't stop it.
+    span.style.setProperty('transition', 'color 1ms', 'important');
     sensors.append(span);
     return span;
   }
