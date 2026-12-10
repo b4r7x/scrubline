@@ -27,6 +27,8 @@ export function createWaveform({
   readOnly: initialReadOnly = false,
   worker: makeWorker,
 }: WaveformOptions): Waveform {
+  // The worker's location is its script, so a relative URL is resolved here, and both ways cache under one key.
+  const href = new URL(url, document.baseURI).href;
   // The media can run a little past the audio, and the playhead with it.
   const root = document.createElement('div');
   root.style.cssText = 'position: relative; overflow: hidden';
@@ -142,7 +144,7 @@ export function createWaveform({
 
   function seek(wanted: number): void {
     const time = seekTime(wanted, duration);
-    if (time !== undefined) {
+    if (time !== undefined && !stopped && !readOnly) {
       const event = Object.assign(new Event('seek', { cancelable: true }), { time });
       if (waveform.dispatchEvent(event)) {
         media.currentTime = event.time;
@@ -275,8 +277,6 @@ export function createWaveform({
     }
   }
 
-  // The worker's location is its script, so a relative URL is resolved here, and both ways cache under one key.
-  const href = new URL(url, document.baseURI).href;
   // Once terminated, by destroy() or on load or error, it sends nothing more.
   const worker = makeWorker?.();
   if (worker) {

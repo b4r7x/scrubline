@@ -9,6 +9,13 @@ import { styled } from './styled.fixture';
 const url = '/sine/separate/master.m3u8';
 const missing = '/missing/master.m3u8';
 const worker = () => new Worker(new URL('../load/worker.ts', import.meta.url), { type: 'module' });
+const failed = (waveform: Waveform) =>
+  new Promise<void>((resolve) =>
+    waveform.addEventListener('error', (event) => {
+      event.preventDefault();
+      resolve();
+    }),
+  );
 
 let container: HTMLElement;
 let media: HTMLVideoElement;
@@ -253,14 +260,31 @@ test('is no slider and takes no press while readOnly', async () => {
   expect(media.currentTime).toBeCloseTo(duration / 4);
 });
 
+test('stops seeking when readOnly is set in the middle of a drag', async () => {
+  const { duration } = await audioInfo(url);
+  const waveform = createWaveform({ container, media, url });
+  await new Promise((resolve) => waveform.addEventListener('load', resolve));
+  waveform.addEventListener('seek', () => (waveform.readOnly = true), { once: true });
+
+  await userEvent.dragAndDrop(page.getByRole('slider', { name: 'Seek' }), page.elementLocator(document.body), {
+    sourcePosition: { x: 320, y: 50 },
+    targetPosition: { x: 900, y: 50 },
+  });
+
+  expect(media.currentTime).toBeCloseTo(duration / 2);
+});
+
 test('takes no press on a stream it cannot read', async () => {
-  const waveform = createWaveform({ container, media, url: missing });
-  await new Promise<void>((resolve) =>
-    waveform.addEventListener('error', (event) => {
-      event.preventDefault();
-      resolve();
-    }),
-  );
+  await failed(createWaveform({ container, media, url: missing }));
+
+  await page.getByRole('slider', { name: 'Seek' }).click({ position: { x: 160, y: 50 } });
+
+  expect(media.currentTime).toBe(3);
+});
+
+test('takes no press once a segment fails', async () => {
+  rewrite((text, href) => (href.endsWith('/audio/playlist.m3u8') ? text.replace('s2.m4s', 'gone.m4s') : undefined));
+  await failed(createWaveform({ container, media, url }));
 
   await page.getByRole('slider', { name: 'Seek' }).click({ position: { x: 160, y: 50 } });
 
@@ -282,13 +306,6 @@ test('fires error for a stream it cannot read, and reports it when nobody handle
 });
 
 test('removes what it appended on destroy, and fires no error after it', async () => {
-  const failed = (waveform: Waveform) =>
-    new Promise<void>((resolve) =>
-      waveform.addEventListener('error', (event) => {
-        event.preventDefault();
-        resolve();
-      }),
-    );
   const start = performance.now();
   await failed(createWaveform({ container, media, url: missing }));
   const failsIn = performance.now() - start;
@@ -303,5 +320,10 @@ test('removes what it appended on destroy, and fires no error after it', async (
   await new Promise((resolve) => setTimeout(resolve, 3 * failsIn + 100));
 
   expect(fired).toBe(false);
+  expect(container.children).toHaveLength(0);
+});
+
+test('throws on a URL it cannot parse, and appends nothing', () => {
+  expect(() => createWaveform({ container, media, url: 'http://' })).toThrow(TypeError);
   expect(container.children).toHaveLength(0);
 });
