@@ -82,7 +82,7 @@ export function createThumbnails({ container, url }: ThumbnailsOptions): Thumbna
         } else {
           async function tiles(duration: number): Promise<void> {
             let x = 0;
-            for await (const { image } of video.frames(times(video.starts(), duration, (duration * WIDTH) / canvas.width), WIDTH)) {
+            for await (const { image } of video.frames(times([], duration, (duration * WIDTH) / canvas.width), WIDTH)) {
               // Leaving the loop ends the decode.
               if (signal.aborted) {
                 return;
