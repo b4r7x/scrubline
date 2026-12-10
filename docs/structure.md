@@ -89,4 +89,4 @@ site/
   wrangler.jsonc     the Cloudflare Worker that serves dist/: static assets only, no script
 ```
 
-`pnpm --filter site run deploy` builds the site and uploads `dist/` as a Worker with static assets only (`site/wrangler.jsonc`). It needs `npx wrangler login` once, or a `CLOUDFLARE_API_TOKEN`.
+`pnpm --filter site run deploy` builds the site and uploads `dist/` as a Worker with static assets only (`site/wrangler.jsonc`); without `run`, pnpm runs its own `deploy` command instead. Wrangler is a dev dependency of `site`, so its version comes from the lockfile. Log in once with `pnpm --filter site exec wrangler login`, or set `CLOUDFLARE_API_TOKEN`.

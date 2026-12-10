@@ -1,3 +1,6 @@
 packages:
   - playground
   - site
+allowBuilds:
+  esbuild: false
+  workerd: false
