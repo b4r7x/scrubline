@@ -9,12 +9,13 @@ export function Demo() {
   if (!('AudioDecoder' in window)) {
     return <section id="demo"><h2>Try it</h2><p>{isSecureContext ? 'This browser has no WebCodecs, which scrubline decodes with. Chrome and Edge 94+, Firefox 130+ on desktop and Safari 26+ have it.' : 'scrubline decodes with WebCodecs, which browsers turn off on http:// pages other than localhost. Open this page over https:// or on localhost.'}</p></section>;
   }
-  const [src, setSrc] = createSignal(new URLSearchParams(location.search).get('src') ?? presets[0].url);
-  const [problem] = createResource(src, check);
+  const [src, setSrc] = createSignal(new URLSearchParams(location.search).get('src') || presets[0].url);
+  const [problem, { refetch }] = createResource(src, check);
   const [copied, setCopied] = createSignal(false);
   let timer: ReturnType<typeof setTimeout>;
   function load(url: string) {
     history.replaceState(null, '', link(url));
+    if (url === src()) refetch();
     setSrc(url);
   }
   return (

@@ -2,6 +2,7 @@ import { render } from 'solid-js/web';
 import { expect, onTestFinished, test, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import { Demo } from './demo';
+import { presets } from './presets';
 
 const drawn = expect.stringMatching(/^Drawn in \d+\.\d s$/);
 const statuses = () => [...document.querySelectorAll('output')].map((output) => output.textContent);
@@ -10,17 +11,11 @@ function show() {
   onTestFinished(render(() => <Demo />, document.body));
 }
 
-test('draws the waveform and the strip of the recording in ?src=', async () => {
+test('draws the playlist in ?src=, then one pasted into the form, and puts it in the link', async () => {
   history.replaceState(null, '', '?src=/sine/muxed/master.m3u8');
   show();
   await expect.element(page.getByLabelText('Playlist URL')).toHaveValue('/sine/muxed/master.m3u8');
   await expect.poll(statuses, { timeout: 10000 }).toEqual([drawn, drawn]);
-});
-
-test('draws a playlist pasted into the form and puts it in the link', async () => {
-  history.replaceState(null, '', '?src=/sine/muxed/master.m3u8');
-  show();
-  await expect.poll(() => document.querySelector('video')).not.toBeNull();
   const [player] = document.getElementsByTagName('video');
   const url = `${location.origin}/sine/separate/master.m3u8`;
   await userEvent.fill(page.getByLabelText('Playlist URL'), url);
@@ -72,4 +67,24 @@ test('says to open the page over https or on localhost when it is plain http, an
   await expect.element(page.getByText('scrubline decodes with WebCodecs, which browsers turn off on http:// pages other than localhost. Open this page over https:// or on localhost.')).toBeInTheDocument();
   expect(page.getByText('This browser has no WebCodecs, which scrubline decodes with. Chrome and Edge 94+, Firefox 130+ on desktop and Safari 26+ have it.').elements()).toEqual([]);
   expect(page.getByRole('button').elements()).toEqual([]);
+});
+
+test('draws the URL already drawn again when Draw is pressed', async () => {
+  const url = `${location.origin}/sine/muxed/master.m3u8`;
+  history.replaceState(null, '', `?src=${url}`);
+  show();
+  await expect.poll(statuses, { timeout: 10000 }).toEqual([drawn, drawn]);
+  const [player] = document.getElementsByTagName('video');
+  await userEvent.click(page.getByRole('button', { name: 'Draw', exact: true }));
+  await expect.poll(() => player.isConnected).toBe(false);
+  await expect.poll(statuses, { timeout: 10000 }).toEqual([drawn, drawn]);
+});
+
+test('puts the first preset in the form when ?src= is empty', async () => {
+  const fetch = window.fetch;
+  vi.stubGlobal('fetch', (input: RequestInfo | URL) => (input === presets[0].url ? new Promise(() => {}) : fetch(input)));
+  onTestFinished(() => { vi.unstubAllGlobals(); });
+  history.replaceState(null, '', '?src=');
+  show();
+  await expect.element(page.getByLabelText('Playlist URL')).toHaveValue(presets[0].url);
 });
