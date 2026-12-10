@@ -76,14 +76,7 @@ export async function openAudio(url: string): Promise<{
     const duration = () => trackDuration(track, url);
     // Fetches the track's playlist now, so the version has it.
     await duration();
-    async function* chunks(): AsyncGenerator<AudioChunk> {
-      try {
-        yield* samples(track);
-      } finally {
-        input.dispose();
-      }
-    }
-    return { duration, version: version(), chunks: chunks(), close: () => input.dispose() };
+    return { duration, version: version(), chunks: samples(track), close: () => input.dispose() };
   } catch (error) {
     input.dispose();
     throw error;
