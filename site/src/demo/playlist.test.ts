@@ -1,10 +1,8 @@
 import { expect, test } from 'vitest';
 import { verdict } from './playlist';
 
-const media = '#EXTM3U\n#EXT-X-TARGETDURATION:2\n#EXTINF:2,\nseg0.ts\n';
-
-test('a playlist that does not end gives no problem', () => {
-  expect(verdict('https://a.b/v/index.m3u8', 200, media)).toBeUndefined();
+test('a playlist gives no problem', () => {
+  expect(verdict('https://a.b/v/index.m3u8', 200, '#EXTM3U\n#EXT-X-TARGETDURATION:2\n#EXTINF:2,\nseg0.ts\n')).toBeUndefined();
 });
 
 test('a page that is no playlist', () => {

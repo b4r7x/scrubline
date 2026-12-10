@@ -9,7 +9,7 @@ export function Code() {
       <h2>Use it</h2>
       <p>There are three ways in: a custom element, functions and a React component. They take the same options, fire the same events and draw the same picture.</p>
       <h3>Custom element</h3>
-      <p><code>&lt;scrubline-waveform for&gt;</code> follows the <code>&lt;video&gt;</code> with that id. Both elements fire <code>load</code> and <code>error</code>, like <code>&lt;img&gt;</code>.</p>
+      <p><code>&lt;scrubline-waveform for&gt;</code> follows the <code>&lt;video&gt;</code> or <code>&lt;audio&gt;</code> with that id. Both elements fire <code>load</code> and <code>error</code>, like <code>&lt;img&gt;</code>.</p>
       <pre><code>{element}</code></pre>
       <h3>Functions</h3>
       <p><code>createWaveform</code> and <code>createThumbnails</code> draw into a container. <code>peaks()</code> and <code>thumbnails()</code> only compute, so you can draw them your own way.</p>

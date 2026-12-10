@@ -1,4 +1,4 @@
-import { repository } from '../links';
+import { repository } from './links';
 
 export function Footer() {
   return (
