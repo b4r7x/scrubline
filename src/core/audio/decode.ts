@@ -1,5 +1,5 @@
 import { asc, AudioSampleSink, UrlSource, type Input, type InputAudioTrack } from 'mediabunny';
-import { hlsInput } from '../hls/input';
+import { hlsInput, trackDuration } from '../hls/input';
 import { prefetchingSource } from '../hls/prefetch';
 import { trim } from './trim';
 import type { AudioChunk, AudioInfo } from './types';
@@ -13,14 +13,6 @@ async function audioTrack(input: Input, url: string): Promise<InputAudioTrack> {
     throw new Error(`No audio track in ${url}`);
   }
   return track;
-}
-
-async function trackDuration(track: InputAudioTrack, url: string): Promise<number> {
-  const duration = await track.getDurationFromMetadata({ skipLiveWait: true });
-  if (duration === null) {
-    throw new Error(`No duration in the playlists of ${url}`);
-  }
-  return duration;
 }
 
 async function* samples(track: InputAudioTrack): AsyncGenerator<AudioChunk> {

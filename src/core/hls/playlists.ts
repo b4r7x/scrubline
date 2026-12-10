@@ -1,7 +1,6 @@
 import { fetchAhead, readIFrames, snap } from './iframes';
 import { readPlaylist } from './playlist';
 
-// What the playlists read so far say: which URLs are playlists, what to fetch ahead of each VOD segment, init and asked I-frame, the byte ranges of each I-frame, where each segment listed starts on the stream's clock, by media sequence across a live playlist's reloads, and the starts of the last full media playlist read that no master lists as a rendition, the times to ask for on the I-frame playlist read, and the version of a VOD.
 export function playlists(ahead: number) {
   const listed = new Set<string>();
   const renditions = new Set<string>();
