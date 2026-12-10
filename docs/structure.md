@@ -103,10 +103,12 @@ The project page: one page in Solid. Its code never imports `scrubline/react`, w
 ```
 site/
   public/            copied into the build as is
-    _headers         a year's cache for assets/, whose file names carry a hash
+    _headers         a year's cache for assets/, whose file names carry a hash, and nosniff and frame-ancestors 'none' on every path
   src/               main.tsx renders the sections in page order
     demo/            #demo: the form and the presets, the playlist check, and the stream it draws
     sections/        the hero, #use, #how, #limits and the footer, with their CSS
       samples/       the code #use shows: never run, typechecked except element.html
   wrangler.jsonc     the Cloudflare Worker that serves dist/: static assets only, no script
 ```
+
+`pnpm --filter site run deploy` builds the site and uploads `dist/` as a Worker with static assets only (`site/wrangler.jsonc`). It needs `npx wrangler login` once, or a `CLOUDFLARE_API_TOKEN`.
