@@ -251,6 +251,18 @@ test('draws its frames again at its new width when its container resizes, even d
   expect(loads).toBe(1);
 });
 
+test('draws a live stream that dropped its first segments like its recording at a new width', async () => {
+  container.style.width = '560px';
+  const strip = createThumbnails({ container, url: `/live/w${Math.random().toString(36).slice(2, 8)}/sine/separate/master.m3u8` });
+  await new Promise((resolve) => strip.addEventListener('load', resolve, { once: true }));
+
+  // Its playlist lists only its last two segments by now.
+  container.style.width = '400px';
+  await new Promise((resolve) => strip.addEventListener('load', resolve, { once: true }));
+
+  await expect.element(page.elementLocator(container)).toMatchScreenshot('thumbnails');
+}, 20_000);
+
 test('keeps its frames while its container is hidden', async () => {
   const strip = createThumbnails({ container, url });
   await new Promise((resolve) => strip.addEventListener('load', resolve));
