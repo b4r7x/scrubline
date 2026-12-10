@@ -67,9 +67,7 @@ async function measure(html: string, label: string, url: string, throughput: num
         sizes.push(request.sizes().then(({ responseBodySize }) => { bytes[of] += responseBodySize; }));
       }
     };
-    // mediabunny's UrlSource aborts its fetch once it has read what it needs; when that beats the load's end, the request fails.
     page.on('requestfinished', count);
-    page.on('requestfailed', count);
     await page.goto(`${origin}bench/${html}?url=${encodeURIComponent(url)}`);
     const result = await (await page.waitForFunction(() => window.result, undefined, { timeout: 0 })).jsonValue();
     await Promise.all(sizes);
@@ -178,7 +176,7 @@ if (only === '') {
   const date = new Date().toISOString().slice(0, 10);
   mkdirSync('bench/results', { recursive: true });
   const file = `bench/results/${date}-${commit}.json`;
-  const run = { commit, date, browser: `Chromium ${browser.version()}`, machine: `${cpus()[0].model}, ${platform()}`, headless: true, runs: RUNS, results, thumbnails, backend, sprites };
+  const run = { commit, date, browser: `Chromium ${browser.version()}`, machine: `${cpus()[0].model}, ${platform()}`, runs: RUNS, results, thumbnails, backend, sprites };
   writeFileSync(file, `${JSON.stringify(run, null, 2)}\n`);
   writeFileSync('docs/benchmarks.md', report(run));
   console.log('wrote', file, 'and docs/benchmarks.md');

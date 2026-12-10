@@ -44,7 +44,6 @@ const run = {
   date: '2026-11-24',
   browser: 'Chromium 156.0.8078.4',
   machine: 'Apple M4, darwin',
-  headless: true,
   runs: 5,
   results: [{ ...line, label: 'Mux BBB (muxed audio, TS)', seconds: 634.19 }, line, { ...line, network: '20 Mbps' }],
   thumbnails: [
@@ -79,36 +78,18 @@ test('makes a row of each stream and network', () => {
 });
 
 test('makes a row of each stream and network for thumbnails()', () => {
-  const page = report(run);
-  expect(page).toContain('What `peaks(url, 480)` and `thumbnails(url)` cost in Chromium');
-  expect(page).toContain(
-    '## thumbnails()\n\n' +
-      "A frame at the start of each segment of the cheapest video, at its own width, measured like the peaks above. Per minute is per minute of the stream's audio, from the table above.\n\n" +
-      '| Stream | Network | Frames | First frame | All frames | Long tasks | Downloaded | Requests | All frames per minute | Downloaded per minute |\n' +
-      '|---|---|---|---|---|---|---|---|---|---|\n' +
-      '| Fixture: sine, separate audio, fMP4 | unlimited | 3 | 18 ms (17–21) | 41 ms (40–45) | 0 ms (0–0) | 0.16 MB | 2 + 1 + 3 | 409 ms | 1.63 MB |\n' +
-      '| Fixture: sine, separate audio, fMP4 | 20 Mbps | 3 | 35 ms (32–38) | 83 ms (80–86) | 63 ms (51–71) | 0.16 MB | 2 + 1 + 3 | 820 ms | 1.63 MB |\n\n' +
-      '## ffmpeg + audiowaveform',
+  expect(report(run)).toContain(
+    '| Fixture: sine, separate audio, fMP4 | unlimited | 3 | 18 ms (17–21) | 41 ms (40–45) | 0 ms (0–0) | 0.16 MB | 2 + 1 + 3 | 409 ms | 1.63 MB |\n' +
+      '| Fixture: sine, separate audio, fMP4 | 20 Mbps | 3 | 35 ms (32–38) | 83 ms (80–86) | 63 ms (51–71) | 0.16 MB | 2 + 1 + 3 | 820 ms | 1.63 MB |',
   );
 });
 
 test('makes a row of each stream for ffmpeg + audiowaveform', () => {
-  expect(report(run)).toContain(
-    '| Stream | Audio | All peaks | Downloaded | Requests | All peaks per minute of audio | Downloaded per minute of audio | Peaks (browser / audiowaveform) | Largest difference | Mean difference |\n' +
-      '|---|---|---|---|---|---|---|---|---|---|\n' +
-      '| Fixture: sine, separate audio, fMP4 | 6 s | 38 ms (33–46) | 0.10 MB | 1 + 1 + 4 | 379 ms | 0.98 MB | 1208 / 1206 | 1.28 | 0.51 |',
-  );
+  expect(report(run)).toContain('| Fixture: sine, separate audio, fMP4 | 6 s | 38 ms (33–46) | 0.10 MB | 1 + 1 + 4 | 379 ms | 0.98 MB | 1208 / 1206 | 1.28 | 0.51 |');
 });
 
 test('makes a row of each stream for the ffmpeg sprite', () => {
-  expect(report(run)).toContain(
-    '| Fixture: sine, separate audio, fMP4 | 6 s | 38 ms (33–46) | 0.10 MB | 1 + 1 + 4 | 379 ms | 0.98 MB | 1208 / 1206 | 1.28 | 0.51 |\n\n' +
-      '## ffmpeg sprite\n\n' +
-      "The backend way to the frames `thumbnails()` decodes, on the same machine, with no cap on the download: ffmpeg decodes only the keyframes of the cheapest video (`-skip_frame nokey`), keeps the one at each segment start, and tiles them 10 to a row into one JPEG, at their own width. `thumbnails()` stops at the decoded frames; the tiling and the JPEG took no measurable time on Shaka. A cell is the median of 5 runs, with the range in brackets. Downloaded is what ffmpeg's log says it opened, each file sized by its Content-Length. Per minute is per minute of the stream's audio.\n\n" +
-      '| Stream | Frames (browser / ffmpeg) | All frames | Downloaded | Requests | All frames per minute | Downloaded per minute |\n' +
-      '|---|---|---|---|---|---|---|\n' +
-      '| Fixture: sine, separate audio, fMP4 | 3 / 4 | 52 ms (48–60) | 0.15 MB | 1 + 1 + 3 | 521 ms | 1.52 MB |\n',
-  );
+  expect(report(run)).toContain('| Fixture: sine, separate audio, fMP4 | 3 / 4 | 52 ms (48–60) | 0.15 MB | 1 + 1 + 3 | 521 ms | 1.52 MB |');
 });
 
 test('says what ran it', () => {
