@@ -10,7 +10,7 @@ There are three ways in: a custom element, functions and a React component. They
 
 ### Custom element
 
-`<scrubline-waveform for>` follows the `<video>` or `<audio>` with that id. Both elements fire `load` and `error`, like `<img>`.
+`<scrubline-waveform for>` follows the `<video>` or `<audio>` with that id. It looks the id up once `src` and `for` are both set, in its own document or shadow root, so the media element has to be there by then. An id that doesn't name a `<video>` or `<audio>` throws. Both elements fire `load` and `error`, like `<img>`.
 
 ```html
 <script type="module">
@@ -88,7 +88,7 @@ createWaveform({
 
 ## Seeking and events
 
-The waveform is a `role="slider"` named "Seek". A press seeks the media there, a drag keeps seeking, the arrow keys step 5 s, and Home and End go to the ends. Each one first fires a cancelable `seek` event with the `time`, so a player with its own seek API can take over; React's `onSeek` does that. `readOnly` turns all of it off.
+The waveform is a `role="slider"` named "Seek", and its `aria-valuetext` says where the media is, as "1:05 of 10:34". A press seeks the media there, a drag keeps seeking, the arrow keys step 5 s, and Home and End go to the ends. Each one first fires a cancelable `seek` event with the `time`, so a player with its own seek API can take over; React's `onSeek` does that. `readOnly` (`readonly` on the element) turns all of it off: the playhead still moves, but there's no slider and no Tab stop, and a touch scrolls the page.
 
 `load` comes once the whole stream is drawn, and on a live stream once its playlist ends. `error` comes when the stream can't be decoded. It's also reported as uncaught unless a listener calls `preventDefault()`; React's `onError` takes it instead.
 
@@ -99,7 +99,7 @@ The colors, the bars, the playhead and the focus ring are set with an `appearanc
 1. It reads the master playlist and picks the audio: the separate rendition when there is one, else the lowest variant.
 2. Mediabunny demuxes the segments and WebCodecs decodes them. The audio becomes min/max pairs, 480 samples each, the way audiowaveform makes them. On four test streams they match audiowaveform's to within 1.5 of its 32,768 steps.
 3. For the strip it decodes the cheapest video, or the I-frame playlist when the master lists one, and fetches only the segments the frames fall in.
-4. Both go into IndexedDB, in the databases `scrubline` and `scrubline-strips`, with the playlists they came from. Next time it fetches the playlists only, and decodes again if they changed or the strip's width did.
+4. Both go into IndexedDB, the strip as a PNG, in the databases `scrubline` and `scrubline-strips`, with the playlists they came from. Next time it fetches the playlists only, and decodes again if they changed or the strip's width did.
 
 A live stream's playlist is reloaded every target duration. The waveform and the strip are drawn again as it grows, `peaks()` and `thumbnails()` keep yielding until `#EXT-X-ENDLIST`, and nothing live is cached.
 
@@ -129,7 +129,7 @@ On these two streams the browser finished first, but a server does the work once
 - [docs/appearance.md](docs/appearance.md): colors, bars, the playhead and the focus ring.
 - [docs/worker.md](docs/worker.md): starting the worker with each bundler, the CSP rule, the bundle sizes.
 - [docs/benchmarks.md](docs/benchmarks.md): the measurements, written by `pnpm bench`.
-- [docs/structure.md](docs/structure.md): what each file does.
+- [docs/structure.md](docs/structure.md): the folders, and the rules for what goes where.
 - [docs/testing.md](docs/testing.md): how it's tested, and the commands.
 
 ## Deploy
