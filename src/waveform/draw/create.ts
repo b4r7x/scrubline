@@ -55,12 +55,9 @@ export function createWaveform({
   });
   // Setting the width clears both canvases, so they're drawn again now, not on the next frame.
   const sizes = new ResizeObserver(() => {
-    // A detached canvas still fires the observer, with empty computed colors that make addColorStop throw.
-    if (canvas.isConnected) {
-      canvas.width = progress.width = canvas.clientWidth;
-      colors = read();
-      render();
-    }
+    canvas.width = progress.width = canvas.clientWidth;
+    colors = read();
+    render();
   });
   sizes.observe(canvas);
 
@@ -177,7 +174,8 @@ export function createWaveform({
           ? context.createLinearGradient(0, 0, 0, canvas.height)
           : context.createLinearGradient(0, 0, canvas.width, 0);
       for (const [offset, span] of stops) {
-        gradient.addColorStop(offset, getComputedStyle(span).color);
+        // Out of the page a span has no computed color, and addColorStop throws on ''.
+        gradient.addColorStop(offset, getComputedStyle(span).color || 'transparent');
       }
       return gradient;
     };

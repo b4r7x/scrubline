@@ -43,6 +43,19 @@ test('restyles when its appearance changes', async () => {
   expect(container.querySelector('canvas')).toBe(canvas);
 });
 
+test('draws the new url under an appearance written inline', async () => {
+  const root = createRoot(container);
+  await new Promise<void>((resolve) =>
+    root.render(<Waveform url={missing} media={media} appearance={{ ...styled }} onError={() => resolve()} />),
+  );
+
+  await new Promise<void>((resolve) =>
+    root.render(<Waveform url={url} media={media} appearance={{ ...styled }} onLoad={resolve} />),
+  );
+
+  await expect.element(page.elementLocator(container)).toMatchScreenshot('styled');
+});
+
 test('decodes in the worker it is given', async () => {
   let made = 0;
   const worker = () => {
