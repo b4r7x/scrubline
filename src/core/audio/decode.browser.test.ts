@@ -170,6 +170,24 @@ test("tells the decoded rate and channels of HE-AAC v2 in TS, not its header's",
   expect(info.duration).toBeCloseTo(6, 0);
 });
 
+test('reads the audio the cheapest video plays with, when each variant has an audio group of its own', async () => {
+  // The 90p variant plays the HE-AAC v2 fixture (44.1 kHz), the 360p one the 128k AAC (48 kHz).
+  rewrite((_, url) =>
+    url.endsWith('/sine/separate/master.m3u8')
+      ? `#EXTM3U
+#EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID="lo",NAME="lo",DEFAULT=YES,URI="../heaac/playlist.m3u8"
+#EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID="hi",NAME="hi",DEFAULT=YES,URI="audio/playlist.m3u8"
+#EXT-X-STREAM-INF:BANDWIDTH=60000,RESOLUTION=160x90,CODECS="avc1.64000b,mp4a.40.29",AUDIO="lo"
+90p/playlist.m3u8
+#EXT-X-STREAM-INF:BANDWIDTH=500000,RESOLUTION=640x360,CODECS="avc1.64001e,mp4a.40.2",AUDIO="hi"
+360p/playlist.m3u8
+`
+      : undefined,
+  );
+
+  expect((await audioInfo('/sine/separate/master.m3u8')).sampleRate).toBe(44100);
+});
+
 test('tells the duration a live stream lists so far', async () => {
   const info = await audioInfo(`/live/s${Math.random().toString(36).slice(2, 8)}/sine/separate/master.m3u8`);
 

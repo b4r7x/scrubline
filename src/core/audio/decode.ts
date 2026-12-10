@@ -1,13 +1,14 @@
-import { asc, AudioSampleSink, UrlSource, type Input, type InputAudioTrack } from 'mediabunny';
+import { asc, AudioSampleSink, prefer, UrlSource, type Input, type InputAudioTrack } from 'mediabunny';
 import { hlsInput, trackDuration } from '../hls/input';
 import { prefetchingSource } from '../hls/prefetch';
 import { trim } from './trim';
 import type { AudioChunk, AudioInfo } from './types';
 
-// A separate audio rendition has no bitrate, but then it's the only audio track Mediabunny lists.
+// A separate audio rendition has no bitrate, so it's the one the cheapest video plays with.
 async function audioTrack(input: Input, url: string): Promise<InputAudioTrack> {
+  const video = await input.getPrimaryVideoTrack({ filter: async (track) => !(await track.hasOnlyKeyPackets()), sortBy: async (track) => asc(await track.getBitrate()) });
   const track = await input.getPrimaryAudioTrack({
-    sortBy: async (track) => asc(await track.getBitrate()),
+    sortBy: async (track) => [prefer(video === null || track.canBePairedWith(video)), asc(await track.getBitrate())],
   });
   if (track === null) {
     throw new Error(`No audio track in ${url}`);
