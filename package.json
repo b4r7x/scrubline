@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "vite",
     "test": "vitest run",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc",
     "fixtures": "sh fixtures/generate.sh",
     "bench": "node bench/run.ts"
   },
