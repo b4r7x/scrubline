@@ -1,4 +1,4 @@
-import { dispatchError } from '../../waveform/draw/create';
+import { dispatchError } from '../../core/events';
 import { createThumbnails } from '../draw/create';
 import type { Thumbnails } from '../types';
 

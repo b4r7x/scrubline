@@ -1,3 +1,5 @@
+import type { Events } from '../core/events';
+
 /** A frame's place on a sprite sheet, in pixels. */
 export type Tile = { x: number; y: number; width: number; height: number };
 
@@ -29,28 +31,7 @@ type ThumbnailsEventMap = {
  * stream can't be decoded. An `error` that no listener calls preventDefault() on is also reported
  * as uncaught.
  */
-export interface Thumbnails extends EventTarget {
-  // The two signatures per method are how lib.dom types an EventTarget's own events.
-  addEventListener<K extends keyof ThumbnailsEventMap>(
-    type: K,
-    listener: (event: ThumbnailsEventMap[K]) => void,
-    options?: boolean | AddEventListenerOptions,
-  ): void;
-  addEventListener(
-    type: string,
-    listener: EventListenerOrEventListenerObject | null,
-    options?: boolean | AddEventListenerOptions,
-  ): void;
-  removeEventListener<K extends keyof ThumbnailsEventMap>(
-    type: K,
-    listener: (event: ThumbnailsEventMap[K]) => void,
-    options?: boolean | EventListenerOptions,
-  ): void;
-  removeEventListener(
-    type: string,
-    listener: EventListenerOrEventListenerObject | null,
-    options?: boolean | EventListenerOptions,
-  ): void;
+export interface Thumbnails extends Events<ThumbnailsEventMap> {
   /** Stops decoding and removes the canvas. No events fire after this. */
   destroy(): void;
 }

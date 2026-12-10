@@ -11,6 +11,7 @@ src/                 the library
     hls/             reads the playlists and fetches the segments ahead for Mediabunny
     video/           decodes frames of the cheapest video or of the I-frame playlist
     idb/             one IndexedDB request, for both caches
+    events.ts        the typed addEventListener of both, and dispatchError, which reports an error nobody handles
   waveform/
     data/            peaks() and columns(): they only compute
     load/            decodes and caches the peaks, on the page or in the worker (`scrubline/worker`)
@@ -57,7 +58,7 @@ Tests sit next to the file they test, in Node or in the browser. The rest is in 
 
 Imports run one way: the entry files, then `waveform/` and `thumbnails/`, then `core/`. Nothing imports back up.
 
-The two features don't import each other, except that `thumbnails/` fires its `error` through `dispatchError` from `waveform/draw/create.ts`.
+The two features don't import each other.
 
 Only `src/core/audio/`, `src/core/hls/` and `src/core/video/` import Mediabunny. That way we can swap it for our own demuxer later without changing the API.
 

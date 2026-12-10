@@ -2,6 +2,7 @@ import { bars } from './bars';
 import { withDefaults } from './appearance';
 import { keyTime, seekTime, valueText } from './slider';
 import { columns } from '../data/columns';
+import { dispatchError } from '../../core/events';
 import type { FullAppearance, Paint, Waveform, WaveformAppearance, WaveformOptions } from '../types';
 import type { Message } from '../load/load';
 import type { Request } from '../load/worker';
@@ -290,10 +291,4 @@ export function createWaveform({
   }
   requestAnimationFrame(frame);
   return waveform;
-}
-
-export function dispatchError(target: EventTarget, error: unknown): void {
-  if (target.dispatchEvent(new ErrorEvent('error', { error, cancelable: true }))) {
-    reportError(error);
-  }
 }

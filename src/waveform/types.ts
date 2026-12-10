@@ -1,3 +1,5 @@
+import type { Events } from '../core/events';
+
 /** Min/max pairs as peaks() yields them, with the sample rate that places them in time. */
 export type PeakBatch = {
   sampleRate: number;
@@ -92,28 +94,7 @@ type WaveformEventMap = {
  * decoded. An `error` that no listener calls preventDefault() on is also reported as uncaught.
  * Fires `seek` when it's pressed, dragged or keyed to a time.
  */
-export interface Waveform extends EventTarget {
-  // The two signatures per method are how lib.dom types an EventTarget's own events.
-  addEventListener<K extends keyof WaveformEventMap>(
-    type: K,
-    listener: (event: WaveformEventMap[K]) => void,
-    options?: boolean | AddEventListenerOptions,
-  ): void;
-  addEventListener(
-    type: string,
-    listener: EventListenerOrEventListenerObject | null,
-    options?: boolean | AddEventListenerOptions,
-  ): void;
-  removeEventListener<K extends keyof WaveformEventMap>(
-    type: K,
-    listener: (event: WaveformEventMap[K]) => void,
-    options?: boolean | EventListenerOptions,
-  ): void;
-  removeEventListener(
-    type: string,
-    listener: EventListenerOrEventListenerObject | null,
-    options?: boolean | EventListenerOptions,
-  ): void;
+export interface Waveform extends Events<WaveformEventMap> {
   /**
    * Replaces the appearance; options left out return to their defaults. A function instead gets a
    * copy of the current appearance to change: `setAppearance((a) => { a.bar.width = 3; })`.

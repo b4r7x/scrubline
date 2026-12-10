@@ -1,5 +1,5 @@
 import { openVideo } from '../../core/video/decode';
-import { dispatchError } from '../../waveform/draw/create';
+import { dispatchError } from '../../core/events';
 import { times } from '../data/times';
 import type { Thumbnails, ThumbnailsOptions } from '../types';
 import { readStrip, writeStrip } from './cache';

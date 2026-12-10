@@ -1,5 +1,6 @@
 import { withDefaults } from '../draw/appearance';
-import { createWaveform, dispatchError } from '../draw/create';
+import { dispatchError } from '../../core/events';
+import { createWaveform } from '../draw/create';
 import type { FullAppearance, SeekEvent, Waveform, WaveformAppearance } from '../types';
 
 // Custom elements are inline by default, and :host's display would override [hidden].
