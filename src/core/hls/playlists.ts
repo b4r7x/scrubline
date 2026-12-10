@@ -1,9 +1,10 @@
 import { fetchAhead, readIFrames, snap } from './iframes';
 import { readPlaylist } from './playlist';
 
-// What the playlists read so far say: which URLs are playlists, what to fetch ahead of each VOD segment, init and asked I-frame, the byte ranges of each I-frame, where each segment listed starts on the stream's clock, by media sequence across a live playlist's reloads, and the starts of the last full media playlist read, the times to ask for on the I-frame playlist read, and the version of a VOD.
+// What the playlists read so far say: which URLs are playlists, what to fetch ahead of each VOD segment, init and asked I-frame, the byte ranges of each I-frame, where each segment listed starts on the stream's clock, by media sequence across a live playlist's reloads, and the starts of the last full media playlist read that no master lists as a rendition, the times to ask for on the I-frame playlist read, and the version of a VOD.
 export function playlists(ahead: number) {
   const listed = new Set<string>();
+  const renditions = new Set<string>();
   let texts: string[] | undefined = [];
   const following = new Map<string, string[]>();
   const ranges = new Map<string, string[]>();
@@ -22,7 +23,8 @@ export function playlists(ahead: number) {
       const body = iframes?.text ?? text;
       const playlist = readPlaylist(body, base);
       if (playlist.master) {
-        playlist.playlists.forEach((uri) => listed.add(uri));
+        [...playlist.playlists, ...playlist.renditions].forEach((uri) => listed.add(uri));
+        playlist.renditions.forEach((uri) => renditions.add(uri));
       } else {
         // Mediabunny reloads a live media playlist from its own URL, the root's too.
         listed.add(base);
@@ -44,7 +46,8 @@ export function playlists(ahead: number) {
         }
         if (iframes) {
           iframePlaylist = { starts: segmentStarts, segments: playlist.segments, inits: playlist.inits };
-        } else {
+        } else if (!renditions.has(base)) {
+          // An audio rendition's segments needn't start where the video's do.
           starts = segmentStarts;
         }
         if (playlist.live) {

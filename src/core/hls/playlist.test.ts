@@ -20,12 +20,8 @@ https://other.example/90p.m3u8
 
   expect(playlist).toEqual({
     master: true,
-    playlists: [
-      'https://cdn.example/stream/audio/playlist.m3u8',
-      'https://cdn.example/stream/360p/playlist.m3u8',
-      'https://other.example/90p.m3u8',
-      'https://cdn.example/stream/90p/iframes.m3u8',
-    ],
+    playlists: ['https://cdn.example/stream/360p/playlist.m3u8', 'https://other.example/90p.m3u8', 'https://cdn.example/stream/90p/iframes.m3u8'],
+    renditions: ['https://cdn.example/stream/audio/playlist.m3u8'],
   });
 });
 

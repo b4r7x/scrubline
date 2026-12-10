@@ -99,7 +99,16 @@ test('gives the playlists read, with where they came from, as the version of a V
 test('gives the segment starts of the last media playlist read, in byte ranges too', () => {
   const index = playlists(4);
   index.read(master, masterUrl);
-  index.read(vod.replace('s0.m4s', '#EXT-X-BYTERANGE:1000@0\ns0.m4s'), audioUrl);
+  index.read(vod.replace('s0.m4s', '#EXT-X-BYTERANGE:1000@0\ns0.m4s'), videoUrl);
+
+  expect(index.starts()).toEqual([0, 2, 4, 6, 8, 10]);
+});
+
+test("keeps the video's starts when an audio rendition is read after it", () => {
+  const index = playlists(4);
+  index.read(master, masterUrl);
+  index.read(vod, videoUrl);
+  index.read(vod.replaceAll('#EXTINF:2,', '#EXTINF:2.005,'), audioUrl);
 
   expect(index.starts()).toEqual([0, 2, 4, 6, 8, 10]);
 });

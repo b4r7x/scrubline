@@ -1,5 +1,5 @@
 type Playlist =
-  | { master: true; playlists: string[] }
+  | { master: true; playlists: string[]; renditions: string[] }
   | { master: false; segments: string[]; inits: string[]; sequence: number; durations: number[]; live: boolean; byteRanges: boolean };
 
 // The URIs come resolved against base, the URL the playlist was fetched from after redirects.
@@ -7,6 +7,7 @@ export function readPlaylist(text: string, base: string): Playlist {
   const master = text.includes('#EXT-X-STREAM-INF');
   const uris: string[] = [];
   const inits: string[] = [];
+  const renditions: string[] = [];
   const durations: number[] = [];
   let sequence = 0;
   for (const line of text.split('\n')) {
@@ -16,13 +17,14 @@ export function readPlaylist(text: string, base: string): Playlist {
       sequence = parseInt(line.slice('#EXT-X-MEDIA-SEQUENCE:'.length), 10);
     }
     const init = line.startsWith('#EXT-X-MAP:');
-    const uri = init || (master && /^#EXT-X-(MEDIA|I-FRAME-STREAM-INF):/.test(line)) ? /URI="([^"]+)"/.exec(line)?.[1] : line.trim();
+    const rendition = master && line.startsWith('#EXT-X-MEDIA:');
+    const uri = init || rendition || (master && line.startsWith('#EXT-X-I-FRAME-STREAM-INF:')) ? /URI="([^"]+)"/.exec(line)?.[1] : line.trim();
     if (uri && !uri.startsWith('#')) {
-      (init ? inits : uris).push(new URL(uri, base).href);
+      (init ? inits : rendition ? renditions : uris).push(new URL(uri, base).href);
     }
   }
   if (master) {
-    return { master, playlists: uris };
+    return { master, playlists: uris, renditions };
   }
   return {
     master,
