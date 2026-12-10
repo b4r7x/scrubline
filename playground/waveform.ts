@@ -81,7 +81,9 @@ export function attachWaveform(url: string, root: HTMLElement, video: HTMLVideoE
   });
   forget.addEventListener('click', () => {
     waveform.destroy();
-    indexedDB.deleteDatabase('scrubline').onsuccess = draw;
+    // IndexedDB opens the database for the new waveform's cache read only once the delete is done.
+    indexedDB.deleteDatabase('scrubline');
+    draw();
   });
   draw();
   return () => waveform.destroy();

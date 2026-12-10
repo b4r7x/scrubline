@@ -26,7 +26,9 @@ export function attachThumbnails(url: string, root: HTMLElement, video: HTMLVide
 
   forget.addEventListener('click', () => {
     strip.destroy();
-    indexedDB.deleteDatabase('scrubline-strips').onsuccess = draw;
+    // IndexedDB opens the database for the new strip's cache read only once the delete is done.
+    indexedDB.deleteDatabase('scrubline-strips');
+    draw();
   });
   draw();
   return () => strip.destroy();
