@@ -92,15 +92,7 @@ for (const fixture of ['separate', 'muxed']) {
   test(`opens the I-frame playlist of ${fixture} from its playlists alone, with the full video's duration and segment starts`, async () => {
     withIFrames();
     // Its I-frame playlist then says its I-frames start at 0, 1 and 4, not at the segment starts.
-    const inner = window.fetch;
-    window.fetch = async (input, init) => {
-      const response = await inner(input, init);
-      if (!response.url.endsWith('/iframes.m3u8')) {
-        return response;
-      }
-      const changed = new Response((await response.text()).replace('#EXTINF:2,', '#EXTINF:1,').replace('#EXTINF:2,', '#EXTINF:3,'));
-      return Object.defineProperty(changed, 'url', { value: response.url });
-    };
+    rewrite((text, url) => (url.endsWith('/iframes.m3u8') ? text.replace('#EXTINF:2,', '#EXTINF:1,').replace('#EXTINF:2,', '#EXTINF:3,') : undefined));
     const start = performance.now();
     const video = await openVideo(`/sine/${fixture}/master.m3u8`);
     const opensIn = performance.now() - start;
