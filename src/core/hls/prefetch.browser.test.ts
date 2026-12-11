@@ -1,6 +1,6 @@
 import { expect, test, vi } from 'vitest';
-import { openVideo } from '../video/decode';
-import { withIFrames } from './iframes.fixture';
+import { openVideo } from '../video/decode.ts';
+import { withIFrames } from './iframes.fixture.ts';
 
 // The timestamps of the frames the master's I-frame playlist gives at those times.
 async function iframes(master: string, times: number[]): Promise<number[]> {

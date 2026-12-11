@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { sprite } from './sprite';
+import { sprite } from './sprite.ts';
 
 test('lays the frames out row by row, the last row short', () => {
   expect(sprite(5, 160, 90, 2)).toEqual({

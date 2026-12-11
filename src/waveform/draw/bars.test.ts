@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
-import { bars } from './bars';
-import type { FullAppearance } from '../types';
+import { bars } from './bars.ts';
+import type { FullAppearance } from '../types.ts';
 
 const appearance: FullAppearance = {
   height: 100,

@@ -1,4 +1,4 @@
-import type { AudioChunk } from './types';
+import type { AudioChunk } from './types.ts';
 
 // Drops the frames before 0, where the AAC priming comes out now that 0 is the first video frame; undefined if none is left.
 export function trim(chunk: AudioChunk): AudioChunk | undefined {

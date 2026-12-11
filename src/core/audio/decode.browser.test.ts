@@ -1,6 +1,6 @@
 import { expect, test, vi } from 'vitest';
-import { rewrite } from '../hls/rewrite.fixture';
-import { audioInfo, decodeAudio, openAudio } from './decode';
+import { rewrite } from '../hls/rewrite.fixture.ts';
+import { audioInfo, decodeAudio, openAudio } from './decode.ts';
 
 // Not cleared between tests: a request the test before left in flight can land after the clear.
 function requests(start: number): PerformanceResourceTiming[] {

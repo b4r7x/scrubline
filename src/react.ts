@@ -1,4 +1,4 @@
-export { Waveform } from './waveform/react/react';
-export type { WaveformProps } from './waveform/types';
-export { Thumbnails } from './thumbnails/react/react';
-export type { ThumbnailsProps } from './thumbnails/types';
+export { Waveform } from './waveform/react/react.tsx';
+export type { WaveformProps } from './waveform/types.ts';
+export { Thumbnails } from './thumbnails/react/react.tsx';
+export type { ThumbnailsProps } from './thumbnails/types.ts';

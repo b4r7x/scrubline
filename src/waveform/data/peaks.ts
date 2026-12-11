@@ -1,6 +1,6 @@
-import { decodeAudio } from '../../core/audio/decode';
-import type { AudioChunk } from '../../core/audio/types';
-import type { PeakBatch } from '../types';
+import { decodeAudio } from '../../core/audio/decode.ts';
+import type { AudioChunk } from '../../core/audio/types.ts';
+import type { PeakBatch } from '../types.ts';
 
 /** Yields min/max pairs of the stream's audio, one per samplesPerPeak frames, in batches as it decodes. On a live stream it keeps yielding as the playlist grows, until it ends. */
 export function peaks(url: string, samplesPerPeak: number): AsyncGenerator<PeakBatch> {

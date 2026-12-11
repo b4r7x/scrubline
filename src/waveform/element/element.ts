@@ -1,7 +1,7 @@
-import { withDefaults } from '../draw/appearance';
-import { dispatchError } from '../../core/events';
-import { createWaveform } from '../draw/create';
-import type { FullAppearance, SeekEvent, Waveform, WaveformAppearance } from '../types';
+import { withDefaults } from '../draw/appearance.ts';
+import { dispatchError } from '../../core/events.ts';
+import { createWaveform } from '../draw/create.ts';
+import type { FullAppearance, SeekEvent, Waveform, WaveformAppearance } from '../types.ts';
 
 // Custom elements are inline by default, and :host's display would override [hidden].
 const styles = new CSSStyleSheet();

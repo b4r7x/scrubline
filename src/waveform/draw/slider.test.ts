@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { keyTime, seekTime, valueText } from './slider';
+import { keyTime, seekTime, valueText } from './slider.ts';
 
 test('steps 5 s back on ArrowLeft and ArrowDown, and forward on ArrowRight and ArrowUp', () => {
   expect(keyTime('ArrowLeft', 10, 60)).toBe(5);

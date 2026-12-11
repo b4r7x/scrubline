@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { createWaveform } from '../draw/create';
-import type { SeekEvent, Waveform as WaveformInstance, WaveformProps } from '../types';
+import { createWaveform } from '../draw/create.ts';
+import type { SeekEvent, Waveform as WaveformInstance, WaveformProps } from '../types.ts';
 
 /** createWaveform as a React component, recreated when `url` or `media` changes and destroyed on unmount. */
 export function Waveform({ url, media, appearance, readOnly = false, worker, onLoad, onError, onSeek }: WaveformProps) {

@@ -1,4 +1,4 @@
-import type { FullAppearance } from '../types';
+import type { FullAppearance } from '../types.ts';
 
 type Bar = { x: number; y: number; height: number };
 

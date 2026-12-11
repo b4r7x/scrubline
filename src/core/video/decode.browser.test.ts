@@ -1,7 +1,7 @@
 import { expect, onTestFinished, test, vi } from 'vitest';
-import { withIFrames } from '../hls/iframes.fixture';
-import { rewrite } from '../hls/rewrite.fixture';
-import { openVideo } from './decode';
+import { withIFrames } from '../hls/iframes.fixture.ts';
+import { rewrite } from '../hls/rewrite.fixture.ts';
+import { openVideo } from './decode.ts';
 
 // Not cleared between tests: a request the test before left in flight can land after the clear.
 function fetched(start: number): string[] {

@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { playlists } from './playlists';
+import { playlists } from './playlists.ts';
 
 const masterUrl = 'https://cdn.example/stream/master.m3u8';
 const audioUrl = 'https://cdn.example/stream/audio/playlist.m3u8';

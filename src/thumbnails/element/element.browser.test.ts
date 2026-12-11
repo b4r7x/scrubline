@@ -1,6 +1,6 @@
 import { beforeEach, expect, test } from 'vitest';
 import { page } from 'vitest/browser';
-import './element';
+import './element.ts';
 
 const url = '/sine/separate/master.m3u8';
 const missing = '/missing/master.m3u8';

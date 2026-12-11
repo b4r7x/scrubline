@@ -1,7 +1,7 @@
 import { createRoot } from 'react-dom/client';
 import { beforeEach, expect, test } from 'vitest';
 import { page } from 'vitest/browser';
-import { Thumbnails } from './react';
+import { Thumbnails } from './react.tsx';
 
 const url = '/sine/separate/master.m3u8';
 const missing = '/missing/master.m3u8';

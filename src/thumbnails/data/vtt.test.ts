@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
-import { sprite } from './sprite';
-import { vtt } from './vtt';
+import { sprite } from './sprite.ts';
+import { vtt } from './vtt.ts';
 
 test('gives a cue per frame, from its time to the next one, the last one to the end', () => {
   expect(vtt([0, 2, 4], 5, 'sprite.jpg', sprite(3, 160, 90, 2).tiles)).toBe(

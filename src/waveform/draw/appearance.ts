@@ -1,4 +1,4 @@
-import type { FullAppearance, WaveformAppearance } from '../types';
+import type { FullAppearance, WaveformAppearance } from '../types.ts';
 
 export function withDefaults({
   height = 100,

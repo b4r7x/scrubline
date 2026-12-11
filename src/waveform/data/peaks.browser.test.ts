@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { peaks } from './peaks';
+import { peaks } from './peaks.ts';
 
 test.each(['separate', 'muxed'])('gives the peaks audiowaveform gives for the sine from %s', async (fixture) => {
   const reference: { data: number[] } = await (await fetch(`/sine/${fixture}/peaks.json`)).json();

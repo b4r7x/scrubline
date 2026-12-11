@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { withDefaults } from './appearance';
+import { withDefaults } from './appearance.ts';
 
 const defaults = {
   height: 100,

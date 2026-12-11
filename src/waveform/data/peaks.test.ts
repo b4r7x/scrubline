@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
-import type { AudioChunk } from '../../core/audio/types';
-import { computePeaks } from './peaks';
+import type { AudioChunk } from '../../core/audio/types.ts';
+import { computePeaks } from './peaks.ts';
 
 function chunk(...channels: number[][]): AudioChunk {
   return { timestamp: 0, sampleRate: 48000, channels: channels.map((values) => Float32Array.from(values)) };

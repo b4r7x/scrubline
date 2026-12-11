@@ -1,7 +1,7 @@
-import { dispatchError } from '../../core/events';
-import { read, write } from '../../core/idb/request';
-import { times } from '../data/times';
-import type { Thumbnails, ThumbnailsOptions } from '../types';
+import { dispatchError } from '../../core/events.ts';
+import { read, write } from '../../core/idb/request.ts';
+import { times } from '../data/times.ts';
+import type { Thumbnails, ThumbnailsOptions } from '../types.ts';
 
 // The width of YouTube's storyboard frames.
 const WIDTH = 160;
@@ -27,7 +27,7 @@ export function createThumbnails({ container, url }: ThumbnailsOptions): Thumbna
   const context = canvas.getContext('2d')!;
   let reading = new AbortController();
   // Not imported up top, so an app whose waveform has a worker loads Mediabunny only once a strip starts.
-  const openVideo = () => import('../../core/video/decode').then((decode) => decode.openVideo(href));
+  const openVideo = () => import('../../core/video/decode.ts').then((decode) => decode.openVideo(href));
   let opened = openVideo();
   let timer = 0;
   const sizes = new ResizeObserver(() => {

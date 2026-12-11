@@ -1,8 +1,8 @@
 import { asc, AudioSampleSink, prefer, type Input, type InputAudioTrack } from 'mediabunny';
-import { hlsInput, trackDuration } from '../hls/input';
-import { prefetchingSource } from '../hls/prefetch';
-import { trim } from './trim';
-import type { AudioChunk, AudioInfo } from './types';
+import { hlsInput, trackDuration } from '../hls/input.ts';
+import { prefetchingSource } from '../hls/prefetch.ts';
+import { trim } from './trim.ts';
+import type { AudioChunk, AudioInfo } from './types.ts';
 
 // A separate audio rendition has no bitrate, so it's the one the cheapest video plays with.
 async function audioTrack(input: Input, url: string): Promise<InputAudioTrack> {

@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest';
-import { sprite } from './sprite';
-import { thumbnails, videoInfo } from './thumbnails';
-import { vtt } from './vtt';
+import { sprite } from './sprite.ts';
+import { thumbnails, videoInfo } from './thumbnails.ts';
+import { vtt } from './vtt.ts';
 
 const url = '/sine/separate/master.m3u8';
 

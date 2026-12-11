@@ -1,4 +1,4 @@
-import type { Tile } from '../types';
+import type { Tile } from '../types.ts';
 
 /** A WebVTT thumbnail track: one cue per frame, from its time to the next frame's, pointing at its tile of the sprite sheet at `url`. */
 export function vtt(times: number[], duration: number, url: string, tiles: Tile[]): string {

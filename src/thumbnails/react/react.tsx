@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { createThumbnails } from '../draw/create';
-import type { Thumbnails as ThumbnailsInstance, ThumbnailsProps } from '../types';
+import { createThumbnails } from '../draw/create.ts';
+import type { Thumbnails as ThumbnailsInstance, ThumbnailsProps } from '../types.ts';
 
 /** createThumbnails as a React component, recreated when `url` changes and destroyed on unmount. */
 export function Thumbnails({ url, onLoad, onError }: ThumbnailsProps) {

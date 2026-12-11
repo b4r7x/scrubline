@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { fetchAhead, readIFrames, snap } from './iframes';
+import { fetchAhead, readIFrames, snap } from './iframes.ts';
 
 const base = 'https://cdn.example/stream/v2/iframes.m3u8';
 

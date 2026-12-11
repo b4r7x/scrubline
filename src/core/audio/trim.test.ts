@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { trim } from './trim';
+import { trim } from './trim.ts';
 
 test('drops the frames before 0 and starts the chunk at 0', () => {
   const result = trim({

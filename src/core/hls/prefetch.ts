@@ -1,5 +1,5 @@
 import { BufferSource, CustomPathedSource, UrlSource } from 'mediabunny';
-import { playlists } from './playlists';
+import { playlists } from './playlists.ts';
 
 // Fetches a VOD's segments along with the next ones it will read (playlists.ts), its init segments whole, and each I-frame by its byte ranges along with the next ones asked; other live segments, other byte ranges and keys go through UrlSource.
 export function prefetchingSource(url: string): { source: CustomPathedSource; version: () => string | undefined; starts: () => number[]; ask: (times: number[]) => number[] } {

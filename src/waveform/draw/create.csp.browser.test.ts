@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { createWaveform } from './create';
+import { createWaveform } from './create.ts';
 
 // Its own file, since a policy can't be taken back and would stop the worker in the other tests.
 test('draws on a page that may not start workers', async () => {

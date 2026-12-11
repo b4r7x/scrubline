@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { columns } from './columns';
+import { columns } from './columns.ts';
 
 test('takes the lowest min and highest max of the pairs under each column', () => {
   const pairs = [-0.1, 0.1, -0.5, 0.2, -0.3, 0.6, -0.2, 0.4];

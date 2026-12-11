@@ -1,4 +1,4 @@
-import type { Events } from '../core/events';
+import type { Events } from '../core/events.ts';
 
 /** Min/max pairs as peaks() yields them, with the sample rate that places them in time. */
 export type PeakBatch = {

@@ -1,6 +1,6 @@
-import { dispatchError } from '../../core/events';
-import { createThumbnails } from '../draw/create';
-import type { Thumbnails } from '../types';
+import { dispatchError } from '../../core/events.ts';
+import { createThumbnails } from '../draw/create.ts';
+import type { Thumbnails } from '../types.ts';
 
 // Custom elements are inline by default, and :host's display would override [hidden].
 const styles = new CSSStyleSheet();

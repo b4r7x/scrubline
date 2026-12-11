@@ -1,7 +1,7 @@
 import { asc, CanvasSink } from 'mediabunny';
-import { hlsInput, trackDuration } from '../hls/input';
-import { prefetchingSource } from '../hls/prefetch';
-import type { Thumbnail } from './types';
+import { hlsInput, trackDuration } from '../hls/input.ts';
+import { prefetchingSource } from '../hls/prefetch.ts';
+import type { Thumbnail } from './types.ts';
 
 export async function openVideo(url: string) {
   const { source, version, starts, ask } = prefetchingSource(url);

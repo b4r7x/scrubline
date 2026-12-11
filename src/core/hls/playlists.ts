@@ -1,5 +1,5 @@
-import { fetchAhead, readIFrames, snap } from './iframes';
-import { readPlaylist } from './playlist';
+import { fetchAhead, readIFrames, snap } from './iframes.ts';
+import { readPlaylist } from './playlist.ts';
 
 // Mediabunny asks for a segment only once it has read the one before, so each round trip adds up.
 const AHEAD = 4;

@@ -60,6 +60,8 @@ Imports run one way: the entry files, then `waveform/` and `thumbnails/`, then `
 
 The two features don't import each other.
 
+Relative imports in `src/`, tests included, carry their file extension: `from './decode.ts'`, not `from './decode'`. tsc copies a specifier as it's written, and Node and webpack don't add a missing extension to a built file's import.
+
 Only `src/core/audio/`, `src/core/hls/` and `src/core/video/` import Mediabunny. That way we can swap it for our own demuxer later without changing the API.
 
 The playground and the site are packages of their own in the pnpm workspace. They depend on `scrubline` (`workspace:*`) and import it by name, `import { decodeAudio } from 'scrubline'`, like an app that installed it. They never reach into `src/` by path, and `src/` never imports them. That also keeps `hls.js` in their dependencies: the library doesn't use it.

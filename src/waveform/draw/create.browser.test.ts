@@ -1,10 +1,10 @@
 import { beforeEach, expect, onTestFinished, test, vi } from 'vitest';
 import { commands, page, userEvent } from 'vitest/browser';
-import { audioInfo } from '../../core/audio/decode';
-import { rewrite } from '../../core/hls/rewrite.fixture';
-import { createWaveform } from './create';
-import type { Gradient, Waveform } from '../types';
-import { styled } from './styled.fixture';
+import { audioInfo } from '../../core/audio/decode.ts';
+import { rewrite } from '../../core/hls/rewrite.fixture.ts';
+import { createWaveform } from './create.ts';
+import type { Gradient, Waveform } from '../types.ts';
+import { styled } from './styled.fixture.ts';
 
 const url = '/sine/separate/master.m3u8';
 const missing = '/missing/master.m3u8';

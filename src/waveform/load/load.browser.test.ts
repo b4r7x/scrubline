@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { loadPeaks, type Message } from './load';
+import { loadPeaks, type Message } from './load.ts';
 
 test("yields a VOD's duration once, before its peaks", async () => {
   const messages: Message[] = [];

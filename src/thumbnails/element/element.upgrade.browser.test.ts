@@ -9,7 +9,7 @@ test('follows a src set before it is defined', async () => {
   const strip = document.createElement('scrubline-thumbnails');
   strip.src = url;
   document.querySelector('div')!.append(strip);
-  await import('./element');
+  await import('./element.ts');
   await new Promise((resolve) => strip.addEventListener('load', resolve));
 
   expect(strip.getAttribute('src')).toBe(url);

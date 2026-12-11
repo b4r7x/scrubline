@@ -1,8 +1,8 @@
 import { beforeEach, expect, onTestFinished, test } from 'vitest';
 import { commands, page } from 'vitest/browser';
-import { rewrite } from '../../core/hls/rewrite.fixture';
-import { createThumbnails } from './create';
-import type { Thumbnails } from '../types';
+import { rewrite } from '../../core/hls/rewrite.fixture.ts';
+import { createThumbnails } from './create.ts';
+import type { Thumbnails } from '../types.ts';
 
 const url = '/sine/separate/master.m3u8';
 const missing = '/missing/master.m3u8';

@@ -1,4 +1,4 @@
-import { loadPeaks } from './load';
+import { loadPeaks } from './load.ts';
 
 export type Request = { url: string; samplesPerPeak: number };
 

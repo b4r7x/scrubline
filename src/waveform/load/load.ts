@@ -1,7 +1,7 @@
-import { openAudio } from '../../core/audio/decode';
-import { read, write } from '../../core/idb/request';
-import { computePeaks } from '../data/peaks';
-import type { PeakBatch } from '../types';
+import { openAudio } from '../../core/audio/decode.ts';
+import { read, write } from '../../core/idb/request.ts';
+import { computePeaks } from '../data/peaks.ts';
+import type { PeakBatch } from '../types.ts';
 
 export type Message = { duration: number } | PeakBatch | { done: true } | { error: unknown };
 

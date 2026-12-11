@@ -1,5 +1,5 @@
 import { onTestFinished } from 'vitest';
-import { rewrite } from './rewrite.fixture';
+import { rewrite } from './rewrite.fixture.ts';
 
 // The last I-frame of each is 1.96 s, so an I-frame playlist's duration (5.96) isn't its full video's (6).
 const iframe = (range: string, file: string, duration = 2) => `#EXTINF:${duration},\n#EXT-X-BYTERANGE:${range}\n${file}`;

@@ -1,4 +1,4 @@
-import type { Events } from '../core/events';
+import type { Events } from '../core/events.ts';
 
 /** A frame's place on a sprite sheet, in pixels. */
 export type Tile = { x: number; y: number; width: number; height: number };

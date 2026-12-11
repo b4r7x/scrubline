@@ -1,11 +1,11 @@
-import { bars } from './bars';
-import { withDefaults } from './appearance';
-import { keyTime, seekTime, valueText } from './slider';
-import { columns } from '../data/columns';
-import { dispatchError } from '../../core/events';
-import type { FullAppearance, Paint, Waveform, WaveformAppearance, WaveformOptions } from '../types';
-import type { Message } from '../load/load';
-import type { Request } from '../load/worker';
+import { bars } from './bars.ts';
+import { withDefaults } from './appearance.ts';
+import { keyTime, seekTime, valueText } from './slider.ts';
+import { columns } from '../data/columns.ts';
+import { dispatchError } from '../../core/events.ts';
+import type { FullAppearance, Paint, Waveform, WaveformAppearance, WaveformOptions } from '../types.ts';
+import type { Message } from '../load/load.ts';
+import type { Request } from '../load/worker.ts';
 
 const SAMPLES_PER_PEAK = 480;
 const SLIDER_ATTRIBUTES = ['part', 'role', 'tabindex', 'aria-label', 'aria-valuemin', 'aria-valuemax', 'aria-valuenow', 'aria-valuetext'];
@@ -285,7 +285,7 @@ export function createWaveform({
   async function decodeOnPage(href: string): Promise<void> {
     try {
       // Not imported up top, so a page that plugs in the worker doesn't load Mediabunny.
-      const { loadPeaks } = await import('../load/load');
+      const { loadPeaks } = await import('../load/load.ts');
       for await (const message of loadPeaks(href, SAMPLES_PER_PEAK, destroyed.signal)) {
         // Leaving the loop ends the decode.
         if (stopped) {

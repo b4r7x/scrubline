@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { times } from './times';
+import { times } from './times.ts';
 
 test('takes the segment starts when there is no interval', () => {
   expect(times([0, 4, 8], 10)).toEqual([0, 4, 8]);
