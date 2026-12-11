@@ -25,8 +25,7 @@ async function request<T>(
 
 type Entry<T> = { version: string; value: T };
 
-// One entry per key, so a new version of a stream replaces the old one instead of piling up.
-// Storage can be blocked or full, and then a read misses and a write is dropped.
+// One entry per key, so a new version of a stream replaces the old one instead of piling up; storage can be blocked or full, and then a read misses and a write is dropped.
 export async function read<T>(database: string, store: string, key: string, version: string): Promise<T | undefined> {
   const entry = await request<Entry<T> | undefined>(database, store, 'readonly', (objectStore) => objectStore.get(key)).catch(() => undefined);
   return entry?.version === version ? entry.value : undefined;
