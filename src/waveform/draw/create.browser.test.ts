@@ -86,9 +86,6 @@ test('draws as if nothing were cached when IndexedDB fails', async () => {
   const open = indexedDB.open('scrubline', 2);
   await new Promise((resolve) => (open.onsuccess = resolve));
   open.result.close();
-  onTestFinished(() => {
-    indexedDB.deleteDatabase('scrubline');
-  });
 
   const waveform = createWaveform({ container, media, url });
   await new Promise((resolve) => waveform.addEventListener('load', resolve));

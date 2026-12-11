@@ -108,7 +108,7 @@ test('passes an error to onError instead of reporting it', async () => {
 test('draws once it has its media, and removes the waveform on unmount', async () => {
   const root = createRoot(container);
   root.render(<Waveform url={url} media={null} />);
-  await new Promise(requestAnimationFrame);
+  await expect.poll(() => container.firstElementChild).not.toBeNull();
   expect(container.querySelector('canvas')).toBeNull();
 
   await new Promise<void>((resolve) => root.render(<Waveform url={url} media={media} onLoad={resolve} />));
