@@ -83,9 +83,7 @@ export function createThumbnails({ container, url }: ThumbnailsOptions): Thumbna
                 return;
               }
               // Setting the height clears the canvas, so a redraw keeps it.
-              if (canvas.height === 0) {
-                canvas.height = image.height;
-              }
+              canvas.height ||= image.height;
               context.drawImage(image, x, 0);
               image.close();
               x += WIDTH;
