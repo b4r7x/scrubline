@@ -9,6 +9,7 @@ import { styled } from './styled.fixture';
 const url = '/sine/separate/master.m3u8';
 const missing = '/missing/master.m3u8';
 const worker = () => new Worker(new URL('../load/worker.ts', import.meta.url), { type: 'module' });
+const ways = [['on the page', undefined], ['in a worker', worker]] as const;
 const failed = (waveform: Waveform) =>
   new Promise<void>((resolve) =>
     waveform.addEventListener('error', (event) => {
@@ -29,10 +30,7 @@ beforeEach(async () => {
   container = document.querySelector('div')!;
 });
 
-test.each([
-  ['on the page', undefined],
-  ['in a worker', worker],
-])('draws the sine with the playhead at the media time, decoding %s', async (_, worker) => {
+test.each(ways)('draws the sine with the playhead at the media time, decoding %s', async (_, worker) => {
   const waveform = createWaveform({ container, media, url, worker });
   await new Promise((resolve) => waveform.addEventListener('load', resolve));
 
@@ -48,10 +46,7 @@ test('has the whole waveform drawn when load fires', async () => {
   expect(canvas.toDataURL()).toBe(atLoad);
 });
 
-test.each([
-  ['on the page', undefined],
-  ['in a worker', worker],
-])('draws a stream it has drawn before from its playlists alone, decoded first %s', async (_, worker) => {
+test.each(ways)('draws a stream it has drawn before from its playlists alone, decoded first %s', async (_, worker) => {
   const first = createWaveform({ container, media, url, worker });
   await new Promise((resolve) => first.addEventListener('load', resolve));
   const drawn = container.querySelector('canvas')!.toDataURL();
@@ -96,10 +91,7 @@ test('draws as if nothing were cached when IndexedDB fails', async () => {
   await expect.element(page.elementLocator(container)).toMatchScreenshot('sine');
 });
 
-test.each([
-  ['on the page', undefined],
-  ['in a worker', worker],
-])('stops fetching a live stream once destroyed, decoding %s', async (_, worker) => {
+test.each(ways)('stops fetching a live stream once destroyed, decoding %s', async (_, worker) => {
   const id = `s${Math.random().toString(36).slice(2, 8)}`;
   const waveform = createWaveform({ container, media, url: `/live/${id}/sine/separate/master.m3u8`, worker });
   // Past the first reload: Mediabunny reloads a live playlist once per target duration, 2 s here.
@@ -111,10 +103,7 @@ test.each([
   expect((await commands.recordedFetches()).filter((path) => path.startsWith(`/live/${id}/`))).toEqual([]);
 }, 20_000);
 
-test.each([
-  ['on the page', undefined],
-  ['in a worker', worker],
-])('draws a live stream as its playlist grows, and like its recording once it ends, decoding %s', async (_, worker) => {
+test.each(ways)('draws a live stream as its playlist grows, and like its recording once it ends, decoding %s', async (_, worker) => {
   const waveform = createWaveform({ container, media, url: `/live/g${Math.random().toString(36).slice(2, 8)}/sine/separate/master.m3u8`, worker });
   let loaded = false;
   waveform.addEventListener('load', () => (loaded = true));
