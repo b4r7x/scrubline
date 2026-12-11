@@ -119,7 +119,7 @@ The colors, the bars, the playhead and the focus ring are set with an `appearanc
 
 ## How it works
 
-1. It reads the master playlist and picks the audio: the separate rendition when there is one, else the lowest variant.
+1. It reads the master playlist and picks the audio the cheapest variant plays with: the rendition of its audio group when it has one, else the variant itself.
 2. Mediabunny demuxes the segments and WebCodecs decodes them. The audio becomes min/max pairs, 480 samples each, the way audiowaveform makes them. On four test streams they match audiowaveform's to within 1.5 of its 32,768 steps.
 3. For the strip it decodes the cheapest video, or the I-frame playlist when the master lists one, and fetches only the segments the frames fall in.
 4. Both go into IndexedDB, the strip as a PNG, in the databases `scrubline` and `scrubline-strips`, with the playlists they came from. Next time it fetches the playlists only, and decodes again if they changed or the strip's width did.
