@@ -95,5 +95,6 @@ test('decodes the waveform in a worker, so the page fetches no audio segment', a
   show();
   await expect.poll(statuses, { timeout: 10000 }).toEqual([drawn, drawn]);
   const fetched = performance.getEntriesByType('resource') as PerformanceResourceTiming[];
+  // hls.js fetches its segments with XHR, so a fetch() for one is the page decoding.
   expect(fetched.filter((entry) => entry.initiatorType === 'fetch' && entry.name.includes('/sine/separate/audio/s'))).toEqual([]);
 });

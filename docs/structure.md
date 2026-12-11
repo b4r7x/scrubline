@@ -70,7 +70,7 @@ Fixtures are committed, not built on install. `generate.sh` produces the same by
 
 ## Playground
 
-One flat folder: `main.ts`, the URL form in `url-form.ts`, and a file per panel. A panel exports `attachX(url, panels)`, plus the `<video>` if it follows playback or lines up under the player. That function builds the panel's DOM and keeps its state in a closure. A setting that should outlast a new URL, like the waveform's "Decode in a worker", sits at module level with a comment that says why. Loading a new URL destroys the old `Hls`, clears `#panels` and attaches everything again, so there's no reset code. A panel that keeps working after it's drawn returns what `main.ts` destroys on the next load, the way the waveform returns a function that destroys its `Waveform`.
+`pnpm dev` serves it. One flat folder: `main.ts`, the URL form in `url-form.ts`, and a file per panel. A panel exports `attachX(url, panels)`, plus the `<video>` if it follows playback or lines up under the player. That function builds the panel's DOM and keeps its state in a closure. A setting that should outlast a new URL, like the waveform's "Decode in a worker", sits at module level with a comment that says why. Loading a new URL destroys the old `Hls`, clears `#panels` and attaches everything again, so there's no reset code. A panel that keeps working after it's drawn returns what `main.ts` destroys on the next load, the way the waveform returns a function that destroys its `Waveform`.
 
 Panels never import each other, and there are no barrel files. A new panel is a file plus one `attach<Name>(url, panels)` line in `main.ts`.
 
