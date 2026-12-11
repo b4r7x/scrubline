@@ -76,6 +76,6 @@ A worker needs `worker-src 'self'`. Without `worker-src` the browser goes by `ch
 
 ## Bundle size
 
-Without a worker, the decoding code is loaded with `import()` the first time a waveform starts. With one, that chunk is never fetched. In a Vite build of an app that calls `createWaveform` with the worker, the page's chunk was 14.7 kB and the decoding, Mediabunny included, was 560 kB, in the worker's file and in the unused chunk. Both sizes are before minifying.
+Without a worker, the decoding code is loaded with `import()` the first time a waveform starts. With one, that chunk is never fetched. In a Vite build of an app that calls `createWaveform` with the worker, the page's chunk was 15.9 kB and the decoding, Mediabunny included, 634 kB in the unused chunk and 652 kB in the worker's file. All sizes are before minifying.
 
-That only holds while the app imports nothing else that decodes. `peaks`, `decodeAudio`, `audioInfo`, `thumbnails`, `videoInfo` and `createThumbnails` from `scrubline` bring Mediabunny into the page.
+That only holds while the app imports nothing else that decodes. `peaks`, `decodeAudio`, `audioInfo`, `thumbnails` and `videoInfo` from `scrubline` bring Mediabunny into the page. A thumbnail strip loads it with `import()` when it starts.

@@ -1,4 +1,3 @@
-import { openVideo } from '../../core/video/decode';
 import { dispatchError } from '../../core/events';
 import { read, write } from '../../core/idb/request';
 import { times } from '../data/times';
@@ -27,7 +26,9 @@ export function createThumbnails({ container, url }: ThumbnailsOptions): Thumbna
   canvas.height = 0;
   const context = canvas.getContext('2d')!;
   let reading = new AbortController();
-  let opened = openVideo(href);
+  // Not imported up top, so an app whose waveform has a worker loads Mediabunny only once a strip starts.
+  const openVideo = () => import('../../core/video/decode').then((decode) => decode.openVideo(href));
+  let opened = openVideo();
   let timer = 0;
   const sizes = new ResizeObserver(() => {
     clearTimeout(timer);
@@ -39,7 +40,7 @@ export function createThumbnails({ container, url }: ThumbnailsOptions): Thumbna
         reading = new AbortController();
         canvas.width = canvas.clientWidth;
         // A live stream keeps its read: a new one would count time from the first segment its playlist lists by then.
-        opened = opened.then((video) => (video.version ? (video.close(), openVideo(href)) : video), () => openVideo(href));
+        opened = opened.then((video) => (video.version ? (video.close(), openVideo()) : video), openVideo);
         draw(reading.signal);
       }
     }, 200);
