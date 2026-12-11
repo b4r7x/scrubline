@@ -39,7 +39,7 @@ export function createThumbnails({ container, url }: ThumbnailsOptions): Thumbna
         reading = new AbortController();
         canvas.width = canvas.clientWidth;
         // A live stream keeps its read: a new one would count time from the first segment its playlist lists by then.
-        opened = opened.then((video) => (video.version ? openVideo(href) : video), () => openVideo(href));
+        opened = opened.then((video) => (video.version ? (video.close(), openVideo(href)) : video), () => openVideo(href));
         draw(reading.signal);
       }
     }, 200);
@@ -58,10 +58,6 @@ export function createThumbnails({ container, url }: ThumbnailsOptions): Thumbna
   async function draw(signal: AbortSignal): Promise<void> {
     try {
       const video = await opened;
-      // A VOD's read ends with its draw.
-      if (video.version) {
-        signal.addEventListener('abort', video.close);
-      }
       try {
         const key = `${canvas.width} ${href}`;
         const cached = !signal.aborted && video.version && (await read<Blob>('scrubline-strips', 'strips', key, video.version));
@@ -117,9 +113,9 @@ export function createThumbnails({ container, url }: ThumbnailsOptions): Thumbna
           strip.dispatchEvent(new Event('load'));
         }
       } finally {
+        // A VOD's read ends with its draw.
         if (video.version) {
           video.close();
-          signal.removeEventListener('abort', video.close);
         }
       }
     } catch (error) {
