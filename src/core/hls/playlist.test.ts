@@ -3,11 +3,12 @@ import { readPlaylist } from './playlist';
 
 const base = 'https://cdn.example/stream/master.m3u8';
 
-test('lists the variants, the I-frame playlists and the audio renditions of a master, against where it was fetched from', () => {
+test('lists the variants, the video renditions and the I-frame playlists of a master, its audio renditions apart, against where it was fetched from', () => {
   const playlist = readPlaylist(
     `#EXTM3U
 #EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID="audio",NAME="en",URI="audio/playlist.m3u8"
 #EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID="muxed",NAME="en"
+#EXT-X-MEDIA:TYPE=VIDEO,GROUP-ID="angles",NAME="Wide",URI="wide/playlist.m3u8"
 #EXT-X-STREAM-INF:BANDWIDTH=366352,AUDIO="audio"
 360p/playlist.m3u8
 
@@ -20,7 +21,12 @@ https://other.example/90p.m3u8
 
   expect(playlist).toEqual({
     master: true,
-    playlists: ['https://cdn.example/stream/360p/playlist.m3u8', 'https://other.example/90p.m3u8', 'https://cdn.example/stream/90p/iframes.m3u8'],
+    playlists: [
+      'https://cdn.example/stream/wide/playlist.m3u8',
+      'https://cdn.example/stream/360p/playlist.m3u8',
+      'https://other.example/90p.m3u8',
+      'https://cdn.example/stream/90p/iframes.m3u8',
+    ],
     renditions: ['https://cdn.example/stream/audio/playlist.m3u8'],
   });
 });

@@ -65,8 +65,7 @@ export function createThumbnails({ container, url }: ThumbnailsOptions): Thumbna
       }
       try {
         const key = `${canvas.width} ${href}`;
-        // Storage can be blocked or full, and then the strip is drawn as if nothing were cached.
-        const cached = !signal.aborted && video.version && (await read<Blob>('scrubline-strips', 'strips', key, video.version).catch(() => undefined));
+        const cached = !signal.aborted && video.version && (await read<Blob>('scrubline-strips', 'strips', key, video.version));
         if (signal.aborted) {
           return;
         }
@@ -111,7 +110,7 @@ export function createThumbnails({ container, url }: ThumbnailsOptions): Thumbna
           if (!signal.aborted && video.version) {
             const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve));
             if (blob && !signal.aborted) {
-              await write('scrubline-strips', 'strips', key, video.version, blob).catch(() => {});
+              await write('scrubline-strips', 'strips', key, video.version, blob);
             }
           }
         }

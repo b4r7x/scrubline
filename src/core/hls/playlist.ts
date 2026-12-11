@@ -17,10 +17,10 @@ export function readPlaylist(text: string, base: string): Playlist {
       sequence = parseInt(line.slice('#EXT-X-MEDIA-SEQUENCE:'.length), 10);
     }
     const init = line.startsWith('#EXT-X-MAP:');
-    const rendition = master && line.startsWith('#EXT-X-MEDIA:');
-    const uri = init || rendition || (master && line.startsWith('#EXT-X-I-FRAME-STREAM-INF:')) ? /URI="([^"]+)"/.exec(line)?.[1] : line.trim();
+    const audio = master && /^#EXT-X-MEDIA:.*TYPE=AUDIO/.test(line);
+    const uri = init || (master && /^#EXT-X-(MEDIA|I-FRAME-STREAM-INF):/.test(line)) ? /URI="([^"]+)"/.exec(line)?.[1] : line.trim();
     if (uri && !uri.startsWith('#')) {
-      (init ? inits : rendition ? renditions : uris).push(new URL(uri, base).href);
+      (init ? inits : audio ? renditions : uris).push(new URL(uri, base).href);
     }
   }
   if (master) {

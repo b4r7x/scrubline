@@ -15,8 +15,7 @@ export async function* loadPeaks(url: string, samplesPerPeak: number, signal?: A
     try {
       yield { duration: await audio.duration() };
       const key = `${samplesPerPeak} ${url}`;
-      // Storage can be blocked or full, and then the peaks are computed as if nothing were cached.
-      const cached = audio.version && (await read<PeakBatch>('scrubline', 'peaks', key, audio.version).catch(() => undefined));
+      const cached = audio.version && (await read<PeakBatch>('scrubline', 'peaks', key, audio.version));
       if (cached) {
         yield cached;
       } else {
@@ -32,7 +31,7 @@ export async function* loadPeaks(url: string, samplesPerPeak: number, signal?: A
         }
         // Before done, since the page terminates the worker on done.
         if (audio.version) {
-          await write('scrubline', 'peaks', key, audio.version, peaks).catch(() => {});
+          await write('scrubline', 'peaks', key, audio.version, peaks);
         }
       }
     } finally {
