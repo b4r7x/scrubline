@@ -24,7 +24,7 @@ There are three ways in: a custom element, functions and a React component. They
 
 ### Functions
 
-`createWaveform` and `createThumbnails` draw into a container. `peaks()` and `thumbnails()` only compute, and yield as they decode, so you can draw them your own way.
+`createWaveform` and `createThumbnails` draw into a container. `peaks()` and `thumbnails()` only compute, and yield as they decode, so you can draw them your own way. `audioInfo()` gives the audio's duration, sample rate and channels, `decodeAudio()` its PCM, and `columns()` reduces the peaks to one min/max per pixel.
 
 ```ts
 import { createThumbnails, createWaveform, peaks, thumbnails } from 'scrubline';
