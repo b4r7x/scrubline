@@ -77,6 +77,7 @@ test('fetches only the next segments asked along with one asked, and nothing alo
   index.ask([0, 3, 9]);
 
   expect([1, 2, 3, 4, 5].map((i) => index.following(segment(i)))).toEqual([[segment(4)], [], [], [], []]);
+  expect(index.following(segment(1).replace('audio', '90p'))).toEqual([segment(4).replace('audio', '90p')]);
 });
 
 test('has no version once a playlist is live, and fetches nothing ahead in it, frames asked or not', () => {
@@ -255,6 +256,7 @@ test('fetches the next I-frames asked along with each one asked, in each I-frame
   index.ask([0, 4, 8]);
 
   expect(index.following(iframe(0))).toEqual([iframe(2), iframe(4)]);
+  expect(index.following(iframe(0).replace('audio', '90p'))).toEqual([iframe(2), iframe(4)].map((uri) => uri.replace('audio', '90p')));
 });
 
 test("doesn't fetch the next I-frames in the playlist ahead of one", () => {
