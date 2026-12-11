@@ -226,6 +226,7 @@ test('draws its frames again at its new width when its container resizes, even d
   onTestFinished(() => {
     window.fetch = fetch;
   });
+  await commands.recordFetches();
   const strip = createThumbnails({ container, url });
   let loads = 0;
   strip.addEventListener('load', () => loads++);
@@ -235,6 +236,19 @@ test('draws its frames again at its new width when its container resizes, even d
 
   await expect.element(page.elementLocator(container)).toMatchScreenshot('thumbnails');
   expect(loads).toBe(1);
+  // Fetched once, by the draw at 400 px: the one at 560 px stops at the resize, before it asks for it.
+  expect((await commands.recordedFetches()).filter((path) => path.endsWith('/s0.m4s'))).toHaveLength(1);
+});
+
+test('reads the stream again when its container resizes after its read failed', async () => {
+  let empty = true;
+  rewrite((text, href) => (empty && href.endsWith(url) ? '' : undefined));
+  const strip = createThumbnails({ container, url });
+  await new Promise((resolve) => strip.addEventListener('error', (event) => resolve(event.preventDefault()), { once: true }));
+
+  empty = false;
+  container.style.width = '300px';
+  await new Promise((resolve) => strip.addEventListener('load', resolve));
 });
 
 test('draws a live stream that dropped its first segments like its recording at a new width', async () => {
