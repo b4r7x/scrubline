@@ -4,6 +4,14 @@ Waveforms and thumbnail strips for HLS streams, recorded or live, decoded in the
 
 Give it a playlist URL. It fetches the audio and the cheapest video, decodes them with WebCodecs and draws the waveform and a strip of frames. Draw the same recording again and it comes back from IndexedDB in about 0.1 s.
 
+## Install
+
+```sh
+npm install scrubline
+```
+
+It ships as ES modules for a bundler, and React is an optional peer dependency that only `scrubline/react` needs.
+
 ## Use it
 
 There are three ways in: a custom element, functions and a React component. They take the same options, fire the same events and draw the same picture.

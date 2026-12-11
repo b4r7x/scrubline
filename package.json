@@ -1,7 +1,25 @@
 {
   "name": "scrubline",
-  "version": "1.0.0",
+  "version": "0.1.0",
   "description": "Waveforms and thumbnail strips for HLS streams, recorded or live, decoded in the browser",
+  "keywords": [
+    "hls",
+    "waveform",
+    "thumbnails",
+    "webcodecs",
+    "audio",
+    "video",
+    "sprite",
+    "webvtt",
+    "custom-element",
+    "react"
+  ],
+  "homepage": "https://github.com/b4r7x/scrubline#readme",
+  "bugs": "https://github.com/b4r7x/scrubline/issues",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/b4r7x/scrubline.git"
+  },
   "scripts": {
     "dev": "vite",
     "test": "vitest run",
@@ -71,6 +89,5 @@
     "typescript": "^7.0.2",
     "vite": "^8.3.4",
     "vitest": "^5.0.5"
-  },
-  "private": true
+  }
 }
