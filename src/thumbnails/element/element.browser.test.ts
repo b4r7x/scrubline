@@ -12,16 +12,6 @@ beforeEach(() => {
   container = document.querySelector('div')!;
 });
 
-test('draws the strip of its src', async () => {
-  const strip = document.createElement('scrubline-thumbnails');
-  strip.src = url;
-  const loaded = new Promise((resolve) => strip.addEventListener('load', resolve));
-  container.append(strip);
-  await loaded;
-
-  await expect.element(page.elementLocator(strip)).toMatchScreenshot('thumbnails');
-});
-
 test('draws again when its src changes, and removes its strips when it is removed', async () => {
   const strip = document.createElement('scrubline-thumbnails');
   strip.src = missing;

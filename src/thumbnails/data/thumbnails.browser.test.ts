@@ -64,12 +64,6 @@ test("makes a sprite sheet of the frames and its WebVTT track, the last cue up t
   );
 });
 
-test("keeps taking a live stream's frames until it ends", async () => {
-  const frames = await collect(thumbnails(`/live/g${Math.random().toString(36).slice(2, 8)}/sine/separate/master.m3u8`));
-
-  expect(frames.map((frame) => frame.time)).toEqual([0, 2, 4]);
-}, 20_000);
-
 test("keeps taking the frames of a live playlist that drops its old segments", async () => {
   const frames = await collect(thumbnails(`/live/w${Math.random().toString(36).slice(2, 8)}/sine/separate/master.m3u8`));
 

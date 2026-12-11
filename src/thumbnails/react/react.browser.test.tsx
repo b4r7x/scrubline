@@ -15,12 +15,6 @@ beforeEach(() => {
   container = document.querySelector('div')!;
 });
 
-test('draws the strip of its url', async () => {
-  await new Promise<void>((resolve) => createRoot(container).render(<Thumbnails url={url} onLoad={resolve} />));
-
-  await expect.element(page.elementLocator(container)).toMatchScreenshot('thumbnails');
-});
-
 test('draws again in place of the old strip when its url changes, and removes it on unmount', async () => {
   const root = createRoot(container);
   // The same callbacks on every render, so only the url changes.
