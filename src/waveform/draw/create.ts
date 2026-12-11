@@ -67,7 +67,7 @@ export function createWaveform({
   let secondsPerPeak = 0;
   let duration = 0;
   let stopped = false;
-  const reading = new AbortController();
+  const destroyed = new AbortController();
   // Batches come one per audio frame; drawing each would redraw the whole waveform thousands of times.
   let dirty = false;
   let readOnly = false;
@@ -109,7 +109,7 @@ export function createWaveform({
     }
     destroy() {
       stopped = true;
-      reading.abort();
+      destroyed.abort();
       worker?.terminate();
       sizes.disconnect();
       root.remove();
@@ -172,6 +172,19 @@ export function createWaveform({
     // Setting the size reset the scale.
     context.scale(ratio, ratio);
     progressContext.scale(ratio, ratio);
+  }
+
+  // The query matches only the ratio it was made at, so each change makes one for the next.
+  function followDensity(): void {
+    matchMedia(`(resolution: ${devicePixelRatio}dppx)`).addEventListener(
+      'change',
+      () => {
+        size();
+        render();
+        followDensity();
+      },
+      { once: true, signal: destroyed.signal },
+    );
   }
 
   function paint(value: Paint): () => CanvasPaint {
@@ -273,7 +286,7 @@ export function createWaveform({
     try {
       // Not imported up top, so a page that plugs in the worker doesn't load Mediabunny.
       const { loadPeaks } = await import('../load/load');
-      for await (const message of loadPeaks(href, SAMPLES_PER_PEAK, reading.signal)) {
+      for await (const message of loadPeaks(href, SAMPLES_PER_PEAK, destroyed.signal)) {
         // Leaving the loop ends the decode.
         if (stopped) {
           return;
@@ -298,6 +311,7 @@ export function createWaveform({
   } else {
     decodeOnPage(href);
   }
+  followDensity();
   requestAnimationFrame(frame);
   return waveform;
 }

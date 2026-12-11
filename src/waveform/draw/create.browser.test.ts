@@ -52,6 +52,20 @@ test("draws at the screen's pixel density", async () => {
   await expect.element(page.elementLocator(container)).toMatchScreenshot('styled', { comparatorOptions: { threshold: 0.05, allowedMismatchedPixels: 1 } });
 });
 
+test('follows a change of pixel density', async () => {
+  onTestFinished(() => commands.setDeviceScaleFactor(1));
+  const waveform = createWaveform({ container, media, url, appearance: styled });
+  await new Promise((resolve) => waveform.addEventListener('load', resolve));
+  const canvases = [...container.querySelectorAll('canvas')];
+
+  for (const ratio of [2, 1]) {
+    await commands.setDeviceScaleFactor(ratio);
+    await expect.poll(() => canvases.map((canvas) => [canvas.width / canvas.clientWidth, canvas.height / canvas.clientHeight])).toEqual([[ratio, ratio], [ratio, ratio]]);
+  }
+  // Not at 2: Chromium takes a screenshot at the factor Playwright set, 1, and leaves it there.
+  await expect.element(page.elementLocator(container)).toMatchScreenshot('styled');
+});
+
 test('has the whole waveform drawn when load fires', async () => {
   const waveform = createWaveform({ container, media, url });
   const canvas = container.querySelector('canvas')!;

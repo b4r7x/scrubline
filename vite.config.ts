@@ -11,6 +11,7 @@ declare module 'vitest/browser' {
   interface BrowserCommands {
     recordFetches: () => Promise<void>;
     recordedFetches: () => Promise<string[]>;
+    setDeviceScaleFactor: (factor: number) => Promise<void>;
   }
 }
 
@@ -30,6 +31,13 @@ const browser = (): BrowserConfigOptions => ({
       fetches.set(page, []);
     },
     recordedFetches: ({ page }) => fetches.get(page),
+    // Like a zoom or a move to another screen. Chromium checks media queries again when the emulated media type changes, not the emulated factor, so the type changes and changes back.
+    setDeviceScaleFactor: async ({ page }, deviceScaleFactor: number) => {
+      const session = await page.context().newCDPSession(page);
+      await session.send('Emulation.setDeviceMetricsOverride', { ...page.viewportSize()!, deviceScaleFactor, mobile: false });
+      await session.send('Emulation.setEmulatedMedia', { media: 'screen' });
+      await session.send('Emulation.setEmulatedMedia', { media: '' });
+    },
   },
   // No test file name in the path, so all three share one picture.
   expect: {

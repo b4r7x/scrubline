@@ -89,6 +89,5 @@ With `createWaveform` or the React component the selector is `[part~='slider']:f
 
 ## Not there yet
 
-- The canvas reads `devicePixelRatio` only when it's made, resized or given an appearance. After a zoom or a move to another screen, the bars keep the old density until one of those.
 - No hover color, no SoundCloud-style reflection, no filled-area shape, no dB scale.
 - The element has no attributes for any of this, only the `appearance` property and `setAppearance()`.
