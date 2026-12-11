@@ -1,6 +1,7 @@
 /**
  * Reduces min/max pairs to `width` columns over `duration` seconds, each with the lowest min and the
- * highest max under it. Every column takes at least one pair, so none is empty.
+ * highest max under it, and leaves out the columns past the last pair. Every column takes at least
+ * one pair, so none is empty.
  */
 export function columns(pairs: number[], secondsPerPeak: number, duration: number, width: number): number[] {
   const count = pairs.length / 2;

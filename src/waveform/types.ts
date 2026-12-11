@@ -3,7 +3,7 @@ import type { Events } from '../core/events';
 /** Min/max pairs as peaks() yields them, with the sample rate that places them in time. */
 export type PeakBatch = {
   sampleRate: number;
-  /** Interleaved min/max pairs, [min0, max0, …]. Pair i starts at i * samplesPerPeak / sampleRate seconds. */
+  /** Interleaved min/max pairs, [min0, max0, …], going on from the batch before. Pair i of the stream starts at i * samplesPerPeak / sampleRate seconds. */
   data: number[];
 };
 
