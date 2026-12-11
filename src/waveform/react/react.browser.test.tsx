@@ -1,3 +1,4 @@
+import { flushSync } from 'react-dom';
 import { createRoot } from 'react-dom/client';
 import { beforeEach, expect, test } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
@@ -48,15 +49,16 @@ test('draws the new url under an appearance written inline', async () => {
   await expect.element(page.elementLocator(container)).toMatchScreenshot('styled');
 });
 
-test('decodes in the worker it is given', async () => {
+test('decodes in the worker it is given, and keeps it when given a new function', async () => {
   let made = 0;
   const worker = () => {
     made++;
     return new Worker(new URL('../load/worker.ts', import.meta.url), { type: 'module' });
   };
-  await new Promise<void>((resolve) =>
-    createRoot(container).render(<Waveform url={url} media={media} worker={worker} onLoad={resolve} />),
-  );
+  const root = createRoot(container);
+  await new Promise<void>((resolve) => root.render(<Waveform url={url} media={media} worker={worker} onLoad={resolve} />));
+
+  flushSync(() => root.render(<Waveform url={url} media={media} worker={() => worker()} />));
 
   expect(made).toBe(1);
 });

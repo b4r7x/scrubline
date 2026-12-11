@@ -292,7 +292,8 @@ test('is no slider and takes no press while readOnly', async () => {
   waveform.readOnly = true;
   await page.elementLocator(container).click({ position: { x: 160, y: 50 } });
   expect(page.getByRole('slider').query()).toBeNull();
-  expect(container.querySelector('[part~=slider]')).toBeNull();
+  expect(container.querySelector('[part~=slider], [tabindex]')).toBeNull();
+  expect(getComputedStyle(container.firstElementChild!).touchAction).toBe('auto');
   expect(media.currentTime).toBe(3);
 
   waveform.readOnly = false;
@@ -317,13 +318,17 @@ test('stops seeking when readOnly is set in the middle of a drag', async () => {
   expect(media.currentTime).toBeCloseTo(duration / 2);
 });
 
-test('takes no press once a segment fails', async () => {
+test('stops its playhead and takes no press once a segment fails', async () => {
   rewrite((text, href) => (href.endsWith('/audio/playlist.m3u8') ? text.replace('s2.m4s', 'gone.m4s') : undefined));
   await failed(createWaveform({ container, media, url }));
+  const playhead = container.querySelector<HTMLElement>('[part=playhead]')!;
+  const x = playhead.getBoundingClientRect().x;
 
+  media.currentTime = 6;
   await page.getByRole('slider', { name: 'Seek' }).click({ position: { x: 160, y: 50 } });
 
-  expect(media.currentTime).toBe(3);
+  expect(media.currentTime).toBe(6);
+  expect(playhead.getBoundingClientRect().x).toBe(x);
 });
 
 test('fires error for a stream it cannot read, and reports it when nobody handles it', async () => {
