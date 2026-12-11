@@ -62,10 +62,10 @@ test('fetches nothing ahead of the first segment, which may be read alone, frame
   expect([read, index.following(segment(0))]).toEqual([[], []]);
 });
 
-test('fetches the next segments along with each one when a frame is asked in each', () => {
+test('fetches the next 4 segments along with each one when a frame is asked in each', () => {
   const index = playlists();
-  index.read(vod, audioUrl);
-  index.ask([0, 2, 4, 6, 8, 10]);
+  index.read(vod.replace('#EXT-X-ENDLIST', '#EXTINF:2,\ns6.m4s\n#EXT-X-ENDLIST'), audioUrl);
+  index.ask([0, 2, 4, 6, 8, 10, 12]);
 
   expect(index.following(segment(1))).toEqual([2, 3, 4, 5].map(segment));
 });

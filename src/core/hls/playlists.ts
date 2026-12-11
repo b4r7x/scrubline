@@ -75,8 +75,8 @@ export function playlists() {
       fetchAhead(iframePlaylist, times, true).forEach((next, uri) => following.set(uri, next));
       if (full) {
         const next = fetchAhead(full, times, false);
-        // Past the first, which still fetches nothing ahead; a live segment or a byte range isn't fetched ahead at all.
-        full.segments.slice(1).filter((uri) => following.has(uri)).forEach((uri) => following.set(uri, next.get(uri) ?? []));
+        // AHEAD of them, as when Mediabunny reads every segment: the 16 were measured on I-frames, not on whole segments. Past the first, which still fetches nothing ahead; a live segment or a byte range isn't fetched ahead at all.
+        full.segments.slice(1).filter((uri) => following.has(uri)).forEach((uri) => following.set(uri, next.get(uri)?.slice(0, AHEAD) ?? []));
       }
       return times.map((time) => snap(iframePlaylist.starts, time));
     },
