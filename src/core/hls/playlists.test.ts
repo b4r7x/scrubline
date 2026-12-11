@@ -70,9 +70,10 @@ test('fetches the next 4 segments along with each one when a frame is asked in e
   expect(index.following(segment(1))).toEqual([2, 3, 4, 5].map(segment));
 });
 
-test('fetches only the next segments asked along with one asked, and nothing along with one not asked', () => {
+test('fetches only the next segments asked along with one asked, and nothing along with one not asked, in each variant read', () => {
   const index = playlists();
   index.read(vod, audioUrl);
+  index.read(vod, videoUrl);
   index.ask([0, 3, 9]);
 
   expect([1, 2, 3, 4, 5].map((i) => index.following(segment(i)))).toEqual([[segment(4)], [], [], [], []]);
@@ -247,9 +248,10 @@ ${[0, 1, 2, 3, 4, 5].map((i) => `#EXTINF:2,\n#EXT-X-BYTERANGE:9000@0\ns${i}.m4s`
 `;
 const iframe = (i: number) => `https://cdn.example/stream/audio/s${i}.m4s#bytes=0-8999`;
 
-test('fetches the next I-frames asked along with each one asked', () => {
+test('fetches the next I-frames asked along with each one asked, in each I-frame playlist read', () => {
   const index = playlists();
   index.read(iframePlaylist, audioUrl);
+  index.read(iframePlaylist, videoUrl);
   index.ask([0, 4, 8]);
 
   expect(index.following(iframe(0))).toEqual([iframe(2), iframe(4)]);

@@ -14,6 +14,9 @@ export function playlists() {
   const placed = new Map<string, { sequence: number; starts: number[]; durations: number[] }>();
   let full: { starts: number[]; segments: string[]; inits: string[] } | undefined;
   let iframePlaylist: { starts: number[]; segments: string[]; inits: string[] } = { starts: [], segments: [], inits: [] };
+  // Every full and I-frame playlist read, by URL: without CODECS in the master Mediabunny reads each variant, and the last to answer needn't be the one it decodes.
+  const fulls = new Map<string, typeof iframePlaylist>();
+  const iframePlaylists = new Map<string, typeof iframePlaylist>();
   return {
     // Gives the text for Mediabunny: an I-frame playlist's copy from iframes.ts, any other as it is.
     read(text: string, base: string): string {
@@ -48,9 +51,11 @@ export function playlists() {
         }
         if (iframes) {
           iframePlaylist = { starts: segmentStarts, segments: playlist.segments, inits: playlist.inits };
+          iframePlaylists.set(base, iframePlaylist);
         } else if (!renditions.has(base)) {
           // An audio rendition's segments needn't start where the video's do.
           full = { starts: segmentStarts, segments: playlist.segments, inits: playlist.inits };
+          fulls.set(base, full);
         }
         if (playlist.live) {
           // A live playlist has no version, so its reloads keep no text.
@@ -72,11 +77,11 @@ export function playlists() {
     starts: () => full?.starts ?? iframePlaylist.starts,
     // The times to ask Mediabunny for on the I-frame playlist read, any other time as it is. Frames can be segments apart, so each I-frame or segment asked fetches the next asked along with it, and a segment not asked nothing.
     ask(times: number[]): number[] {
-      fetchAhead(iframePlaylist, times, true).forEach((next, uri) => following.set(uri, next));
-      if (full) {
-        const next = fetchAhead(full, times, false);
+      iframePlaylists.forEach((iframes) => fetchAhead(iframes, times, true).forEach((next, uri) => following.set(uri, next)));
+      for (const video of fulls.values()) {
+        const next = fetchAhead(video, times, false);
         // AHEAD of them, as when Mediabunny reads every segment: the 16 were measured on I-frames, not on whole segments. Past the first, which still fetches nothing ahead; a live segment or a byte range isn't fetched ahead at all.
-        full.segments.slice(1).filter((uri) => following.has(uri)).forEach((uri) => following.set(uri, next.get(uri)?.slice(0, AHEAD) ?? []));
+        video.segments.slice(1).filter((uri) => following.has(uri)).forEach((uri) => following.set(uri, next.get(uri)?.slice(0, AHEAD) ?? []));
       }
       return times.map((time) => snap(iframePlaylist.starts, time));
     },
