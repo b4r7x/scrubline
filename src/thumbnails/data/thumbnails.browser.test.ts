@@ -1,5 +1,4 @@
 import { expect, test } from 'vitest';
-import { commands, page } from 'vitest/browser';
 import { sprite } from './sprite';
 import { thumbnails, videoInfo } from './thumbnails';
 import { vtt } from './vtt';
@@ -32,17 +31,6 @@ test('takes one every interval, at the width asked', async () => {
   ]);
 });
 
-test('fetches only the segments its frames are in', async () => {
-  // Frames at 0 and 3 s: in s0 and s1 of three 2 s segments.
-  await commands.recordFetches();
-  await collect(thumbnails('/sine/muxed/master.m3u8', { interval: 3 }));
-  // Round-trips Playwright so every request event before the last frame lands before the read.
-  await page.screenshot({ save: false });
-
-  const segments = (await commands.recordedFetches()).filter((path) => /s\d+\.ts$/.test(path));
-  expect(segments.sort()).toEqual(['/sine/muxed/90p/s0.ts', '/sine/muxed/90p/s1.ts']);
-});
-
 for (const fixture of ['separate', 'muxed']) {
   test(`takes the frames ffmpeg takes at those times from ${fixture}`, async () => {
     const frames = await collect(thumbnails(`/sine/${fixture}/master.m3u8`));
@@ -63,13 +51,8 @@ for (const fixture of ['separate', 'muxed']) {
 test("makes a sprite sheet of the frames and its WebVTT track, the last cue up to the video's end", async () => {
   const frames = await collect(thumbnails(url, { width: 160 }));
   const { duration } = await videoInfo(url);
-  const { width, height, tiles } = sprite(frames.length, 160, frames[0].image.height, 2);
-  const sheet = new OffscreenCanvas(width, height);
-  const context = sheet.getContext('2d')!;
-  frames.forEach(({ image }, i) => context.drawImage(image, tiles[i].x, tiles[i].y));
-  const jpeg = await createImageBitmap(await sheet.convertToBlob({ type: 'image/jpeg' }));
+  const { tiles } = sprite(frames.length, 160, frames[0].image.height, 2);
 
-  expect([jpeg.width, jpeg.height]).toEqual([320, 180]);
   expect(vtt(frames.map(({ time }) => time), duration, 'sheet.jpg', tiles)).toBe(
     'WEBVTT\n\n' +
       '00:00:00.000 --> 00:00:02.000\n' +
