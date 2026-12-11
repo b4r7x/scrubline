@@ -1,147 +1,358 @@
 .hero {
   display: grid;
-  gap: 16px 48px;
-  padding-top: 48px;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 48px;
+  padding: 22px 0 40px;
 }
 
 .hero h1 {
-  /* Martian's side bearing, so the s lines up with the text below. */
-  margin-left: -0.07em;
-  font: 300 clamp(40px, 14vw, 112px) / 1 var(--mono);
-  font-stretch: 112.5%;
-  letter-spacing: -0.05em;
-}
-
-.hero .lead {
-  font-size: clamp(22px, 2.4vw, 28px);
-  font-weight: 500;
-  line-height: 1.25;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 16px;
+  font-weight: 600;
   letter-spacing: -0.01em;
 }
 
+.hero svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.hero a {
+  justify-self: end;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.hero .lead {
+  grid-column: 1 / -1;
+  font-size: clamp(26px, 3.2vw, 38px);
+  font-weight: 500;
+  line-height: 1.12;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
 .hero .lead + p {
-  max-width: 60ch;
+  grid-column: 1 / -1;
+  max-width: 62ch;
   color: var(--muted);
 }
 
-.bracket + .bracket {
-  margin-left: 20px;
-}
-
-main > section {
+#use {
+  grid-area: use;
   display: grid;
-  row-gap: 16px;
-  margin-top: 112px;
-  padding-top: 56px;
-  /* A ruler: a tick every 16 px, a long one every 160 px, one frame of the strip. */
-  background:
-    repeating-linear-gradient(90deg, var(--muted) 0 1px, transparent 0 160px) 0 0 / 100% 10px no-repeat,
-    repeating-linear-gradient(90deg, var(--line) 0 1px, transparent 0 16px) 0 0 / 100% 5px no-repeat;
+  gap: 16px;
+  margin-top: 40px;
 }
 
-main > section > p {
-  max-width: 65ch;
+.ways {
+  display: grid;
+  align-self: start;
+  gap: 16px;
+}
+
+.worker {
+  grid-area: worker;
+  display: grid;
+  gap: 16px;
+  margin-top: 64px;
+}
+
+#use h2,
+#how h2,
+#limits h2 {
+  font-size: 26px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+h3 {
+  font-size: 18px;
+  font-weight: 600;
+}
+
+#use > p,
+[role='tabpanel'] > p,
+.worker p,
+#how p {
+  max-width: 66ch;
   color: var(--muted);
 }
 
+[role='tablist'] {
+  display: flex;
+  justify-self: start;
+  padding: 4px;
+  border-radius: 20px;
+  background: var(--line);
+}
+
+[role='tab'] {
+  height: 32px;
+  padding: 0 14px;
+  border-radius: 16px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+[role='tab']:hover {
+  color: var(--ink);
+}
+
+[role='tab'][aria-selected='true'] {
+  background: var(--paper);
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--ink) 12%, transparent);
+  color: var(--ink);
+}
+
+[role='tab']:focus-visible {
+  outline-offset: -2px;
+}
+
+[role='tabpanel']:not([hidden]) {
+  display: grid;
+  gap: 16px;
+}
+
+/* Wrapped, not scrolled: the drawn stream's URL in a sample is the line that runs long. */
 pre {
-  overflow-x: auto;
-  padding: 20px 24px;
-  border: 1px solid var(--line);
-  background: var(--panel);
-  font: 12.5px / 1.7 var(--mono);
-  font-stretch: 87.5%;
+  padding: 20px 22px;
+  border-radius: 16px;
+  background: var(--paper);
+  box-shadow: inset 0 0 0 1px var(--line);
+  font: 12px / 1.8 var(--mono);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 
 pre code {
   font-size: inherit;
+  font-stretch: 75%;
 }
 
-ol,
-ul {
+pre span {
+  display: block;
+  padding-left: 4ch;
+  text-indent: -4ch;
+}
+
+mark {
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--accent) 22%, transparent);
+  color: inherit;
+  animation: drawn 1.6s ease-out;
+}
+
+@keyframes drawn {
+  from {
+    background: color-mix(in srgb, var(--accent) 70%, transparent);
+  }
+}
+
+#how {
+  display: grid;
+  gap: 96px;
+  margin-top: 144px;
+}
+
+#how > div {
+  display: grid;
+  align-content: start;
+  gap: 16px;
+}
+
+.steps {
+  max-width: 64ch;
+}
+
+#how ol {
   padding: 0;
   list-style: none;
   counter-reset: step;
+  font-size: 18px;
+  line-height: 1.75;
 }
 
-li {
-  padding: 16px 0 16px 48px;
-  border-top: 1px solid var(--line);
+/* The four steps read as one paragraph, each opened by its number. */
+#how li {
+  display: inline;
   counter-increment: step;
 }
 
-li::before {
-  float: left;
-  margin-left: -48px;
-  font: 12px / 2.1 var(--mono);
-  color: var(--muted);
+#how li + li {
+  margin-left: 0.3em;
 }
 
-ol li::before {
-  content: counter(step, decimal-leading-zero);
+/* Inline, not inline-block, so a number never ends a line apart from its step. */
+#how li::before {
+  content: counter(step);
+  margin-right: 0.45em;
+  padding: 2px 6px;
+  border-radius: 99px;
+  background: var(--ink);
+  color: var(--bg);
+  font: 600 11px / 1 var(--mono);
+  vertical-align: 2px;
 }
 
-ul li::before {
-  content: '—';
+#how .costs p {
+  font-size: 15px;
 }
 
 table {
   border-collapse: collapse;
-  font-size: 15px;
+  font-size: 14px;
 }
 
 th,
 td {
-  padding: 12px 16px 12px 0;
-  border-bottom: 1px solid var(--line);
+  padding: 10px 24px 10px 0;
   text-align: left;
   vertical-align: top;
 }
 
 thead th {
-  font: 12px / 1.5 var(--mono);
+  font: 11px / 1.5 var(--mono);
   color: var(--muted);
 }
 
-th {
+tbody th {
   font-weight: 500;
 }
 
 td {
-  font: 13px / 1.6 var(--mono);
+  width: 36%;
+  font: 12px / 1.5 var(--mono);
+  font-stretch: 87.5%;
+}
+
+/* A bar as long as the cell's time against the slowest run: ink in the browser, grey on the server. */
+tbody td::before {
+  content: '';
+  display: block;
+  width: calc(var(--share) * 100%);
+  height: 8px;
+  margin: 5px 0 6px;
+  border-radius: 4px;
+  background: var(--ink);
+}
+
+tbody tr:nth-child(even) td::before {
+  background: var(--mid);
+}
+
+tbody tr:nth-child(2) > * {
+  padding-bottom: 22px;
+}
+
+#limits {
+  display: grid;
+  gap: 24px 48px;
+  margin-top: 160px;
+  padding: 72px 0;
+  border-top: 1px solid var(--line);
+}
+
+#limits ul {
+  padding: 0;
+  list-style: none;
+}
+
+#limits li {
+  padding-left: 32px;
+}
+
+#limits li + li {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+
+#limits li::before {
+  content: '–';
+  float: left;
+  margin-left: -32px;
+  font-family: var(--mono);
+  color: var(--muted);
 }
 
 footer {
-  margin-top: 128px;
   padding: 24px 0 48px;
   border-top: 1px solid var(--line);
   font-size: 14px;
   color: var(--muted);
 }
 
-@media (min-width: 760px) {
+@media (min-width: 900px) {
   .hero {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  }
-
-  .hero h1 {
-    grid-column: 1 / -1;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
   }
 
   .hero .lead {
-    grid-row: span 2;
+    grid-column: 1;
   }
 
-  main > section {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
-    column-gap: 48px;
+  .hero .lead + p {
+    grid-column: 2;
+    grid-row: 2;
+    align-self: end;
+    font-size: 15px;
   }
 
-  main > section > * {
+  .stage #use {
+    grid-row: usehead-start / use-end;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+    grid-template-rows: subgrid;
+    align-items: last baseline;
+    row-gap: 24px;
+  }
+
+  .stage #use > p,
+  .stage .ways {
     grid-column: 2;
   }
 
-  main > section > h2 {
-    grid-column: 1;
+  .stage .worker {
+    grid-template-columns: subgrid;
+    grid-template-rows: auto auto 1fr;
+  }
+
+  .stage .worker pre {
+    grid-column: 2;
+    grid-row: 1 / 4;
+  }
+
+  #how {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: 64px;
+  }
+
+  /* The demo's columns. */
+  #limits {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    align-items: baseline;
+  }
+}
+
+/* At its full width the page has room for the table unwrapped. */
+@media (min-width: 1312px) {
+  td {
+    white-space: nowrap;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  mark {
+    animation: none;
   }
 }

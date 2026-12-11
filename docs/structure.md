@@ -83,7 +83,7 @@ site/
   public/            copied into the build as is
     _headers         a year's cache for assets/, whose file names carry a hash, and nosniff and frame-ancestors 'none' on every path
   src/               main.tsx renders the sections in page order
-    demo/            #demo: the form and the presets, the playlist check, and the stream it draws
+    demo/            #demo: the form and the presets, the playlist check, the stream it draws, and #use from sections/ beside its player
     sections/        the hero, #use, #how, #limits and the footer, with their CSS
       samples/       the code #use shows: never run, typechecked except element.html
   wrangler.jsonc     the Cloudflare Worker that serves dist/: static assets only, no script

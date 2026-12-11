@@ -40,6 +40,33 @@ test('copies the link with the drawn URL in ?src=, and reads Copied until 2 s af
   await expect.element(page.getByRole('button', { name: 'Copy link' })).toBeInTheDocument();
 });
 
+test('goes from Copy link to the waveform with Tab, as the page shows them', async () => {
+  history.replaceState(null, '', '?src=/sine/muxed/master.m3u8');
+  show();
+  await expect.poll(statuses, { timeout: 10000 }).toEqual([drawn, drawn]);
+  page.getByRole('button', { name: 'Copy link' }).element().focus();
+  await userEvent.tab();
+  expect(document.activeElement).toBe(document.querySelector('scrubline-waveform'));
+});
+
+test('names each preset with its note', async () => {
+  vi.stubGlobal('fetch', () => new Promise(() => {}));
+  onTestFinished(() => { vi.unstubAllGlobals(); });
+  show();
+  for (const preset of presets) await expect.element(page.getByRole('button', { name: `${preset.label} ${preset.note}`, exact: true })).toBeInTheDocument();
+});
+
+test('seeks the player to the start of the frame clicked on the strip', async () => {
+  history.replaceState(null, '', '?src=/sine/muxed/master.m3u8');
+  show();
+  await expect.poll(statuses, { timeout: 10000 }).toEqual([drawn, drawn]);
+  const [player] = document.getElementsByTagName('video');
+  await expect.poll(() => player.duration).toBeGreaterThan(0);
+  const strip = document.querySelector('scrubline-thumbnails')!;
+  await userEvent.click(strip, { position: { x: 200, y: 10 } });
+  expect(player.currentTime).toBeCloseTo((160 / strip.clientWidth) * player.duration, 2);
+});
+
 test('says it reads the playlist, then why it stops on a URL that is no playlist', async () => {
   history.replaceState(null, '', '?src=/sine/muxed/peaks.json');
   show();

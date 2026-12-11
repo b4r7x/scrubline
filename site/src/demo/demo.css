@@ -1,150 +1,282 @@
-#demo {
-  margin-top: 64px;
-}
-
-.deck {
+.stage {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  /* An outline takes no width, so the timeline gets the whole 1120 px. */
-  outline: 1px solid var(--line);
-  background: var(--panel);
-  overflow-wrap: anywhere;
+  grid-template-rows: auto auto minmax(168px, auto) minmax(32px, auto) minmax(90px, auto) minmax(32px, auto);
+  grid-template-areas: 'head' 'bar' 'wave' 'out1' 'strip' 'out2' 'video' 'use' 'worker';
 }
 
-.deck form {
-  display: flex;
-  gap: 12px;
-  align-items: end;
-  padding: 12px 16px;
-  border-bottom: 1px solid var(--line);
-}
-
-.deck label {
-  display: flex;
-  flex: 1;
-  min-width: 0;
-  flex-wrap: wrap;
-  gap: 8px 16px;
-  align-items: center;
-  font: 12px / 1 var(--mono);
-  color: var(--muted);
-  white-space: nowrap;
-}
-
-.deck input {
-  flex: 1 1 200px;
-  min-width: 0;
-  height: 44px;
-  padding: 0 12px;
-  border: 1px solid var(--dim);
-  background: var(--well);
-  color: var(--ink);
-  font: 13px / 1 var(--mono);
-}
-
-.deck form button {
-  height: 44px;
-  padding: 0 20px;
+/* The slab behind the controls, the waveform and the strip. */
+.stage::before {
+  content: '';
+  grid-row: bar-start / out2-end;
+  grid-column: 1 / -1;
+  border-radius: 16px;
   background: var(--ink);
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--ink) 18%, transparent), 0 16px 40px -12px color-mix(in srgb, var(--ink) 35%, transparent);
+}
+
+#demo > header {
+  grid-area: head;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  margin-bottom: 14px;
+}
+
+#demo > header h2 {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+#demo > header p {
+  font-size: 15px;
+  color: var(--muted);
+}
+
+.bar {
+  grid-area: bar;
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 16px 16px 14px;
   color: var(--bg);
-  font: 600 13px / 1 var(--mono);
+}
+
+scrubline-waveform::part(slider):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.presets {
+  display: flex;
+  flex: none;
+  padding: 4px;
+  margin-bottom: 36px;
+  border-radius: 20px;
+  background: var(--well);
+  box-shadow: inset 0 0 0 1px var(--raised);
 }
 
 .preset {
-  padding: 12px 16px;
-  border-left: 2px solid transparent;
-  text-align: left;
-  font: 500 14px / 1.3 var(--mono);
-}
-
-.preset small {
-  display: block;
-  margin-top: 4px;
-  font-size: 11px;
-  font-weight: 400;
-  color: var(--muted);
+  height: 32px;
+  padding: 0 14px;
+  border-radius: 16px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--mid);
 }
 
 .preset:hover {
-  background: var(--bg);
+  color: var(--bg);
 }
 
 .preset[aria-current='true'] {
-  border-left-color: var(--accent);
-  background: var(--bg);
+  background: var(--raised);
+  color: var(--bg);
 }
 
-.deck > .bracket {
-  align-self: end;
-  margin: 8px 16px;
+/* One caption under the presets: the current stream's note, or the one under the pointer or focus. */
+.preset small {
+  position: absolute;
+  top: 64px;
+  right: 16px;
+  left: 16px;
+  opacity: 0;
+  pointer-events: none;
+  font: 11px / 1.5 var(--mono);
+  font-stretch: 87.5%;
+  color: var(--mid);
+  text-align: left;
 }
 
-.deck video,
-.deck > [role] {
-  display: block;
-  width: 100%;
-  aspect-ratio: 16 / 9;
-  background: #000;
+.preset[aria-current='true'] small,
+.preset:is(:hover, :focus-visible) small {
+  opacity: 1;
 }
 
-.deck > [role] {
-  display: grid;
-  place-items: center;
-  padding: 24px;
-  font: 13px / 1.6 var(--mono);
-  color: var(--muted);
-  text-align: center;
+.presets:has(.preset:is(:hover, :focus-visible)) .preset[aria-current='true']:not(:hover, :focus-visible) small {
+  opacity: 0;
 }
 
-.deck > [role='alert'] {
-  color: var(--error);
+.bar form {
+  display: flex;
+  flex: 1 1 360px;
+  align-items: flex-end;
+  min-width: 0;
+  gap: 8px;
 }
 
-scrubline-waveform,
-scrubline-thumbnails {
+/* On a narrow slab the label goes above the field, which keeps its room for the URL. */
+.bar label {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  min-width: 0;
+  align-items: center;
+  gap: 8px 12px;
+  font: 11px / 1 var(--mono);
+  color: var(--mid);
+  white-space: nowrap;
+}
+
+.bar input {
+  flex: 1 1 240px;
+  width: 0;
+  height: 40px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 20px;
   background: var(--well);
+  box-shadow: inset 0 0 0 1px var(--raised);
+  color: var(--bg);
+  font: 12.5px / 1 var(--mono);
+  font-stretch: 87.5%;
+}
+
+.bar input::placeholder {
+  color: var(--mid);
+}
+
+.bar form button,
+.copy {
+  height: 40px;
+  padding: 0 18px;
+  border-radius: 20px;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.bar form button {
+  background: var(--bg);
+  color: var(--ink);
+}
+
+.bar form button:hover {
+  background: var(--paper);
+}
+
+.copy {
+  box-shadow: inset 0 0 0 1px var(--raised);
+}
+
+.copy:hover {
+  background: var(--raised);
 }
 
 scrubline-waveform {
-  border-top: 1px solid var(--line);
+  grid-area: wave;
+  --scrubline-color: var(--raised);
+  --scrubline-progress-color: var(--accent);
+  --scrubline-playhead-color: var(--accent);
 }
 
 scrubline-thumbnails {
-  /* Its canvas has no height until the first frame comes, and a frame is 160 × 90. */
-  min-height: 90px;
+  grid-area: strip;
+  cursor: pointer;
 }
 
-.deck output {
-  padding: 8px 16px;
-  font: 11px / 1.5 var(--mono);
-  color: var(--muted);
+#demo output {
+  padding: 0 16px;
+  font: 11px / 32px var(--mono);
+  color: var(--mid);
 }
 
-.deck output.error {
+#demo output:first-of-type {
+  grid-area: out1;
+}
+
+#demo output:last-of-type {
+  grid-area: out2;
+}
+
+#demo > [role] {
+  grid-row: wave-start / out2-end;
+  grid-column: 1 / -1;
+  place-self: center;
+  max-width: 60ch;
+  padding: 24px;
+  font: 13px / 1.6 var(--mono);
+  color: var(--mid);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+#demo output.error,
+#demo > [role='alert'] {
   color: var(--error);
 }
 
-@media (min-width: 760px) {
-  .deck {
-    grid-column: 1 / -1;
-    grid-template-columns: minmax(0, 5fr) minmax(0, 4fr);
-    /* The form, a row per preset, and Copy link, which takes the rest beside the player. */
-    grid-template-rows: auto auto auto auto auto 1fr;
+/* Where the pointer is on the time axis: a line through the waveform and the strip, the time, and the frame it falls in. */
+.scrub {
+  position: relative;
+  grid-row: wave-start / strip-end;
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: subgrid;
+  overflow: clip;
+  pointer-events: none;
+}
+
+.scrub::before {
+  content: '';
+  grid-row: 1 / -1;
+  grid-column: 1;
+  width: 1px;
+  margin-left: var(--x);
+  background: var(--bg);
+}
+
+.scrub::after {
+  content: '';
+  grid-row: -2;
+  grid-column: 1;
+  width: 160px;
+  margin-left: var(--frame);
+  box-shadow: inset 0 0 0 2px var(--bg);
+}
+
+.scrub span {
+  grid-row: 1;
+  grid-column: 1;
+  align-self: start;
+  justify-self: start;
+  margin: 8px 0 0 clamp(0px, var(--x) + 8px, 100% - 48px);
+  padding: 3px 7px;
+  border-radius: 99px;
+  background: var(--bg);
+  color: var(--ink);
+  font: 500 11px / 1 var(--mono);
+  font-variant-numeric: tabular-nums;
+}
+
+#demo video {
+  grid-area: video;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  margin-top: 40px;
+  border-radius: 16px;
+  background: var(--ink);
+}
+
+@media (min-width: 900px) {
+  .presets {
+    margin-bottom: 24px;
   }
 
-  .deck > * {
-    grid-column: 1 / -1;
+  .stage {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    grid-template-areas: 'head head' 'bar bar' 'wave wave' 'out1 out1' 'strip strip' 'out2 out2' 'usehead usehead' 'video use' 'worker worker';
+    column-gap: 48px;
   }
 
-  .deck > button {
-    grid-column: 1;
-  }
-
-  .deck video,
-  .deck > [role] {
-    grid-column: 2;
-    grid-row: 2 / 7;
-    align-self: stretch;
-    border-left: 1px solid var(--line);
+  /* It stays in view beside the code while the code is longer than it. */
+  #demo video {
+    position: sticky;
+    top: 24px;
+    margin-top: 0;
   }
 }
