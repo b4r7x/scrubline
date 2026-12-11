@@ -3,8 +3,8 @@ import { hlsInput, trackDuration } from '../hls/input';
 import { prefetchingSource } from '../hls/prefetch';
 import type { Thumbnail } from './types';
 
-export async function openVideo(url: string, ahead?: number) {
-  const { source, version, starts, ask } = prefetchingSource(url, ahead);
+export async function openVideo(url: string) {
+  const { source, version, starts, ask } = prefetchingSource(url);
   const input = hlsInput(source);
   try {
     const cheapest = (keyOnly: boolean) =>

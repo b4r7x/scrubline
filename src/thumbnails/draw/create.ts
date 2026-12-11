@@ -27,8 +27,7 @@ export function createThumbnails({ container, url }: ThumbnailsOptions): Thumbna
   canvas.height = 0;
   const context = canvas.getContext('2d')!;
   let reading = new AbortController();
-  // Nothing ahead: the frames are segments apart, so what's fetched ahead mostly holds none of them.
-  let opened = openVideo(href, 0);
+  let opened = openVideo(href);
   let timer = 0;
   const sizes = new ResizeObserver(() => {
     clearTimeout(timer);
@@ -40,7 +39,7 @@ export function createThumbnails({ container, url }: ThumbnailsOptions): Thumbna
         reading = new AbortController();
         canvas.width = canvas.clientWidth;
         // A live stream keeps its read: a new one would count time from the first segment its playlist lists by then.
-        opened = opened.then((video) => (video.version ? openVideo(href, 0) : video), () => openVideo(href, 0));
+        opened = opened.then((video) => (video.version ? openVideo(href) : video), () => openVideo(href));
         draw(reading.signal);
       }
     }, 200);

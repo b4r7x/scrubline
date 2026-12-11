@@ -52,9 +52,9 @@ export function snap(starts: number[], time: number): number {
   return entry < 0 ? time : starts[entry] + 0.004;
 }
 
-// For each I-frame asked, the ones to fetch along with it: the next 16 asked (on an edge that waits 1 s a request, 4 took twice as long and 32 gained little in a probe) and, on TS (no init), the one after each of them and after itself, whose first packet ends its key frame.
-export function fetchAhead({ starts, segments, inits }: { starts: number[]; segments: string[]; inits: string[] }, times: number[]): Map<string, string[]> {
+// For each entry asked, the ones to fetch along with it: the next 16 asked (on an edge that waits 1 s a request, 4 took twice as long and 32 gained little in a probe) and, of TS I-frames (no init), the one after each of them and after itself, whose first packet ends its key frame.
+export function fetchAhead({ starts, segments, inits }: { starts: number[]; segments: string[]; inits: string[] }, times: number[], iframes: boolean): Map<string, string[]> {
   const asked = [...new Set(times.map((time) => entryAt(starts, time)))].filter((entry) => entry >= 0);
-  const withNext = (entry: number) => (inits.length === 0 ? segments.slice(entry, entry + 2) : [segments[entry]]);
+  const withNext = (entry: number) => (iframes && inits.length === 0 ? segments.slice(entry, entry + 2) : [segments[entry]]);
   return new Map(asked.map((entry, j) => [segments[entry], [...new Set([...withNext(entry).slice(1), ...asked.slice(j + 1, j + 17).flatMap(withNext)])]]));
 }

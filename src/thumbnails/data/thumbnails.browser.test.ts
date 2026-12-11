@@ -1,4 +1,5 @@
 import { expect, test } from 'vitest';
+import { commands, page } from 'vitest/browser';
 import { sprite } from './sprite';
 import { thumbnails, videoInfo } from './thumbnails';
 import { vtt } from './vtt';
@@ -29,6 +30,17 @@ test('takes one every interval, at the width asked', async () => {
     [80, 45],
     [80, 45],
   ]);
+});
+
+test('fetches only the segments its frames are in', async () => {
+  // Frames at 0 and 3 s: in s0 and s1 of three 2 s segments.
+  await commands.recordFetches();
+  await collect(thumbnails('/sine/muxed/master.m3u8', { interval: 3 }));
+  // Round-trips Playwright so every request event before the last frame lands before the read.
+  await page.screenshot({ save: false });
+
+  const segments = (await commands.recordedFetches()).filter((path) => /s\d+\.ts$/.test(path));
+  expect(segments.sort()).toEqual(['/sine/muxed/90p/s0.ts', '/sine/muxed/90p/s1.ts']);
 });
 
 for (const fixture of ['separate', 'muxed']) {
