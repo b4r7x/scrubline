@@ -13,7 +13,7 @@ export type VideoInfo = {
 };
 
 /** The options of thumbnails(). */
-export type ThumbnailOptions = {
+export type FrameOptions = {
   /** In pixels; the height keeps the video's aspect ratio. @default the video's own width */
   width?: number;
   /** Seconds between two frames. @default a frame at the start of each segment */

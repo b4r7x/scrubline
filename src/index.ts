@@ -9,4 +9,4 @@ export { thumbnails, videoInfo } from './thumbnails/data/thumbnails';
 export { sprite } from './thumbnails/data/sprite';
 export { vtt } from './thumbnails/data/vtt';
 export { createThumbnails } from './thumbnails/draw/create';
-export type { Sprite, ThumbnailOptions, Thumbnails, ThumbnailsOptions, Tile, VideoInfo } from './thumbnails/types';
+export type { FrameOptions, Sprite, Thumbnails, ThumbnailsOptions, Tile, VideoInfo } from './thumbnails/types';

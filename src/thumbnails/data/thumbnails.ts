@@ -1,10 +1,10 @@
 import { openVideo } from '../../core/video/decode';
 import type { Thumbnail } from '../../core/video/types';
-import type { ThumbnailOptions, VideoInfo } from '../types';
+import type { FrameOptions, VideoInfo } from '../types';
 import { times } from './times';
 
 /** Yields frames of the stream as they decode: one at the start of each segment, or one every `interval` seconds. They come from its cheapest I-frame playlist, each the I-frame at or before its time, or from its lowest-bitrate video when the master lists no I-frame playlist, two times fall on one I-frame, or the stream is live. On a live stream it keeps yielding as the playlist grows, until it ends; break out of the loop to stop. */
-export async function* thumbnails(url: string, { width, interval }: ThumbnailOptions = {}): AsyncGenerator<Thumbnail> {
+export async function* thumbnails(url: string, { width, interval }: FrameOptions = {}): AsyncGenerator<Thumbnail> {
   const video = await openVideo(url);
   try {
     let asked = -Infinity;
