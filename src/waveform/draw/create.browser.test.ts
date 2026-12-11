@@ -48,8 +48,11 @@ test('has the whole waveform drawn when load fires', async () => {
   expect(canvas.toDataURL()).toBe(atLoad);
 });
 
-test('draws a stream it has drawn before from its playlists alone', async () => {
-  const first = createWaveform({ container, media, url });
+test.each([
+  ['on the page', undefined],
+  ['in a worker', worker],
+])('draws a stream it has drawn before from its playlists alone, decoded first %s', async (_, worker) => {
+  const first = createWaveform({ container, media, url, worker });
   await new Promise((resolve) => first.addEventListener('load', resolve));
   const drawn = container.querySelector('canvas')!.toDataURL();
   first.destroy();
@@ -93,9 +96,12 @@ test('draws as if nothing were cached when IndexedDB fails', async () => {
   await expect.element(page.elementLocator(container)).toMatchScreenshot('sine');
 });
 
-test('stops fetching a live stream once destroyed', async () => {
+test.each([
+  ['on the page', undefined],
+  ['in a worker', worker],
+])('stops fetching a live stream once destroyed, decoding %s', async (_, worker) => {
   const id = `s${Math.random().toString(36).slice(2, 8)}`;
-  const waveform = createWaveform({ container, media, url: `/live/${id}/sine/separate/master.m3u8` });
+  const waveform = createWaveform({ container, media, url: `/live/${id}/sine/separate/master.m3u8`, worker });
   // Past the first reload: Mediabunny reloads a live playlist once per target duration, 2 s here.
   await new Promise((resolve) => setTimeout(resolve, 2500));
   waveform.destroy();
@@ -148,6 +154,10 @@ test("takes a relative url from the page's <base>, decoding in a worker", async 
   onTestFinished(() => base.remove());
   const waveform = createWaveform({ container, media, url: 'master.m3u8', worker });
   await new Promise((resolve) => waveform.addEventListener('load', resolve));
+});
+
+test("fires error when its worker doesn't start", async () => {
+  await failed(createWaveform({ container, media, url, worker: () => new Worker('/missing/worker.js', { type: 'module' }) }));
 });
 
 test('replaces its appearance, changes part of it, and follows the CSS variables of its container where the page stops transitions', async () => {
