@@ -1,4 +1,4 @@
-import { asc, AudioSampleSink, prefer, UrlSource, type Input, type InputAudioTrack } from 'mediabunny';
+import { asc, AudioSampleSink, prefer, type Input, type InputAudioTrack } from 'mediabunny';
 import { hlsInput, trackDuration } from '../hls/input';
 import { prefetchingSource } from '../hls/prefetch';
 import { trim } from './trim';
@@ -46,19 +46,15 @@ export async function* decodeAudio(url: string): AsyncGenerator<AudioChunk> {
 
 /** Returns the duration, sample rate and channel count of the stream's audio, decoding its first sample for the rate and channels. On a live stream, the duration its playlists list so far. */
 export async function audioInfo(url: string): Promise<AudioInfo> {
-  // Without prefetching: it decodes one sample.
-  const input = hlsInput(new UrlSource(url));
+  const audio = await openAudio(url);
   try {
-    const track = await audioTrack(input, url);
-    const duration = await trackDuration(track, url);
-    for await (const sample of new AudioSampleSink(track).samples()) {
-      const { sampleRate, numberOfChannels: channels } = sample;
-      sample.close();
-      return { duration, sampleRate, channels };
+    const duration = await audio.duration();
+    for await (const { sampleRate, channels } of audio.chunks) {
+      return { duration, sampleRate, channels: channels.length };
     }
     throw new Error(`No audio samples in ${url}`);
   } finally {
-    input.dispose();
+    audio.close();
   }
 }
 
