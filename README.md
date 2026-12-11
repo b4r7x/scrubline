@@ -143,7 +143,7 @@ On these two streams the browser finished first, but a server does the work once
 
 ## Where it stops
 
-- It needs WebCodecs: Chrome and Edge 94+, Firefox 130+ on desktop, Safari 26+. Browsers turn it on only for https:// pages and localhost.
+- It needs WebCodecs: Chrome and Edge 99+, Firefox 130+ on desktop, Safari 26+. Browsers turn it on only for https:// pages and localhost.
 - The stream's server has to send CORS headers.
 - A live stream is drawn from where the page joined it.
 
