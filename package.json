@@ -7,7 +7,9 @@
     "test": "vitest run",
     "typecheck": "tsc",
     "fixtures": "sh fixtures/generate.sh",
-    "bench": "node bench/run.ts"
+    "bench": "node bench/run.ts",
+    "build": "rm -rf dist && tsc -p tsconfig.build.json && node check-dist.ts",
+    "prepack": "pnpm build"
   },
   "license": "MIT",
   "devEngines": {
@@ -18,17 +20,32 @@
     }
   },
   "type": "module",
+  "files": [
+    "dist"
+  ],
   "exports": {
     ".": "./src/index.ts",
     "./element": "./src/element.ts",
     "./react": "./src/react.ts",
     "./worker": "./src/waveform/load/worker.ts"
   },
+  "publishConfig": {
+    "exports": {
+      ".": "./dist/index.js",
+      "./element": "./dist/element.js",
+      "./react": "./dist/react.js",
+      "./worker": "./dist/waveform/load/worker.js"
+    }
+  },
   "sideEffects": [
     "./src/element.ts",
     "./src/thumbnails/element/element.ts",
     "./src/waveform/element/element.ts",
-    "./src/waveform/load/worker.ts"
+    "./src/waveform/load/worker.ts",
+    "./dist/element.js",
+    "./dist/thumbnails/element/element.js",
+    "./dist/waveform/element/element.js",
+    "./dist/waveform/load/worker.js"
   ],
   "dependencies": {
     "mediabunny": "^1.66.4"
