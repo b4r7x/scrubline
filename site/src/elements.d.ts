@@ -10,9 +10,5 @@ declare module 'solid-js' {
     interface ExplicitAttributes {
       for: string;
     }
-    interface CustomEvents {
-      load: Event;
-      error: ErrorEvent;
-    }
   }
 }
