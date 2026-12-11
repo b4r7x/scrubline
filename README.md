@@ -128,14 +128,14 @@ A live stream's playlist is reloaded every target duration. The waveform and the
 
 ## What it costs
 
-Chromium on an Apple M4, nothing cached, unlimited network, median of 5 runs, 2026-11-26. The server side is ffmpeg + audiowaveform for the peaks and an ffmpeg sprite for the frames, on the same machine. Shaka and Mux are public test streams of Big Buck Bunny, one from the Shaka Player demo assets and one from Mux. Shaka is fMP4 with the audio in its own rendition. Mux is TS with the audio muxed into the video, so the waveform downloads the cheapest variant whole.
+Chromium on an Apple M4, nothing cached, unlimited network, median of 5 runs, 2026-12-11. The server side is ffmpeg + audiowaveform for the peaks and an ffmpeg sprite for the frames, on the same machine. Shaka and Mux are public test streams of Big Buck Bunny, one from the Shaka Player demo assets and one from Mux. Shaka is fMP4 with the audio in its own rendition. Mux is TS with the audio muxed into the video, so the waveform downloads the cheapest variant whole.
 
 | | Shaka, 6:12 | Mux, 10:34 |
 |---|---|---|
-| Waveform in the browser | 1.35 s, 6.0 MB | 1.21 s, 22.5 MB |
-| ffmpeg + audiowaveform | 2.03 s | 3.34 s |
-| Thumbnails in the browser | 94 frames, 1.05 s, 4.0 MB | 64 frames, 0.77 s, 22.5 MB |
-| ffmpeg sprite | 1.47 s | 2.54 s |
+| Waveform in the browser | 0.90 s, 6.0 MB | 1.50 s, 22.5 MB |
+| ffmpeg + audiowaveform | 2.11 s | 4.08 s |
+| Thumbnails in the browser | 94 frames, 0.91 s, 4.0 MB | 64 frames, 0.94 s, 22.5 MB |
+| ffmpeg sprite | 1.49 s | 3.08 s |
 
 On these two streams the browser finished first, but a server does the work once per recording and keeps the result. scrubline does it in each viewer's browser, and the cache keeps that to once per browser.
 

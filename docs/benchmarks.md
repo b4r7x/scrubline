@@ -1,23 +1,23 @@
 # Benchmarks
 
-What `peaks(url, 480)` and `thumbnails(url)` cost in Chromium on the streams in [streams.json](../streams.json). `pnpm bench` wrote this page from `bench/results/2026-11-26-f9b1056.json`.
+What `peaks(url, 480)` and `thumbnails(url)` cost in Chromium on the streams in [streams.json](../streams.json). `pnpm bench` wrote this page from `bench/results/2026-12-11-9d1cd0b.json`.
 
 Chromium 156.0.8078.4, Apple M4, darwin, headless. Each run starts in a fresh browser context, so nothing is cached, and the download is capped at the network's speed. A cell is the median of 5 runs, with the range in brackets. Long tasks is the time the page's thread spent in tasks longer than 50 ms. Requests are playlists + init segments + media segments.
 
 | Stream | Network | Audio | First peaks | All peaks | Long tasks | Downloaded | Requests | All peaks per minute of audio | Downloaded per minute of audio |
 |---|---|---|---|---|---|---|---|---|---|
-| Shaka BBB (separate audio, fMP4) | unlimited | 372 s | 748 ms (736–1592) | 1350 ms (1298–10071) | 0 ms (0–0) | 6.02 MB | 3 + 2 + 95 | 218 ms | 0.97 MB |
-| Shaka BBB (separate audio, fMP4) | 100 Mbps | 372 s | 743 ms (740–803) | 1331 ms (1313–1366) | 0 ms (0–0) | 6.02 MB | 3 + 2 + 95 | 214 ms | 0.97 MB |
-| Shaka BBB (separate audio, fMP4) | 20 Mbps | 372 s | 750 ms (326–836) | 3170 ms (2748–3260) | 0 ms (0–0) | 6.02 MB | 3 + 2 + 95 | 511 ms | 0.97 MB |
-| Mux BBB (muxed audio, TS) | unlimited | 634 s | 228 ms (218–279) | 1214 ms (1200–1294) | 0 ms (0–0) | 22.46 MB | 2 + 0 + 64 | 115 ms | 2.12 MB |
-| Mux BBB (muxed audio, TS) | 100 Mbps | 634 s | 228 ms (227–235) | 2202 ms (2180–2419) | 0 ms (0–0) | 22.46 MB | 2 + 0 + 64 | 208 ms | 2.12 MB |
-| Mux BBB (muxed audio, TS) | 20 Mbps | 634 s | 287 ms (281–540) | 9369 ms (9360–9622) | 0 ms (0–0) | 22.46 MB | 2 + 0 + 64 | 886 ms | 2.12 MB |
-| Fixture: sine, separate audio, fMP4 | unlimited | 6 s | 25 ms (23–32) | 38 ms (36–47) | 0 ms (0–0) | 0.11 MB | 3 + 2 + 5 | 376 ms | 1.10 MB |
-| Fixture: sine, separate audio, fMP4 | 100 Mbps | 6 s | 25 ms (24–26) | 41 ms (40–43) | 0 ms (0–0) | 0.11 MB | 3 + 2 + 5 | 404 ms | 1.10 MB |
-| Fixture: sine, separate audio, fMP4 | 20 Mbps | 6 s | 38 ms (37–40) | 77 ms (74–78) | 0 ms (0–0) | 0.11 MB | 3 + 2 + 5 | 762 ms | 1.10 MB |
-| Fixture: sine, muxed, TS | unlimited | 6 s | 23 ms (22–24) | 36 ms (34–38) | 0 ms (0–0) | 0.11 MB | 2 + 0 + 3 | 354 ms | 1.08 MB |
-| Fixture: sine, muxed, TS | 100 Mbps | 6 s | 27 ms (25–30) | 44 ms (41–47) | 0 ms (0–0) | 0.11 MB | 2 + 0 + 3 | 442 ms | 1.08 MB |
-| Fixture: sine, muxed, TS | 20 Mbps | 6 s | 37 ms (34–42) | 78 ms (76–86) | 0 ms (0–0) | 0.11 MB | 2 + 0 + 3 | 776 ms | 1.08 MB |
+| Shaka BBB (separate audio, fMP4) | unlimited | 372 s | 97 ms (90–135) | 899 ms (775–1482) | 0 ms (0–0) | 6.02 MB | 3 + 2 + 95 | 145 ms | 0.97 MB |
+| Shaka BBB (separate audio, fMP4) | 100 Mbps | 372 s | 96 ms (92–105) | 1456 ms (881–1589) | 0 ms (0–0) | 6.02 MB | 3 + 2 + 95 | 235 ms | 0.97 MB |
+| Shaka BBB (separate audio, fMP4) | 20 Mbps | 372 s | 127 ms (126–169) | 2941 ms (2835–3266) | 0 ms (0–0) | 6.02 MB | 3 + 2 + 95 | 474 ms | 0.97 MB |
+| Mux BBB (muxed audio, TS) | unlimited | 634 s | 286 ms (263–345) | 1495 ms (1390–1547) | 0 ms (0–0) | 22.46 MB | 2 + 0 + 64 | 141 ms | 2.12 MB |
+| Mux BBB (muxed audio, TS) | 100 Mbps | 634 s | 259 ms (232–296) | 2269 ms (2214–2325) | 0 ms (0–0) | 22.46 MB | 2 + 0 + 64 | 215 ms | 2.12 MB |
+| Mux BBB (muxed audio, TS) | 20 Mbps | 634 s | 318 ms (305–330) | 9458 ms (9439–9487) | 0 ms (0–0) | 22.46 MB | 2 + 0 + 64 | 895 ms | 2.12 MB |
+| Fixture: sine, separate audio, fMP4 | unlimited | 6 s | 26 ms (25–34) | 43 ms (38–47) | 0 ms (0–0) | 0.11 MB | 3 + 2 + 5 | 433 ms | 1.10 MB |
+| Fixture: sine, separate audio, fMP4 | 100 Mbps | 6 s | 41 ms (35–54) | 63 ms (58–81) | 0 ms (0–0) | 0.11 MB | 3 + 2 + 5 | 623 ms | 1.10 MB |
+| Fixture: sine, separate audio, fMP4 | 20 Mbps | 6 s | 48 ms (46–58) | 88 ms (87–113) | 0 ms (0–0) | 0.11 MB | 3 + 2 + 5 | 880 ms | 1.10 MB |
+| Fixture: sine, muxed, TS | unlimited | 6 s | 25 ms (24–28) | 38 ms (35–44) | 0 ms (0–0) | 0.11 MB | 2 + 0 + 3 | 380 ms | 1.08 MB |
+| Fixture: sine, muxed, TS | 100 Mbps | 6 s | 34 ms (28–36) | 55 ms (50–63) | 0 ms (0–0) | 0.11 MB | 2 + 0 + 3 | 550 ms | 1.08 MB |
+| Fixture: sine, muxed, TS | 20 Mbps | 6 s | 62 ms (40–80) | 106 ms (83–132) | 0 ms (0–0) | 0.11 MB | 2 + 0 + 3 | 1052 ms | 1.08 MB |
 
 ## thumbnails()
 
@@ -25,18 +25,18 @@ A frame at the start of each segment of the cheapest video, at its own width, me
 
 | Stream | Network | Frames | First frame | All frames | Long tasks | Downloaded | Requests | All frames per minute | Downloaded per minute |
 |---|---|---|---|---|---|---|---|---|---|
-| Shaka BBB (separate audio, fMP4) | unlimited | 94 | 840 ms (768–1441) | 1051 ms (990–10768) | 0 ms (0–0) | 3.97 MB | 2 + 1 + 94 | 169 ms | 0.64 MB |
-| Shaka BBB (separate audio, fMP4) | 100 Mbps | 94 | 774 ms (350–822) | 1165 ms (705–1192) | 0 ms (0–0) | 3.97 MB | 2 + 1 + 94 | 188 ms | 0.64 MB |
-| Shaka BBB (separate audio, fMP4) | 20 Mbps | 94 | 858 ms (850–900) | 2393 ms (2368–2422) | 0 ms (0–0) | 3.97 MB | 2 + 1 + 94 | 386 ms | 0.64 MB |
-| Mux BBB (muxed audio, TS) | unlimited | 64 | 330 ms (326–337) | 773 ms (725–826) | 0 ms (0–0) | 22.46 MB | 2 + 0 + 64 | 73 ms | 2.12 MB |
-| Mux BBB (muxed audio, TS) | 100 Mbps | 64 | 399 ms (395–408) | 2136 ms (2126–2153) | 0 ms (0–0) | 22.46 MB | 2 + 0 + 64 | 202 ms | 2.12 MB |
-| Mux BBB (muxed audio, TS) | 20 Mbps | 64 | 1025 ms (1013–1027) | 9268 ms (9253–9268) | 0 ms (0–0) | 22.46 MB | 2 + 0 + 64 | 877 ms | 2.12 MB |
-| Fixture: sine, separate audio, fMP4 | unlimited | 3 | 23 ms (22–25) | 24 ms (23–26) | 0 ms (0–0) | 0.04 MB | 2 + 1 + 3 | 235 ms | 0.38 MB |
-| Fixture: sine, separate audio, fMP4 | 100 Mbps | 3 | 29 ms (27–31) | 30 ms (28–32) | 0 ms (0–0) | 0.04 MB | 2 + 1 + 3 | 296 ms | 0.38 MB |
-| Fixture: sine, separate audio, fMP4 | 20 Mbps | 3 | 42 ms (40–46) | 43 ms (42–47) | 0 ms (0–0) | 0.04 MB | 2 + 1 + 3 | 426 ms | 0.38 MB |
-| Fixture: sine, muxed, TS | unlimited | 3 | 25 ms (25–27) | 27 ms (26–29) | 0 ms (0–0) | 0.11 MB | 2 + 0 + 3 | 265 ms | 1.08 MB |
-| Fixture: sine, muxed, TS | 100 Mbps | 3 | 37 ms (31–40) | 38 ms (32–41) | 0 ms (0–0) | 0.11 MB | 2 + 0 + 3 | 382 ms | 1.08 MB |
-| Fixture: sine, muxed, TS | 20 Mbps | 3 | 69 ms (68–75) | 71 ms (70–77) | 0 ms (0–0) | 0.11 MB | 2 + 0 + 3 | 707 ms | 1.08 MB |
+| Shaka BBB (separate audio, fMP4) | unlimited | 94 | 131 ms (126–132) | 912 ms (740–1042) | 0 ms (0–0) | 3.97 MB | 2 + 1 + 94 | 147 ms | 0.64 MB |
+| Shaka BBB (separate audio, fMP4) | 100 Mbps | 94 | 135 ms (131–160) | 572 ms (526–1071) | 0 ms (0–0) | 3.97 MB | 2 + 1 + 94 | 92 ms | 0.64 MB |
+| Shaka BBB (separate audio, fMP4) | 20 Mbps | 94 | 219 ms (212–814) | 2064 ms (1745–7677) | 0 ms (0–0) | 3.97 MB | 2 + 1 + 94 | 333 ms | 0.64 MB |
+| Mux BBB (muxed audio, TS) | unlimited | 64 | 396 ms (324–400) | 937 ms (877–1002) | 0 ms (0–0) | 22.46 MB | 2 + 0 + 64 | 89 ms | 2.12 MB |
+| Mux BBB (muxed audio, TS) | 100 Mbps | 64 | 427 ms (375–461) | 2307 ms (2184–2392) | 0 ms (0–0) | 22.46 MB | 2 + 0 + 64 | 218 ms | 2.12 MB |
+| Mux BBB (muxed audio, TS) | 20 Mbps | 64 | 1058 ms (1035–1099) | 9356 ms (9322–9362) | 0 ms (0–0) | 22.46 MB | 2 + 0 + 64 | 885 ms | 2.12 MB |
+| Fixture: sine, separate audio, fMP4 | unlimited | 3 | 32 ms (30–37) | 34 ms (32–38) | 0 ms (0–0) | 0.04 MB | 2 + 1 + 3 | 337 ms | 0.38 MB |
+| Fixture: sine, separate audio, fMP4 | 100 Mbps | 3 | 45 ms (38–50) | 46 ms (40–51) | 0 ms (0–0) | 0.04 MB | 2 + 1 + 3 | 460 ms | 0.38 MB |
+| Fixture: sine, separate audio, fMP4 | 20 Mbps | 3 | 58 ms (54–63) | 59 ms (56–67) | 0 ms (0–0) | 0.04 MB | 2 + 1 + 3 | 587 ms | 0.38 MB |
+| Fixture: sine, muxed, TS | unlimited | 3 | 34 ms (29–37) | 37 ms (30–40) | 0 ms (0–0) | 0.11 MB | 2 + 0 + 3 | 366 ms | 1.08 MB |
+| Fixture: sine, muxed, TS | 100 Mbps | 3 | 42 ms (41–50) | 44 ms (43–52) | 0 ms (0–0) | 0.11 MB | 2 + 0 + 3 | 442 ms | 1.08 MB |
+| Fixture: sine, muxed, TS | 20 Mbps | 3 | 86 ms (79–112) | 89 ms (81–117) | 0 ms (0–0) | 0.11 MB | 2 + 0 + 3 | 882 ms | 1.08 MB |
 
 ## ffmpeg + audiowaveform
 
@@ -44,10 +44,10 @@ The backend way on the same rendition `peaks()` decodes: ffprobe finds the first
 
 | Stream | Audio | All peaks | Downloaded | Requests | All peaks per minute of audio | Downloaded per minute of audio | Peaks (browser / audiowaveform) | Largest difference | Mean difference |
 |---|---|---|---|---|---|---|---|---|---|
-| Shaka BBB (separate audio, fMP4) | 372 s | 2028 ms (1947–2761) | 6.05 MB | 2 + 2 + 96 | 327 ms | 0.98 MB | 74472 / 74472 | 1.49 | 0.53 |
-| Mux BBB (muxed audio, TS) | 634 s | 3337 ms (3266–3472) | 23.11 MB | 2 + 0 + 66 | 316 ms | 2.19 MB | 116532 / 116532 | 1.49 | 0.54 |
-| Fixture: sine, separate audio, fMP4 | 6 s | 57 ms (54–64) | 0.12 MB | 2 + 2 + 6 | 565 ms | 1.22 MB | 1204 / 1204 | 1.28 | 0.51 |
-| Fixture: sine, muxed, TS | 6 s | 80 ms (76–85) | 0.18 MB | 2 + 0 + 5 | 795 ms | 1.77 MB | 1204 / 1204 | 1.18 | 0.51 |
+| Shaka BBB (separate audio, fMP4) | 372 s | 2112 ms (1978–2715) | 6.05 MB | 2 + 2 + 96 | 340 ms | 0.98 MB | 74472 / 74472 | 1.49 | 0.53 |
+| Mux BBB (muxed audio, TS) | 634 s | 4084 ms (3867–4220) | 23.11 MB | 2 + 0 + 66 | 386 ms | 2.19 MB | 116532 / 116532 | 1.49 | 0.54 |
+| Fixture: sine, separate audio, fMP4 | 6 s | 85 ms (68–147) | 0.12 MB | 2 + 2 + 6 | 844 ms | 1.22 MB | 1204 / 1204 | 1.28 | 0.51 |
+| Fixture: sine, muxed, TS | 6 s | 153 ms (124–372) | 0.18 MB | 2 + 0 + 5 | 1527 ms | 1.77 MB | 1204 / 1204 | 1.18 | 0.51 |
 
 ## ffmpeg sprite
 
@@ -55,7 +55,7 @@ The backend way to the frames `thumbnails()` decodes, on the same machine, with 
 
 | Stream | Frames (browser / ffmpeg) | All frames | Downloaded | Requests | All frames per minute | Downloaded per minute |
 |---|---|---|---|---|---|---|
-| Shaka BBB (separate audio, fMP4) | 94 / 94 | 1466 ms (1432–1543) | 3.96 MB | 1 + 1 + 94 | 236 ms | 0.64 MB |
-| Mux BBB (muxed audio, TS) | 64 / 64 | 2541 ms (2493–2635) | 22.42 MB | 1 + 0 + 64 | 240 ms | 2.12 MB |
-| Fixture: sine, separate audio, fMP4 | 3 / 3 | 32 ms (30–33) | 0.04 MB | 1 + 1 + 3 | 315 ms | 0.37 MB |
-| Fixture: sine, muxed, TS | 3 / 3 | 36 ms (34–39) | 0.11 MB | 1 + 0 + 3 | 359 ms | 1.08 MB |
+| Shaka BBB (separate audio, fMP4) | 94 / 94 | 1493 ms (1413–1752) | 3.96 MB | 1 + 1 + 94 | 241 ms | 0.64 MB |
+| Mux BBB (muxed audio, TS) | 64 / 64 | 3079 ms (2919–3227) | 22.42 MB | 1 + 0 + 64 | 291 ms | 2.12 MB |
+| Fixture: sine, separate audio, fMP4 | 3 / 3 | 40 ms (34–55) | 0.04 MB | 1 + 1 + 3 | 394 ms | 0.37 MB |
+| Fixture: sine, muxed, TS | 3 / 3 | 48 ms (42–74) | 0.11 MB | 1 + 0 + 3 | 482 ms | 1.08 MB |
