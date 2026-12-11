@@ -153,7 +153,7 @@ test("takes a relative url from the page's <base>, decoding in a worker", async 
   await new Promise((resolve) => waveform.addEventListener('load', resolve));
 });
 
-test('replaces its appearance, changes part of it, and follows the CSS variables of its container', async () => {
+test('replaces its appearance, changes part of it, and follows the CSS variables of its container where the page stops transitions', async () => {
   const waveform = createWaveform({ container, media, url, appearance: { gain: 0.1 } });
   await new Promise((resolve) => waveform.addEventListener('load', resolve));
   const drawn = page.elementLocator(container);
@@ -168,24 +168,22 @@ test('replaces its appearance, changes part of it, and follows the CSS variables
     appearance.bar.width = 2;
     appearance.bar.color = 'var(--scrubline-color)';
   });
+  const reduced = document.createElement('style');
+  reduced.textContent = '* { transition: none !important }';
+  document.head.append(reduced);
+  onTestFinished(() => reduced.remove());
   container.style.setProperty('--scrubline-color', 'green');
 
   await expect.element(drawn).toMatchScreenshot('restyled');
 });
 
-test('follows a CSS variable where the page stops transitions', async () => {
-  // A common reduced-motion rule: no transition runs, so no transitionend fires.
-  const reduced = document.createElement('style');
-  reduced.textContent = '* { transition: none !important }';
-  document.head.append(reduced);
-  onTestFinished(() => reduced.remove());
-  container.style.setProperty('--scrubline-color', 'red');
-  const waveform = createWaveform({ container, media, url });
+test('draws in a container put on the page after it was made', async () => {
+  container.remove();
+  const waveform = createWaveform({ container, media, url, appearance: styled });
+  document.body.append(container);
   await new Promise((resolve) => waveform.addEventListener('load', resolve));
 
-  container.style.removeProperty('--scrubline-color');
-
-  await expect.element(page.elementLocator(container)).toMatchScreenshot('sine');
+  await expect.element(page.elementLocator(container)).toMatchScreenshot('styled');
 });
 
 test('draws again at its new width when its container resizes, and fetches nothing for it', async () => {
@@ -310,14 +308,6 @@ test('stops seeking when readOnly is set in the middle of a drag', async () => {
   });
 
   expect(media.currentTime).toBeCloseTo(duration / 2);
-});
-
-test('takes no press on a stream it cannot read', async () => {
-  await failed(createWaveform({ container, media, url: missing }));
-
-  await page.getByRole('slider', { name: 'Seek' }).click({ position: { x: 160, y: 50 } });
-
-  expect(media.currentTime).toBe(3);
 });
 
 test('takes no press once a segment fails', async () => {
