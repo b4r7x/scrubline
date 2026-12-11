@@ -92,7 +92,7 @@ type WaveformEventMap = {
 /**
  * A waveform being drawn. Fires `load` when the whole stream is drawn and `error` when it can't be
  * decoded. An `error` that no listener calls preventDefault() on is also reported as uncaught.
- * Fires `seek` when it's pressed, dragged or keyed to a time.
+ * Fires `seek` when it's pressed, dragged or keyed to a time, until it fires `error`.
  */
 export interface Waveform extends Events<WaveformEventMap> {
   /**

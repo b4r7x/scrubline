@@ -113,7 +113,7 @@ createWaveform({
 
 The waveform is a `role="slider"` named "Seek", and its `aria-valuetext` says where the media is, as "1:05 of 10:34". A press seeks the media there, a drag keeps seeking, the arrow keys step 5 s, and Home and End go to the ends. Each one first fires a cancelable `seek` event with the `time`, so a player with its own seek API can take over; React's `onSeek` does that. `readOnly` (`readonly` on the element) turns all of it off: the playhead still moves, but there's no slider and no Tab stop, and a touch scrolls the page.
 
-`load` comes once the whole stream is drawn, and on a live stream once its playlist ends. `error` comes when the stream can't be decoded. It's also reported as uncaught unless a listener calls `preventDefault()`; React's `onError` takes it instead.
+`load` comes once the whole stream is drawn, and on a live stream once its playlist ends. `error` comes when the stream can't be decoded, after which the playhead stops and the waveform takes no seek. It's also reported as uncaught unless a listener calls `preventDefault()`; React's `onError` takes it instead.
 
 The colors, the bars, the playhead and the focus ring are set with an `appearance` object or CSS: see [docs/appearance.md](docs/appearance.md).
 
