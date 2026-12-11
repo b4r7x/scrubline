@@ -45,9 +45,9 @@ export function createWaveform({
   sensors.style.cssText = 'position: absolute; visibility: hidden';
   root.append(canvas, progress, playhead, sensors);
   container.append(root);
-  canvas.width = progress.width = canvas.clientWidth;
   const context = canvas.getContext('2d')!;
   const progressContext = progress.getContext('2d')!;
+  let cssWidth = 0;
   let appearance = withDefaults(initial);
   let read = style(appearance);
   let colors = read();
@@ -57,7 +57,7 @@ export function createWaveform({
   });
   // Setting the width clears both canvases, so they're drawn again now, not on the next frame.
   const sizes = new ResizeObserver(() => {
-    canvas.width = progress.width = canvas.clientWidth;
+    size();
     colors = read();
     render();
   });
@@ -152,7 +152,7 @@ export function createWaveform({
   }
 
   function style({ height, bar, progress: played, playhead: line }: FullAppearance): () => Colors {
-    canvas.height = progress.height = height;
+    size();
     // Pinned, so a new width doesn't change the height and call the observer back.
     canvas.style.height = progress.style.height = `${height}px`;
     playhead.style.background = line.color;
@@ -161,6 +161,17 @@ export function createWaveform({
     const barPaint = paint(bar.color);
     const progressPaint = paint(played.color);
     return () => ({ bar: barPaint(), progress: progressPaint() });
+  }
+
+  // A canvas pixel per screen pixel, so the bars are sharp on a dense screen, and a scale that keeps the drawing in CSS pixels.
+  function size(): void {
+    const ratio = devicePixelRatio;
+    cssWidth = canvas.clientWidth;
+    canvas.width = progress.width = Math.round(cssWidth * ratio);
+    canvas.height = progress.height = Math.round(appearance.height * ratio);
+    // Setting the size reset the scale.
+    context.scale(ratio, ratio);
+    progressContext.scale(ratio, ratio);
   }
 
   function paint(value: Paint): () => CanvasPaint {
@@ -172,8 +183,8 @@ export function createWaveform({
     return () => {
       const gradient =
         value.direction === 'vertical'
-          ? context.createLinearGradient(0, 0, 0, canvas.height)
-          : context.createLinearGradient(0, 0, canvas.width, 0);
+          ? context.createLinearGradient(0, 0, 0, appearance.height)
+          : context.createLinearGradient(0, 0, cssWidth, 0);
       for (const [offset, span] of stops) {
         // Out of the page a span has no computed color, and addColorStop throws on ''.
         gradient.addColorStop(offset, getComputedStyle(span).color || 'transparent');
@@ -220,7 +231,7 @@ export function createWaveform({
   function render(): void {
     if (secondsPerPeak > 0) {
       const { width, gap, radius } = appearance.bar;
-      const count = Math.floor((canvas.width + gap) / (width + gap));
+      const count = Math.floor((cssWidth + gap) / (width + gap));
       const path = new Path2D();
       for (const { x, y, height } of bars(columns(pairs, secondsPerPeak, duration, count), appearance)) {
         path.roundRect(x, y, width, height, radius);
@@ -243,9 +254,9 @@ export function createWaveform({
       render();
     }
     if (duration > 0) {
-      const x = Math.floor((media.currentTime / duration) * canvas.width);
+      const x = Math.floor((media.currentTime / duration) * cssWidth);
       canvas.style.clipPath = `inset(0 0 0 ${x}px)`;
-      progress.style.clipPath = `inset(0 ${canvas.width - x}px 0 0)`;
+      progress.style.clipPath = `inset(0 ${cssWidth - x}px 0 0)`;
       playhead.style.transform = `translateX(${x}px)`;
       const second = Math.floor(media.currentTime);
       if (!readOnly && `${second} ${duration}` !== written) {

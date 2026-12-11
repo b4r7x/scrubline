@@ -2,7 +2,7 @@ import type { FullAppearance } from '../types';
 
 type Bar = { x: number; y: number; height: number };
 
-// One bar per min/max column, in canvas pixels.
+// One bar per min/max column, in CSS pixels.
 export function bars(columns: number[], { height, bar, align, normalize, gain }: FullAppearance): Bar[] {
   let peak = 0;
   for (const value of columns) {

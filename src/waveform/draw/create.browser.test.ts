@@ -1,4 +1,4 @@
-import { beforeEach, expect, onTestFinished, test } from 'vitest';
+import { beforeEach, expect, onTestFinished, test, vi } from 'vitest';
 import { commands, page, userEvent } from 'vitest/browser';
 import { audioInfo } from '../../core/audio/decode';
 import { rewrite } from '../../core/hls/rewrite.fixture';
@@ -35,6 +35,21 @@ test.each(ways)('draws the sine with the playhead at the media time, decoding %s
   await new Promise((resolve) => waveform.addEventListener('load', resolve));
 
   await expect.element(page.elementLocator(container)).toMatchScreenshot('sine');
+});
+
+test("draws at the screen's pixel density", async () => {
+  vi.stubGlobal('devicePixelRatio', 2);
+  onTestFinished(() => {
+    vi.unstubAllGlobals();
+  });
+  const waveform = createWaveform({ container, media, url, appearance: styled });
+  await new Promise((resolve) => waveform.addEventListener('load', resolve));
+
+  for (const canvas of container.querySelectorAll('canvas')) {
+    expect([canvas.width, canvas.height]).toEqual([2 * canvas.clientWidth, 2 * canvas.clientHeight]);
+  }
+  // This screen has a pixel per CSS pixel, so it shows the drawing scaled back down: the same picture, but for one pixel of rounding. At the default color threshold, 0.1, a vertical gradient that stops halfway down the bars would pass.
+  await expect.element(page.elementLocator(container)).toMatchScreenshot('styled', { comparatorOptions: { threshold: 0.05, allowedMismatchedPixels: 1 } });
 });
 
 test('has the whole waveform drawn when load fires', async () => {
