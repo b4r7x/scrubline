@@ -39,13 +39,15 @@ fixtures/            small HLS streams, served at / by the playground and the br
 screenshots/         the pictures the drawing tests compare against
 bench/               times peaks() and thumbnails() in Chromium against ffmpeg (pnpm bench [part of a label])
   results/           one JSON per full run, which also writes docs/benchmarks.md; keep only the one that page cites (earlier runs are in git history)
-docs/                the pages the README links to
-.github/workflows/ci.yml  on every push to main and pull request, the typecheck, tests and build of the package and the site, on macOS
+docs/                the pages the README links to, and releasing.md, how a version goes to npm
 streams.json         test streams for the playground and the bench: the two public ones and the two fixtures
 package.json         the scrubline package; `exports` has `scrubline`, `scrubline/element`, `scrubline/react` and `scrubline/worker`
 pnpm-workspace.yaml  the root package + playground/ + site/
 tsconfig.build.json  what `pnpm build` compiles into dist/, the files the package ships
 check-dist.ts        run by pnpm build: fails if a bundler would drop the elements or the worker from dist/, or react.js lost 'use client'
+.github/workflows/
+  ci.yml             on every push to main and pull request, the typecheck, tests and build of the package and the site, on macOS
+  release.yml        publishes the tarball pnpm pack makes to npm, started by hand from main
 ```
 
 Each feature has a folder per layer, and each layer is public. `data/` only computes. `draw/` puts it on a canvas with a factory, `createWaveform` or `createThumbnails`, and `element/` and `react/` wrap that factory and pass on its events.
@@ -70,7 +72,7 @@ Only `src/core/audio/`, `src/core/hls/` and `src/core/video/` import Mediabunny.
 
 The playground and the site are packages of their own in the pnpm workspace. They depend on `scrubline` (`workspace:*`) and import it by name, `import { decodeAudio } from 'scrubline'`, like an app that installed it. They never reach into `src/` by path, and `src/` never imports them. That also keeps `hls.js` in their dependencies: the library doesn't use it.
 
-`exports` in the root `package.json` points straight at the TypeScript source, so a save shows up in the playground without a build. The published package ships `dist/` instead. `pnpm build` compiles the four entry files and everything they import with `tsconfig.build.json`: one `.js` and one `.d.ts` per source file, no sourcemaps. That config resolves imports as `nodenext`, so a relative import without its extension fails the build. The build then runs `check-dist.ts`, which bundles `scrubline/element` and `scrubline/worker` from `dist/` with Vite and fails if the bundle loses the elements or the worker, as it does when `sideEffects` misses a file, or if `dist/react.js` no longer starts with `'use client'`. `prepack` runs the build, so `pnpm pack` and `pnpm publish` never ship a stale `dist/`. In the tarball, pnpm swaps `exports` for `publishConfig.exports`, which points at `dist/`, and `files` keeps out everything but `dist/`, the README, LICENSE and `package.json`.
+`exports` in the root `package.json` points straight at the TypeScript source, so a save shows up in the playground without a build. The published package ships `dist/` instead. `pnpm build` compiles the four entry files and everything they import with `tsconfig.build.json`: one `.js` and one `.d.ts` per source file, no sourcemaps. That config resolves imports as `nodenext`, so a relative import without its extension fails the build. The build then runs `check-dist.ts`, which bundles `scrubline/element` and `scrubline/worker` from `dist/` with Vite and fails if the bundle loses the elements or the worker, as it does when `sideEffects` misses a file, or if `dist/react.js` no longer starts with `'use client'`. `prepack` runs the build, so `pnpm pack` and `pnpm publish` never ship a stale `dist/`. In the tarball, pnpm swaps `exports` for `publishConfig.exports`, which points at `dist/`, and `files` keeps out everything but `dist/`, the README, LICENSE and `package.json`. `release.yml` publishes that tarball, as [releasing.md](releasing.md) describes.
 
 Fixtures are committed, not built on install. `generate.sh` produces the same bytes every run, so rerunning it doesn't show up in git. All three fixtures carry the same 6 s of a 440 Hz sine at amplitude 0.5, so a test knows what the audio should be.
 

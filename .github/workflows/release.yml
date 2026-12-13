@@ -1,0 +1,74 @@
+name: Release
+
+# Publishes the package to npm; docs/releasing.md has the steps around it.
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Run every step, but publish with --dry-run
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+# With pipefail, so a failed pnpm pack can't pass on an empty path.
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Refuse a ref other than main
+        if: github.ref != 'refs/heads/main'
+        run: |
+          echo "::error::A release runs only from main, not $GITHUB_REF"
+          exit 1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          # Ships npm 11.21.3; trusted publishing needs 11.5.1 or later.
+          node-version: 24.24.0
+          registry-url: https://registry.npmjs.org
+      # Takes the pnpm version from devEngines.packageManager.
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
+      - run: pnpm exec vitest run --project node
+      # prepack builds dist/. Only pnpm swaps in publishConfig.exports, so npm publishes this tarball, never the checkout.
+      - name: Pack
+        run: |
+          tarball=$(pnpm pack --json --pack-destination "$RUNNER_TEMP" | jq -r .filename)
+          echo "TARBALL=$tarball" >> "$GITHUB_ENV"
+      - name: Check that exports point at files in dist/
+        run: |
+          cd "$RUNNER_TEMP"
+          tar -xzf "$TARBALL"
+          targets=$(jq -re '.exports | .. | strings' package/package.json)
+          for target in $targets; do
+            if [[ $target != ./dist/* || ! -f package/$target ]]; then
+              echo "::error::exports points at $target, which isn't a file in dist/ of the tarball"
+              exit 1
+            fi
+          done
+      - run: pnpm dlx publint@0.3.25 run "$TARBALL" --strict
+      - run: pnpm dlx @arethetypeswrong/cli@0.18.5 "$TARBALL" --profile esm-only
+      - name: Publish
+        # Outside the checkout: npm refuses to run where devEngines names pnpm.
+        working-directory: ${{ runner.temp }}
+        run: |
+          [ "$DRY_RUN" = false ] || dry_run=--dry-run
+          npm publish "$TARBALL" --provenance --access public $dry_run
+        env:
+          DRY_RUN: ${{ inputs.dry_run }}
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
