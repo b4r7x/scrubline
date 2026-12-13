@@ -1,6 +1,6 @@
 {
   "name": "scrubline",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Waveforms and thumbnail strips for HLS streams, recorded or live, decoded in the browser",
   "keywords": [
     "hls",
