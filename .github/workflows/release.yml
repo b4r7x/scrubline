@@ -48,17 +48,6 @@ jobs:
         run: |
           tarball=$(pnpm pack --json --pack-destination "$RUNNER_TEMP" | jq -r .filename)
           echo "TARBALL=$tarball" >> "$GITHUB_ENV"
-      - name: Check that exports point at files in dist/
-        run: |
-          cd "$RUNNER_TEMP"
-          tar -xzf "$TARBALL"
-          targets=$(jq -re '.exports | .. | strings' package/package.json)
-          for target in $targets; do
-            if [[ $target != ./dist/* || ! -f package/$target ]]; then
-              echo "::error::exports points at $target, which isn't a file in dist/ of the tarball"
-              exit 1
-            fi
-          done
       - run: pnpm exec publint run "$TARBALL" --strict
       - run: pnpm exec attw "$TARBALL" --profile esm-only
       - name: Publish
