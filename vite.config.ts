@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { playwright } from '@vitest/browser-playwright';
-import type { Page, Request } from 'playwright';
+import type { Page } from 'playwright';
 import type { Plugin } from 'vite';
 import { defineConfig } from 'vitest/config';
 import type { BrowserConfigOptions } from 'vitest/node';
@@ -19,12 +19,23 @@ const joined = (): Plugin => ({
   },
 });
 
-const fetches = new WeakMap<Page, { since: number; requests: Request[] }>();
+const fetches = new WeakMap<Page, string[]>();
+
+// /own/<id>/<path> serves fixtures/<path>, so a test that records its fetches can give its stream URLs no other test fetches.
+const own: Plugin = {
+  name: 'own',
+  configureServer(server) {
+    server.middlewares.use((req, _, next) => {
+      req.url = req.url!.replace(/^\/own\/[^/]+/, '');
+      next();
+    });
+  },
+};
 
 declare module 'vitest/browser' {
   interface BrowserCommands {
     recordFetches: () => Promise<void>;
-    recordedFetches: () => Promise<string[]>;
+    recordedFetches: (prefix: string) => Promise<string[]>;
     setDeviceScaleFactor: (factor: number) => Promise<void>;
   }
 }
@@ -40,20 +51,11 @@ const browser = (): BrowserConfigOptions => ({
   commands: {
     recordFetches: ({ page }) => {
       if (!fetches.has(page)) {
-        page.on('request', (request) => fetches.get(page)!.requests.push(request));
+        page.on('request', (request) => fetches.get(page)!.push(new URL(request.url()).pathname));
       }
-      fetches.set(page, { since: Date.now(), requests: [] });
+      fetches.set(page, []);
     },
-    // A request's event can reach Node after a later recordFetches(), so it counts by when the browser sent it. Playwright gives that time with the response: a request without one counts.
-    recordedFetches: ({ page }) => {
-      const { since, requests } = fetches.get(page)!;
-      return requests
-        .filter((request) => {
-          const { startTime } = request.timing();
-          return startTime === 0 || startTime >= since;
-        })
-        .map((request) => new URL(request.url()).pathname);
-    },
+    recordedFetches: ({ page }, prefix: string) => fetches.get(page)!.filter((path) => path.startsWith(prefix)).map((path) => path.slice(prefix.length)),
     // Like a zoom or a move to another screen. Chromium checks media queries again when the emulated media type changes, not the emulated factor, so the type changes and changes back.
     setDeviceScaleFactor: async ({ page }, deviceScaleFactor: number) => {
       const session = await page.context().newCDPSession(page);
@@ -87,7 +89,7 @@ export default defineConfig({
       {
         // Tests run from the repo root.
         publicDir: 'fixtures',
-        plugins: [live(), held(), joined()],
+        plugins: [live(), held(), joined(), own],
         test: {
           name: 'browser',
           include: ['src/**/*.browser.test.{ts,tsx}'],

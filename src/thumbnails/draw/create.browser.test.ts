@@ -46,8 +46,9 @@ test('has a canvas pixel per screen pixel in a container a fraction of a pixel w
     vi.unstubAllGlobals();
   });
   container.style.width = '300.5px';
+  const own = `/own/${Math.random().toString(36).slice(2, 8)}`;
   await commands.recordFetches();
-  const strip = createThumbnails({ container, url });
+  const strip = createThumbnails({ container, url: own + url });
   await new Promise((resolve) => strip.addEventListener('load', resolve));
   // Longer than the strip waits for its width to settle.
   await new Promise((resolve) => setTimeout(resolve, 400));
@@ -55,7 +56,7 @@ test('has a canvas pixel per screen pixel in a container a fraction of a pixel w
   await page.screenshot({ save: false });
 
   expect(container.querySelector('canvas')!.width).toBe(601);
-  expect((await commands.recordedFetches()).filter((path) => path === url)).toHaveLength(1);
+  expect((await commands.recordedFetches(own)).filter((path) => path === url)).toHaveLength(1);
 });
 
 test('has a canvas pixel per screen pixel once a transform it was made under ends', async () => {
@@ -231,27 +232,28 @@ test('draws a live stream again each time its playlist lists more', async () => 
 
 test('stops fetching a live stream once destroyed', async () => {
   const id = `s${Math.random().toString(36).slice(2, 8)}`;
+  await commands.recordFetches();
   const strip = createThumbnails({ container, url: `/live/${id}/sine/separate/master.m3u8` });
   // Past the first reload: Mediabunny reloads a live playlist once per target duration, 2 s here.
   await new Promise((resolve) => setTimeout(resolve, 2500));
   strip.destroy();
-  await commands.recordFetches();
   await new Promise((resolve) => setTimeout(resolve, 4500));
 
-  expect((await commands.recordedFetches()).filter((path) => path.startsWith(`/live/${id}/`))).toEqual([]);
+  // Read at the open and at the first reload: one that went on reads it twice more by now.
+  expect((await commands.recordedFetches(`/live/${id}`)).filter((path) => path.endsWith('/90p/playlist.m3u8')).length).toBeLessThanOrEqual(2);
 }, 20_000);
 
 test('fetches only the segments its frames are in', async () => {
   // Two frames, at 0 and 3 s: in s0 and s1 of three 2 s segments.
   container.style.width = '320px';
+  const own = `/own/${Math.random().toString(36).slice(2, 8)}`;
   await commands.recordFetches();
-  const strip = createThumbnails({ container, url: '/sine/muxed/master.m3u8' });
+  const strip = createThumbnails({ container, url: `${own}/sine/muxed/master.m3u8` });
   await new Promise((resolve) => strip.addEventListener('load', resolve));
   // Round-trips Playwright so every request event before load lands before the read.
   await page.screenshot({ save: false });
 
-  const fetched = (await commands.recordedFetches()).filter((path) => path.startsWith('/sine/muxed/'));
-  expect(fetched.sort()).toEqual([
+  expect((await commands.recordedFetches(own)).sort()).toEqual([
     '/sine/muxed/90p/playlist.m3u8',
     '/sine/muxed/90p/s0.ts',
     '/sine/muxed/90p/s1.ts',
@@ -260,33 +262,36 @@ test('fetches only the segments its frames are in', async () => {
 });
 
 test.each(['separate', 'muxed'])('draws a %s stream it drew before from its playlists alone', async (fixture) => {
-  const stream = `/sine/${fixture}/master.m3u8`;
+  const own = `/own/${Math.random().toString(36).slice(2, 8)}`;
+  const stream = `${own}/sine/${fixture}/master.m3u8`;
+  await commands.recordFetches();
   const first = createThumbnails({ container, url: stream });
   await new Promise((resolve) => first.addEventListener('load', resolve));
   first.destroy();
 
-  await commands.recordFetches();
   await new Promise((resolve) => createThumbnails({ container, url: stream }).addEventListener('load', resolve));
 
   // Round-trips Playwright, so every request event before load has landed by the time it reads.
   await expect.element(page.elementLocator(container)).toMatchScreenshot('thumbnails');
-  const fetched = (await commands.recordedFetches()).filter((path) => path.startsWith(`/sine/${fixture}/`));
-  expect(fetched.sort()).toEqual([`/sine/${fixture}/90p/playlist.m3u8`, `/sine/${fixture}/master.m3u8`]);
+  const fetched = await commands.recordedFetches(own);
+  // What the second draw fetched again: its playlists alone.
+  expect(fetched.filter((path, i) => fetched.indexOf(path) < i).sort()).toEqual([`/sine/${fixture}/90p/playlist.m3u8`, `/sine/${fixture}/master.m3u8`]);
 });
 
 test('decodes a stream again when its playlists changed', async () => {
   container.style.width = '480px';
-  const muxed = '/sine/muxed/master.m3u8';
+  const own = `/own/${Math.random().toString(36).slice(2, 8)}`;
+  const muxed = `${own}/sine/muxed/master.m3u8`;
+  await commands.recordFetches();
   const first = createThumbnails({ container, url: muxed });
   await new Promise((resolve) => first.addEventListener('load', resolve));
   first.destroy();
   rewrite((text, href) => (href.endsWith(muxed) ? `${text}\n# changed\n` : undefined));
 
-  await commands.recordFetches();
   await new Promise((resolve) => createThumbnails({ container, url: muxed }).addEventListener('load', resolve));
 
   // Playwright's request events can land after load.
-  await expect.poll(async () => (await commands.recordedFetches()).some((path) => path.endsWith('.ts'))).toBe(true);
+  await expect.poll(async () => (await commands.recordedFetches(own)).filter((path) => path.endsWith('/s0.ts'))).toHaveLength(2);
 });
 
 test.each([
@@ -294,7 +299,9 @@ test.each([
   // As many canvas pixels as at 400 px and 1.
   ['pixel density', 200, 2],
 ])('decodes a stream again at another %s', async (_, width, ratio) => {
-  const muxed = '/sine/muxed/master.m3u8';
+  const own = `/own/${Math.random().toString(36).slice(2, 8)}`;
+  const muxed = `${own}/sine/muxed/master.m3u8`;
+  await commands.recordFetches();
   const first = createThumbnails({ container, url: muxed });
   await new Promise((resolve) => first.addEventListener('load', resolve));
   first.destroy();
@@ -304,10 +311,9 @@ test.each([
     vi.unstubAllGlobals();
   });
 
-  await commands.recordFetches();
   await new Promise((resolve) => createThumbnails({ container, url: muxed }).addEventListener('load', resolve));
 
-  await expect.poll(async () => (await commands.recordedFetches()).some((path) => path.endsWith('.ts'))).toBe(true);
+  await expect.poll(async () => (await commands.recordedFetches(own)).filter((path) => path.endsWith('/s0.ts'))).toHaveLength(2);
 });
 
 test('draws its frames again at its new width when its container resizes, even during a draw', async () => {
@@ -324,8 +330,9 @@ test('draws its frames again at its new width when its container resizes, even d
   onTestFinished(() => {
     window.fetch = fetch;
   });
+  const own = `/own/${Math.random().toString(36).slice(2, 8)}`;
   await commands.recordFetches();
-  const strip = createThumbnails({ container, url });
+  const strip = createThumbnails({ container, url: own + url });
   let loads = 0;
   strip.addEventListener('load', () => loads++);
 
@@ -335,7 +342,7 @@ test('draws its frames again at its new width when its container resizes, even d
   await expect.element(page.elementLocator(container)).toMatchScreenshot('thumbnails');
   expect(loads).toBe(1);
   // Fetched once, by the draw at 400 px: the one at 560 px stops at the resize, before it asks for it.
-  expect((await commands.recordedFetches()).filter((path) => path.endsWith('/s0.m4s'))).toHaveLength(1);
+  expect((await commands.recordedFetches(own)).filter((path) => path.endsWith('/s0.m4s'))).toHaveLength(1);
 });
 
 test('reads the stream again when its container resizes after its read failed', async () => {
@@ -379,8 +386,9 @@ test('keeps its frames while its container is hidden', async () => {
 });
 
 test('fetches its playlists once when drawn, and once more for a resize over several frames', async () => {
+  const own = `/own/${Math.random().toString(36).slice(2, 8)}`;
   await commands.recordFetches();
-  const strip = createThumbnails({ container, url });
+  const strip = createThumbnails({ container, url: own + url });
   await new Promise((resolve) => strip.addEventListener('load', resolve, { once: true }));
   // Longer than the strip waits for its width to settle.
   await new Promise((resolve) => setTimeout(resolve, 400));
@@ -394,24 +402,27 @@ test('fetches its playlists once when drawn, and once more for a resize over sev
   // Round-trips Playwright so every request event before load lands before the read.
   await page.screenshot({ save: false });
 
-  expect((await commands.recordedFetches()).filter((path) => path === url)).toHaveLength(2);
+  expect((await commands.recordedFetches(own)).filter((path) => path === url)).toHaveLength(2);
 });
 
 test('fetches nothing once destroyed while its new width settles', async () => {
-  const strip = createThumbnails({ container, url });
+  const own = `/own/${Math.random().toString(36).slice(2, 8)}`;
+  await commands.recordFetches();
+  const strip = createThumbnails({ container, url: own + url });
   await new Promise((resolve) => strip.addEventListener('load', resolve));
   // Longer than the strip waits after its first frame changed its height.
   await new Promise((resolve) => setTimeout(resolve, 400));
   container.style.width = '300px';
   await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
   strip.destroy();
-  await commands.recordFetches();
 
   // Longer than the strip waits for its width to settle.
   await new Promise((resolve) => setTimeout(resolve, 400));
   await page.screenshot({ save: false });
 
-  expect(await commands.recordedFetches()).toEqual([]);
+  // The draw fetched each once, and nothing came again after destroy.
+  const fetched = await commands.recordedFetches(own);
+  expect(fetched).toEqual([...new Set(fetched)]);
 });
 
 test('draws as if nothing were cached when IndexedDB fails', async () => {

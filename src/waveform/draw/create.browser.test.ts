@@ -99,34 +99,36 @@ test('has the whole waveform drawn when load fires', async () => {
 });
 
 test.each(ways)('draws a stream it has drawn before from its playlists alone, decoded first %s', async (_, worker) => {
-  const first = createWaveform({ container, media, url, worker });
+  const own = `/own/${Math.random().toString(36).slice(2, 8)}`;
+  await commands.recordFetches();
+  const first = createWaveform({ container, media, url: own + url, worker });
   await new Promise((resolve) => first.addEventListener('load', resolve));
   const drawn = container.querySelector('canvas')!.toDataURL();
   first.destroy();
 
-  await commands.recordFetches();
-  const again = createWaveform({ container, media, url });
+  const again = createWaveform({ container, media, url: own + url });
   await new Promise((resolve) => again.addEventListener('load', resolve));
 
   expect(container.querySelector('canvas')!.toDataURL()).toBe(drawn);
-  // Playwright's request events can land after load: poll for the first, then a screenshot round-trips Playwright for the rest.
-  await expect.poll(async () => (await commands.recordedFetches()).filter((path) => path.startsWith('/sine/')).length).toBeGreaterThan(0);
+  // Playwright's request events can land after load: poll for the second draw's first, then a screenshot round-trips Playwright for the rest.
+  await expect.poll(async () => (await commands.recordedFetches(own)).filter((path) => path === url)).toHaveLength(2);
   await page.screenshot({ save: false });
-  const fetched = (await commands.recordedFetches()).filter((path) => path.startsWith('/sine/'));
-  expect(fetched.filter((path) => !path.endsWith('.m3u8'))).toEqual([]);
+  const segments = (await commands.recordedFetches(own)).filter((path) => !path.endsWith('.m3u8'));
+  expect(segments).toEqual([...new Set(segments)]);
 });
 
 test('decodes a stream again when its playlists changed', async () => {
-  const first = createWaveform({ container, media, url });
+  const own = `/own/${Math.random().toString(36).slice(2, 8)}`;
+  await commands.recordFetches();
+  const first = createWaveform({ container, media, url: own + url });
   await new Promise((resolve) => first.addEventListener('load', resolve));
   first.destroy();
   rewrite((text, href) => (href.endsWith(url) ? `${text}\n# changed\n` : undefined));
 
-  await commands.recordFetches();
-  const again = createWaveform({ container, media, url });
+  const again = createWaveform({ container, media, url: own + url });
   await new Promise((resolve) => again.addEventListener('load', resolve));
 
-  await expect.poll(async () => (await commands.recordedFetches()).some((path) => path.endsWith('.m4s'))).toBe(true);
+  await expect.poll(async () => (await commands.recordedFetches(own)).filter((path) => path.endsWith('/audio/s1.m4s'))).toHaveLength(2);
 });
 
 test('draws as if nothing were cached when IndexedDB fails', async () => {
@@ -143,14 +145,15 @@ test('draws as if nothing were cached when IndexedDB fails', async () => {
 
 test.each(ways)('stops fetching a live stream once destroyed, decoding %s', async (_, worker) => {
   const id = `s${Math.random().toString(36).slice(2, 8)}`;
+  await commands.recordFetches();
   const waveform = createWaveform({ container, media, url: `/live/${id}/sine/separate/master.m3u8`, worker });
   // Past the first reload: Mediabunny reloads a live playlist once per target duration, 2 s here.
   await new Promise((resolve) => setTimeout(resolve, 2500));
   waveform.destroy();
-  await commands.recordFetches();
   await new Promise((resolve) => setTimeout(resolve, 4500));
 
-  expect((await commands.recordedFetches()).filter((path) => path.startsWith(`/live/${id}/`))).toEqual([]);
+  // Read at the open and at the first reload: one that went on reads it twice more by now.
+  expect((await commands.recordedFetches(`/live/${id}`)).filter((path) => path.endsWith('/audio/playlist.m3u8')).length).toBeLessThanOrEqual(2);
 }, 20_000);
 
 test.each(ways)('draws a live stream as its playlist grows, and like its recording once it ends, decoding %s', async (_, worker) => {
@@ -173,11 +176,10 @@ test.each(ways)('draws a live stream as its playlist grows, and like its recordi
 
 test('keeps decoding in a worker while the page is busy', async () => {
   const id = Math.random().toString(36).slice(2, 8);
-  const stream = `/held/${id}/sine/muxed/master.m3u8`;
   await commands.recordFetches();
-  const waveform = createWaveform({ container, media, url: stream, worker });
+  const waveform = createWaveform({ container, media, url: `/held/${id}/sine/muxed/master.m3u8`, worker });
   // The worker has booted and started once it asks for the playlist, which the server holds until the page's thread is stuck.
-  await expect.poll(() => commands.recordedFetches(), { timeout: 10_000 }).toContain(stream);
+  await expect.poll(() => commands.recordedFetches(`/held/${id}`), { timeout: 10_000 }).toContain('/sine/muxed/master.m3u8');
   // Synchronous: the page's thread runs nothing until the server answers.
   const busy = new XMLHttpRequest();
   busy.open('GET', `/held/${id}/release`, false);
@@ -234,14 +236,17 @@ test('draws in a container put on the page after it was made', async () => {
 
 test('draws again at its new width when its container resizes, and fetches nothing for it', async () => {
   container.style.width = '960px';
-  const waveform = createWaveform({ container, media, url, appearance: styled });
-  await new Promise((resolve) => waveform.addEventListener('load', resolve));
+  const own = `/own/${Math.random().toString(36).slice(2, 8)}`;
   await commands.recordFetches();
+  const waveform = createWaveform({ container, media, url: own + url, appearance: styled });
+  await new Promise((resolve) => waveform.addEventListener('load', resolve));
 
   container.style.width = '640px';
 
   await expect.element(page.elementLocator(container)).toMatchScreenshot('styled');
-  expect((await commands.recordedFetches()).filter((path) => path.startsWith('/sine/'))).toEqual([]);
+  // The draw fetched each once, and the resize none again.
+  const fetched = await commands.recordedFetches(own);
+  expect(fetched).toEqual([...new Set(fetched)]);
 });
 
 test('raises no error on the page when its container resizes', async () => {
