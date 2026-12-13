@@ -89,7 +89,7 @@ export function createThumbnails({ container, url }: ThumbnailsOptions): Thumbna
     try {
       const video = await opened;
       try {
-        const tile = Math.round(WIDTH * ratio);
+        const tile = Math.ceil(WIDTH * ratio);
         const key = `${canvas.width} ${tile} ${href}`;
         const cached = !signal.aborted && video.version && (await read<Blob>('scrubline-strips', 'strips', key, video.version));
         if (signal.aborted) {
@@ -116,9 +116,9 @@ export function createThumbnails({ container, url }: ThumbnailsOptions): Thumbna
               if (canvas.height !== image.height) {
                 canvas.height = image.height;
               }
-              context.drawImage(image, x, 0);
+              context.drawImage(image, Math.round(x), 0);
               image.close();
-              x += tile;
+              x += WIDTH * ratio;
             }
           }
           await tiles(video.duration);

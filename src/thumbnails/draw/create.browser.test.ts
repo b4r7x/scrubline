@@ -40,6 +40,21 @@ test("draws at the screen's pixel density", async () => {
   await expect.element(page.elementLocator(container)).toMatchScreenshot('thumbnails', { comparatorOptions: { threshold: 0.2 } });
 });
 
+test('puts each frame at its moment and fills its width when a frame is no whole number of canvas pixels wide', async () => {
+  vi.stubGlobal('devicePixelRatio', 4 / 3);
+  onTestFinished(() => {
+    vi.unstubAllGlobals();
+  });
+  container.style.width = '1120px';
+  const strip = createThumbnails({ container, url });
+  await new Promise((resolve) => strip.addEventListener('load', resolve));
+  const context = container.querySelector('canvas')!.getContext('2d')!;
+
+  // The fixture's frames start with a red bar and end with a cyan one. 160 CSS px are 213⅓ canvas pixels: the third frame starts at 427, the seventh at 1280 and runs past the canvas's 1493.
+  const color = (x: number) => [...context.getImageData(x, 60, 1, 1).data].map((value) => Math.round(value / 255));
+  expect([426, 427, 1279, 1280, 1492].map(color)).toEqual([[0, 1, 1, 1], [1, 0, 0, 1], [0, 1, 1, 1], [1, 0, 0, 1], [0, 1, 1, 1]]);
+});
+
 test('follows a change of pixel density', async () => {
   onTestFinished(() => commands.setDeviceScaleFactor(1));
   const strip = createThumbnails({ container, url });
