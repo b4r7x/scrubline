@@ -17,18 +17,16 @@ export function prefetchingSource(url: string): { source: CustomPathedSource; ve
     const file = href.split('#')[0];
     const parts = await Promise.all(
       ranges.map(async (range) => {
-        let whole = wholes.get(file);
-        if (whole === undefined) {
+        if (!wholes.has(file)) {
           // Past the HTTP cache: Chromium lets one request at a time per URL through it, so the ranges of one file would wait on each other.
           const response = await fetchOk(href, { headers: { Range: range }, cache: 'no-store' });
           if (response.status === 206) {
             return response.arrayBuffer();
           }
-          whole = response.arrayBuffer();
-          wholes.set(file, whole);
+          wholes.set(file, response.arrayBuffer());
         }
         const [start, end] = range.slice('bytes='.length).split('-').map(Number);
-        return (await whole).slice(start, end + 1);
+        return (await wholes.get(file)!).slice(start, end + 1);
       }),
     );
     return new Blob(parts).arrayBuffer();
