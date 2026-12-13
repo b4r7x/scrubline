@@ -34,8 +34,8 @@ npm adds a trusted publisher only to a package that already exists, so 0.1.0 goe
 2. Run `gh secret set NPM_TOKEN --env npm` and paste the token.
 3. Check that CI passed on the commit at the head of `main`: `gh run list --workflow ci.yml --branch main --limit 1` shows a ✓, and its title is that commit's subject.
 4. Run `gh workflow run release.yml --ref main`, then `gh run watch`. That's the dry run: read the file list in the publish step.
-5. Run `gh workflow run release.yml --ref main -f dry_run=false`, then `gh run watch`.
-6. `npm view scrubline` shows 0.1.0, and `npm view scrubline@0.1.0 dist.attestations` shows `predicateType: 'https://slsa.dev/provenance/v1'`. The package page on npmjs.com shows the provenance, with a link to the workflow run.
+5. Run `gh workflow run release.yml --ref main -f dry_run=false`, then `gh run watch`. npm ends the publish step with "Your package is being processed and may take a few minutes to become available." The version isn't in the registry yet: 0.1.0 ([the run](https://github.com/b4r7x/scrubline/actions/runs/49155101671), 2026-12-13) showed up about 100 seconds later, and `npm view` answered 404 until then.
+6. `npm view scrubline` shows 0.1.0, and `npm view scrubline@0.1.0 dist.attestations` shows `predicateType: 'https://slsa.dev/provenance/v1'`. The package page on npmjs.com shows the provenance, with a link to the workflow run. Don't install the package or fetch its tarball before `npm view` shows the version: a request for the tarball's URL that comes too early gets a 404, and npm's CDN keeps that 404 for 5 minutes (`cache-control: public, max-age=300`). Install with `--prefer-online`, so npm asks the registry again instead of using what it cached on an earlier try.
 7. Run `gh secret delete NPM_TOKEN --env npm`, and revoke the token under Access Tokens on npmjs.com.
 8. Tag the commit the run published (`gh run view <run-id> --json headSha`) and make the GitHub release:
 
@@ -44,6 +44,8 @@ npm adds a trusted publisher only to a package that already exists, so 0.1.0 goe
    git push origin scrubline@0.1.0
    gh release create scrubline@0.1.0 --title "scrubline 0.1.0" --notes "<what's in it>"
    ```
+
+The first publish also made a public version `0.0.0-stage`, whose description reads "Temporary package placeholder for staged publishing". npm creates it on a package's first publish, even from a plain `npm publish`, and it doesn't affect later releases. It can be removed within 72 hours of the publish with `npm unpublish scrubline@0.0.0-stage --otp=<code>`, run from a folder outside the checkout, since npm refuses to run where `devEngines` names pnpm.
 
 A run that fails before the publish step publishes nothing. Fix the cause on `main` and start it again. npm takes each version only once, so a fix after a publish needs a new version.
 
