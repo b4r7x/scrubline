@@ -16,9 +16,8 @@ export function Stream(props: { src: string }) {
   const hls = new Hls();
   onCleanup(() => hls.destroy());
   // A live stream's `load` waits for #EXT-X-ENDLIST, so the labels say why it's still drawing.
-  const [live, setLive] = createSignal(false);
-  hls.once(Hls.Events.LEVEL_LOADED, (_, { details }) => setLive(details.live));
-  const drawing = () => (live() ? 'Live: drawn again as the playlist grows' : 'Drawing…');
+  const [drawing, setDrawing] = createSignal('Drawing…');
+  hls.once(Hls.Events.LEVEL_LOADED, (_, { details }) => { if (details.live) setDrawing('Live: drawn again as the playlist grows'); });
   let video!: HTMLVideoElement;
   // Muted, so browsers let it start: the playhead runs along the waveform as the page opens.
   const moving = !matchMedia('(prefers-reduced-motion: reduce)').matches;
