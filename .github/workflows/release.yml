@@ -15,11 +15,6 @@ concurrency:
   group: release
   cancel-in-progress: false
 
-# With pipefail, so a failed pnpm pack can't pass on an empty path.
-defaults:
-  run:
-    shell: bash
-
 jobs:
   publish:
     runs-on: ubuntu-latest
@@ -45,6 +40,8 @@ jobs:
       - run: pnpm exec vitest run --project node
       # prepack builds dist/. Only pnpm swaps in publishConfig.exports, so npm publishes this tarball, never the checkout.
       - name: Pack
+        # With pipefail, so a failed pnpm pack can't pass on an empty path.
+        shell: bash
         run: |
           tarball=$(pnpm pack --json --pack-destination "$RUNNER_TEMP" | jq -r .filename)
           echo "TARBALL=$tarball" >> "$GITHUB_ENV"
