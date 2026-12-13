@@ -1,4 +1,4 @@
-import { beforeEach, expect, onTestFinished, test } from 'vitest';
+import { beforeEach, expect, onTestFinished, test, vi } from 'vitest';
 import { commands, page } from 'vitest/browser';
 import { rewrite } from '../../core/hls/rewrite.fixture.ts';
 import { createThumbnails } from './create.ts';
@@ -24,6 +24,42 @@ test('draws as many 160 px frames as its width takes, each the moment at its lef
 
   await expect.element(page.elementLocator(container)).toMatchScreenshot('thumbnails');
   expect(canvas.toDataURL()).toBe(atLoad);
+});
+
+test("draws at the screen's pixel density", async () => {
+  vi.stubGlobal('devicePixelRatio', 2);
+  onTestFinished(() => {
+    vi.unstubAllGlobals();
+  });
+  const strip = createThumbnails({ container, url });
+  await new Promise((resolve) => strip.addEventListener('load', resolve));
+  const canvas = container.querySelector('canvas')!;
+
+  expect([canvas.width, canvas.height]).toEqual([800, 180]);
+  // This screen has a pixel per CSS pixel, so it shows the drawing scaled back down, a little off along edges: its frames were scaled up from the stream's 160 px.
+  await expect.element(page.elementLocator(container)).toMatchScreenshot('thumbnails', { comparatorOptions: { threshold: 0.2 } });
+});
+
+test('follows a change of pixel density', async () => {
+  onTestFinished(() => commands.setDeviceScaleFactor(1));
+  const strip = createThumbnails({ container, url });
+  await new Promise((resolve) => strip.addEventListener('load', resolve));
+  const canvas = container.querySelector('canvas')!;
+  const heights = new Set<number>();
+  const sizes = new ResizeObserver(() => heights.add(canvas.clientHeight));
+  sizes.observe(canvas);
+  onTestFinished(() => sizes.disconnect());
+
+  for (const ratio of [2, 1]) {
+    const loaded = new Promise((resolve) => strip.addEventListener('load', resolve, { once: true }));
+    await commands.setDeviceScaleFactor(ratio);
+    await expect.poll(() => [canvas.width, canvas.height]).toEqual([400 * ratio, 90 * ratio]);
+    await loaded;
+  }
+  // Its height on the page, all along.
+  expect(heights).toEqual(new Set([90]));
+  // Not at 2: Chromium takes a screenshot at the factor Playwright set, 1, and leaves it there.
+  await expect.element(page.elementLocator(container)).toMatchScreenshot('thumbnails');
 });
 
 test('fires error for a stream it cannot read, and reports it when nobody handles it', async () => {
@@ -198,12 +234,20 @@ test('decodes a stream again when its playlists changed', async () => {
   await expect.poll(async () => (await commands.recordedFetches()).some((path) => path.endsWith('.ts'))).toBe(true);
 });
 
-test('decodes a stream again at another width', async () => {
+test.each([
+  ['width', 640, 1],
+  // As many canvas pixels as at 400 px and 1.
+  ['pixel density', 200, 2],
+])('decodes a stream again at another %s', async (_, width, ratio) => {
   const muxed = '/sine/muxed/master.m3u8';
   const first = createThumbnails({ container, url: muxed });
   await new Promise((resolve) => first.addEventListener('load', resolve));
   first.destroy();
-  container.style.width = '640px';
+  container.style.width = `${width}px`;
+  vi.stubGlobal('devicePixelRatio', ratio);
+  onTestFinished(() => {
+    vi.unstubAllGlobals();
+  });
 
   await page.screenshot({ save: false });
   await commands.recordFetches();
