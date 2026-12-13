@@ -80,17 +80,18 @@ Panels never import each other, and there are no barrel files. A new panel is a 
 
 ## Site
 
-The project page: one page in Solid. Its code never imports `scrubline/react`, whose TSX would be checked against Solid's JSX. The React sample in `src/sections/samples/` is only shown, so the site's tsconfig leaves it out and the root's tsconfig checks it. `base: './'` lets the build sit at any path.
+The project page: one page in Solid. Its code never imports `scrubline/react`, whose TSX would be checked against Solid's JSX. The React sample in `src/sections/samples/` is only shown, so the site's tsconfig leaves it out and the root's tsconfig checks it. `base: './'` lets the build sit at any path. `404.html` is the exception: Cloudflare serves it at whatever path matched no file, so its `<base href="/">` resolves the build's relative links from the root, and it only works with the site at the root. It links no CSS of its own, so the dev server shows it unstyled; with `cssCodeSplit: false` the build links the site's one stylesheet into both pages.
 
 ```
 site/
+  404.html           the page for a path that matches no file: the hero and a link home, no script
   public/            copied into the build as is
     _headers         a year's cache for assets/, whose file names carry a hash, and nosniff and frame-ancestors 'none' on every path
   src/               main.tsx renders the sections in page order
     demo/            #demo: the form and the presets, the playlist check, the stream it draws, and #use from sections/ beside its player
     sections/        the hero, #use, #how, #limits and the footer, with their CSS
       samples/       the code #use shows: never run, typechecked except element.html
-  wrangler.jsonc     the Cloudflare Worker that serves dist/: static assets only, no script
+  wrangler.jsonc     the Cloudflare Worker that serves dist/: static assets only, no script, and 404.html with status 404 where no file matches
 ```
 
 `pnpm --filter site run deploy` builds the site and uploads `dist/` as a Worker with static assets only (`site/wrangler.jsonc`); without `run`, pnpm runs its own `deploy` command instead. Wrangler is a dev dependency of `site`, so its version comes from the lockfile. Log in once with `pnpm --filter site exec wrangler login`, or set `CLOUDFLARE_API_TOKEN`.
