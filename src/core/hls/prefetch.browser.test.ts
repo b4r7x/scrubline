@@ -176,3 +176,10 @@ test('asks no more for a file once it answered a byte range with all of it', asy
   }
   expect(requested).toEqual(atFirst);
 });
+
+test("takes each TS I-frame with its file's head when the server answers their byte ranges with the whole file", async () => {
+  withIFrames();
+  const { fetch } = window;
+  window.fetch = (input, init) => fetch(String(input).includes('/sine/muxed/90p/all.ts') ? '/joined/sine/muxed/90p/s0.ts,s1.ts,s2.ts' : input, init);
+  expect(await iframes('/sine/muxed/master.m3u8', [0, 2, 4])).toEqual([0, 2, 4]);
+});
