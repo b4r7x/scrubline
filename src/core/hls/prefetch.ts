@@ -19,7 +19,8 @@ export function prefetchingSource(url: string): { source: CustomPathedSource; ve
       ranges.map(async (range) => {
         let whole = wholes.get(file);
         if (whole === undefined) {
-          const response = await fetchOk(href, { headers: { Range: range } });
+          // Past the HTTP cache: Chromium lets one request at a time per URL through it, so the ranges of one file would wait on each other.
+          const response = await fetchOk(href, { headers: { Range: range }, cache: 'no-store' });
           if (response.status === 206) {
             return response.arrayBuffer();
           }

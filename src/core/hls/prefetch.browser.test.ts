@@ -100,6 +100,30 @@ test('fetches each byte range of a VOD by its own range, and the next ones while
   expect(atSecond.sort()).toEqual(exact);
 });
 
+test('fetches byte ranges past the HTTP cache, and whole files through it', async () => {
+  // URLs new to the cache each run: no whole copy of a segment, and no earlier run, can answer for them.
+  const query = `?${Math.random().toString(36).slice(2, 8)}`;
+  rewrite((text, url) =>
+    url.endsWith('/sine/separate/audio/playlist.m3u8')
+      ? text.replace('init_0.mp4', `init_0.mp4${query}`).replace(/^s\d\.m4s$/gm, (file) => `#EXT-X-BYTERANGE:${sizes[file]}@0\n${file}${query}`)
+      : undefined,
+  );
+  for await (const _ of decodeAudio('/sine/separate/master.m3u8')) {}
+
+  // force-cache takes any copy the HTTP cache holds; without one the server answers, with bytes on the wire.
+  async function answeredBy(file: string, range?: string): Promise<string> {
+    const url = new URL(`/sine/separate/audio/${file}${query}`, location.href).href;
+    await (await fetch(url, { cache: 'force-cache', headers: range === undefined ? {} : { Range: range } })).arrayBuffer();
+    const [entry] = (performance.getEntriesByName(url) as PerformanceResourceTiming[]).slice(-1);
+    return `${file} ${entry.transferSize === 0 ? 'cache' : 'server'}`;
+  }
+  const answers = [await answeredBy('init_0.mp4')];
+  for (const [file, size] of Object.entries(sizes)) {
+    answers.push(await answeredBy(file, `bytes=0-${size - 1}`));
+  }
+  expect(answers).toEqual(['init_0.mp4 cache', 's0.m4s server', 's1.m4s server', 's2.m4s server', 's3.m4s server']);
+});
+
 // The separate fixture's audio listed as byte ranges of one file, as Apple lists its main.mp4, from a server that ignores Range.
 function joinedAudio(): void {
   const file = `/joined/sine/separate/audio/init_0.mp4,${Object.keys(sizes).join(',')}`;
