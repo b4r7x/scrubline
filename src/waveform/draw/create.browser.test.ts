@@ -52,6 +52,29 @@ test("draws at the screen's pixel density", async () => {
   await expect.element(page.elementLocator(container)).toMatchScreenshot('styled', { comparatorOptions: { threshold: 0.05, allowedMismatchedPixels: 1 } });
 });
 
+test('has a canvas pixel per screen pixel in a container a fraction of a pixel wide', async () => {
+  vi.stubGlobal('devicePixelRatio', 2);
+  onTestFinished(() => {
+    vi.unstubAllGlobals();
+  });
+  container.style.width = '640.5px';
+  const waveform = createWaveform({ container, media, url });
+  await new Promise((resolve) => waveform.addEventListener('load', resolve));
+
+  expect([...container.querySelectorAll('canvas')].map((canvas) => canvas.width)).toEqual([1281, 1281]);
+});
+
+test('has a canvas pixel per screen pixel once a transform it was made under ends', async () => {
+  // Like a dialog that scales in as it opens: nothing resizes the waveform when the transform ends.
+  container.style.transform = 'scale(0.5)';
+  const waveform = createWaveform({ container, media, url });
+  await new Promise((resolve) => waveform.addEventListener('load', resolve));
+
+  container.style.transform = '';
+
+  expect([...container.querySelectorAll('canvas')].map((canvas) => canvas.width)).toEqual([640, 640]);
+});
+
 test('follows a change of pixel density', async () => {
   onTestFinished(() => commands.setDeviceScaleFactor(1));
   const waveform = createWaveform({ container, media, url, appearance: styled });

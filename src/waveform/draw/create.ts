@@ -167,7 +167,8 @@ export function createWaveform({
   // A canvas pixel per screen pixel, so the bars are sharp on a dense screen, and a scale that keeps the drawing in CSS pixels.
   function size(): void {
     const ratio = devicePixelRatio;
-    cssWidth = canvas.clientWidth;
+    // The exact width before transforms, which clientWidth rounds. With no box, hidden or removed, the computed width is 100% or empty, and clientWidth's 0 is taken instead.
+    cssWidth = canvas.clientWidth && parseFloat(getComputedStyle(canvas).width);
     canvas.width = progress.width = Math.round(cssWidth * ratio);
     canvas.height = progress.height = Math.round(appearance.height * ratio);
     // Setting the size reset the scale.

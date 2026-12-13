@@ -41,7 +41,8 @@ export function createThumbnails({ container, url }: ThumbnailsOptions): Thumbna
     clearTimeout(timer);
     timer = window.setTimeout(() => {
       // Not the height: every draw changes it, and a hidden or removed strip is 0 wide.
-      if (canvas.clientWidth > 0 && (canvas.clientWidth !== cssWidth || devicePixelRatio !== ratio)) {
+      const width = canvas.clientWidth && parseFloat(getComputedStyle(canvas).width);
+      if (width > 0 && (width !== cssWidth || devicePixelRatio !== ratio)) {
         reading.abort();
         reading = new AbortController();
         // The strip keeps its height on the page until a frame sets it.
@@ -67,10 +68,10 @@ export function createThumbnails({ container, url }: ThumbnailsOptions): Thumbna
     },
   });
 
-  // A canvas pixel per screen pixel.
+  // A canvas pixel per screen pixel, from the exact width before transforms, which clientWidth rounds. With no box, hidden or removed, the computed width is 100% or empty, and clientWidth's 0 is taken instead.
   function size(): void {
     ratio = devicePixelRatio;
-    cssWidth = canvas.clientWidth;
+    cssWidth = canvas.clientWidth && parseFloat(getComputedStyle(canvas).width);
     canvas.width = Math.round(cssWidth * ratio);
   }
 
