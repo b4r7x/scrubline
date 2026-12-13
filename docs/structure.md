@@ -11,6 +11,7 @@ src/                 the library
     hls/             reads the playlists and fetches the segments ahead for Mediabunny
     video/           decodes frames of the cheapest video or of the I-frame playlist
     idb/             reads and writes an entry by key and version, for both caches
+    density.ts       follows a change of the screen's pixel density, for both canvases
     events.ts        the typed addEventListener of both, and dispatchError, which reports an error nobody handles
   waveform/
     data/            peaks() and columns(): they only compute

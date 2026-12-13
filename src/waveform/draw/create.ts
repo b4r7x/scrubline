@@ -2,6 +2,7 @@ import { bars } from './bars.ts';
 import { withDefaults } from './appearance.ts';
 import { keyTime, seekTime, valueText } from './slider.ts';
 import { columns } from '../data/columns.ts';
+import { followDensity } from '../../core/density.ts';
 import { dispatchError } from '../../core/events.ts';
 import type { FullAppearance, Paint, Waveform, WaveformAppearance, WaveformOptions } from '../types.ts';
 import type { Message } from '../load/load.ts';
@@ -174,19 +175,6 @@ export function createWaveform({
     progressContext.scale(ratio, ratio);
   }
 
-  // The query matches only the ratio it was made at, so each change makes one for the next.
-  function followDensity(): void {
-    matchMedia(`(resolution: ${devicePixelRatio}dppx)`).addEventListener(
-      'change',
-      () => {
-        size();
-        render();
-        followDensity();
-      },
-      { once: true, signal: destroyed.signal },
-    );
-  }
-
   function paint(value: Paint): () => CanvasPaint {
     if (typeof value === 'string') {
       const span = sensor(value);
@@ -311,7 +299,10 @@ export function createWaveform({
   } else {
     decodeOnPage(href);
   }
-  followDensity();
+  followDensity(destroyed.signal, () => {
+    size();
+    render();
+  });
   requestAnimationFrame(frame);
   return waveform;
 }

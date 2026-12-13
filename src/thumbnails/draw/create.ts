@@ -1,3 +1,4 @@
+import { followDensity } from '../../core/density.ts';
 import { dispatchError } from '../../core/events.ts';
 import { read, write } from '../../core/idb/request.ts';
 import { times } from '../data/times.ts';
@@ -73,18 +74,6 @@ export function createThumbnails({ container, url }: ThumbnailsOptions): Thumbna
     canvas.width = Math.round(cssWidth * ratio);
   }
 
-  // The query matches only the ratio it was made at, so each change makes one for the next.
-  function followDensity(): void {
-    matchMedia(`(resolution: ${devicePixelRatio}dppx)`).addEventListener(
-      'change',
-      () => {
-        resize();
-        followDensity();
-      },
-      { once: true, signal: destroyed.signal },
-    );
-  }
-
   async function draw(signal: AbortSignal): Promise<void> {
     try {
       const video = await opened;
@@ -157,6 +146,6 @@ export function createThumbnails({ container, url }: ThumbnailsOptions): Thumbna
   }
 
   draw(reading.signal);
-  followDensity();
+  followDensity(destroyed.signal, resize);
   return strip;
 }
