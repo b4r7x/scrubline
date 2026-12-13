@@ -134,3 +134,15 @@ test('says a live stream is drawn again as it grows, then how long it took once 
   await expect.poll(statuses, { timeout: 3000 }).toEqual([live, live]);
   await expect.poll(statuses, { timeout: 20000 }).toEqual([drawn, drawn]);
 }, 20000);
+
+test('says Drawing… under a strip still drawing a recording, not Live', async () => {
+  const real = fetch;
+  let calls = 0;
+  // The check's fetch goes through; the strip's hang, so it is still drawing once the player knows the stream.
+  vi.stubGlobal('fetch', (...args: Parameters<typeof fetch>) => (calls++ === 0 ? real(...args) : new Promise(() => {})));
+  onTestFinished(() => { vi.unstubAllGlobals(); });
+  history.replaceState(null, '', '?src=/sine/muxed/master.m3u8');
+  show();
+  await expect.poll(() => document.querySelector('video')?.duration).toBeGreaterThan(0);
+  expect(statuses()[1]).toBe('Drawing…');
+});
