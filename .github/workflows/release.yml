@@ -23,7 +23,7 @@ jobs:
     timeout-minutes: 15
     permissions:
       contents: read
-      id-token: write # npm publish --provenance needs the OIDC token
+      id-token: write # npm publish logs in and signs the provenance with the OIDC token
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -55,4 +55,3 @@ jobs:
           npm publish "$TARBALL" --provenance --access public $dry_run
         env:
           DRY_RUN: ${{ inputs.dry_run }}
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}

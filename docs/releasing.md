@@ -1,6 +1,6 @@
 # Releasing
 
-`.github/workflows/release.yml` publishes the package to npm. It runs only when you start it, and only from `main`. A check in the workflow can't enforce that, because a run uses the workflow file of the branch it starts from, and the copy there can drop the check. So the job uses the GitHub environment `npm`: GitHub checks its deployment-branch rule against the run's ref before the job runs, and the npm token is a secret of that environment. The workflow installs from the lockfile, runs `pnpm typecheck` and the Node tests, and packs the tarball with `pnpm pack`. Then publint and attw (`--profile esm-only`) check that tarball. `npm publish` uploads that same file, with provenance.
+`.github/workflows/release.yml` publishes the package to npm. It runs only when you start it, and only from `main`. A check in the workflow can't enforce that, because a run uses the workflow file of the branch it starts from, and the copy there can drop the check. So the job uses the GitHub environment `npm`: GitHub checks its deployment-branch rule against the run's ref before the job runs, and npm's trusted publisher for the package names that environment. The workflow installs from the lockfile, runs `pnpm typecheck` and the Node tests, and packs the tarball with `pnpm pack`. Then publint and attw (`--profile esm-only`) check that tarball. `npm publish` uploads that same file, with provenance.
 
 The tarball has to come from pnpm. `exports` in `package.json` points at `src/`, and only pnpm swaps in `publishConfig.exports` when it packs. `npm publish` from the checkout would ship `exports` that point at files the package doesn't have. publint reads `publishConfig` the way pnpm does, so it doesn't catch that; attw does.
 
@@ -56,7 +56,7 @@ From the second release on, npm checks the publish against the workflow's identi
 1. Raise `version` in `package.json` on `main`.
 2. On npmjs.com, open the package's Settings, then Trusted publishing, and add GitHub Actions: user `b4r7x`, repository `scrubline`, workflow `release.yml`, environment `npm`. The trusted publisher has no field for a branch, so the environment is what keeps the publish on `main`. Under allowed actions, tick `npm publish`. Without it, a new configuration allows only `npm stage publish`.
 3. Do step 2 just before the release. A configuration that no publish uses within 2 days expires, and then it has to be deleted and added again.
-4. In `release.yml`, delete the `NODE_AUTH_TOKEN` line from the publish step. npm finds the OIDC token on its own from 11.5.1 on, and the workflow's Node 24.24.0 comes with npm 11.21.3.
+4. The publish step sets no token. npm finds the OIDC token on its own from 11.5.1 on, and the workflow's Node 24.24.0 comes with npm 11.21.3.
 5. Check CI, dry run, publish, check and tag as in steps 3, 4, 5, 6 and 8 of the first publish.
 6. Once that publish works, set Publishing access in the package's settings to "Require two-factor authentication and disallow tokens".
 
