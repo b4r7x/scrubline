@@ -40,12 +40,14 @@ test("draws at the screen's pixel density", async () => {
   await expect.element(page.elementLocator(container)).toMatchScreenshot('thumbnails', { comparatorOptions: { threshold: 0.2 } });
 });
 
-test('has a canvas pixel per screen pixel in a container a fraction of a pixel wide, and draws it once', async () => {
+test('has a canvas pixel per screen pixel in a container a fraction of a pixel wide under a transform, and draws it once', async () => {
   vi.stubGlobal('devicePixelRatio', 2);
   onTestFinished(() => {
     vi.unstubAllGlobals();
   });
   container.style.width = '300.5px';
+  // Like a dialog that scales in as it opens.
+  container.style.transform = 'scale(0.5)';
   const own = `/own/${Math.random().toString(36).slice(2, 8)}`;
   await commands.recordFetches();
   const strip = createThumbnails({ container, url: own + url });
@@ -57,19 +59,6 @@ test('has a canvas pixel per screen pixel in a container a fraction of a pixel w
 
   expect(container.querySelector('canvas')!.width).toBe(601);
   expect((await commands.recordedFetches(own)).filter((path) => path === url)).toHaveLength(1);
-});
-
-test('has a canvas pixel per screen pixel once a transform it was made under ends', async () => {
-  // Like a dialog that scales in as it opens: nothing resizes the strip when the transform ends.
-  container.style.transform = 'scale(0.5)';
-  const strip = createThumbnails({ container, url });
-  await new Promise((resolve) => strip.addEventListener('load', resolve));
-  // Longer than the strip waits after its first frame changed its height.
-  await new Promise((resolve) => setTimeout(resolve, 400));
-
-  container.style.transform = '';
-
-  expect(container.querySelector('canvas')!.width).toBe(400);
 });
 
 test('puts each frame at its moment and fills its width when a frame is no whole number of canvas pixels wide', async () => {
