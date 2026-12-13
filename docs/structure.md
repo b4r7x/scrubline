@@ -90,7 +90,7 @@ The project page: one page in Solid. Its code never imports `scrubline/react`, w
 site/
   404.html           the page for a path that matches no file: the hero and a link home, no script
   public/            copied into the build as is
-    _headers         a year's cache for assets/, whose file names carry a hash, and nosniff and frame-ancestors 'none' on every path
+    _headers         a year's cache for assets/, whose file names carry a hash; on every path nosniff, COOP same-origin, a CSP that allows no plugins, no framing and no base or form target off the site, and no camera, microphone or geolocation
   src/               main.tsx renders the sections in page order
     demo/            #demo: the form and the presets, the playlist check, the stream it draws, and #use from sections/ beside its player
     sections/        the hero, #use, #how, #limits and the footer, with their CSS
