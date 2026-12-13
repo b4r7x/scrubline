@@ -136,7 +136,7 @@ A live stream's playlist is reloaded every target duration. The waveform and the
 
 ## What it costs
 
-Chromium on an Apple M4, nothing cached, unlimited network, median of 5 runs, 2026-12-11. The server side is ffmpeg + audiowaveform for the peaks and an ffmpeg sprite for the frames, on the same machine. Shaka and Mux are public test streams of Big Buck Bunny, one from the Shaka Player demo assets and one from Mux. Shaka is fMP4 with the audio in its own rendition. Mux is TS with the audio muxed into the video, so the waveform downloads the cheapest variant whole.
+Chromium on an Apple M4, an empty browser cache, unlimited network, median of 5 runs, 2026-12-11. The runs went back to back, so the stream hosts' CDNs had the segments cached; on a visit after the CDN had dropped them, Shaka's waveform took about 8 s. The server side is ffmpeg + audiowaveform for the peaks and an ffmpeg sprite for the frames, on the same machine. Shaka and Mux are public test streams of Big Buck Bunny, one from the Shaka Player demo assets and one from Mux. Shaka is fMP4 with the audio in its own rendition. Mux is TS with the audio muxed into the video, so the waveform downloads the cheapest variant whole.
 
 | | Shaka, 6:12 | Mux, 10:34 |
 |---|---|---|
