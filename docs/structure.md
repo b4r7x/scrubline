@@ -40,6 +40,7 @@ screenshots/         the pictures the drawing tests compare against
 bench/               times peaks() and thumbnails() in Chromium against ffmpeg (pnpm bench [part of a label])
   results/           one JSON per full run, which also writes docs/benchmarks.md; keep only the one that page cites (earlier runs are in git history)
 docs/                the pages the README links to
+.github/workflows/ci.yml  on every push to main and pull request, the typecheck, tests and build of the package and the site, on macOS
 streams.json         test streams for the playground and the bench: the two public ones and the two fixtures
 package.json         the scrubline package; `exports` has `scrubline`, `scrubline/element`, `scrubline/react` and `scrubline/worker`
 pnpm-workspace.yaml  the root package + playground/ + site/
