@@ -9,9 +9,7 @@ on:
         type: boolean
         default: true
 
-permissions:
-  contents: read
-  id-token: write
+permissions: {}
 
 concurrency:
   group: release
@@ -25,13 +23,13 @@ defaults:
 jobs:
   publish:
     runs-on: ubuntu-latest
+    # Only main may deploy to it; docs/releasing.md sets it up.
+    environment: npm
     timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write # npm publish --provenance needs the OIDC token
     steps:
-      - name: Refuse a ref other than main
-        if: github.ref != 'refs/heads/main'
-        run: |
-          echo "::error::A release runs only from main, not $GITHUB_REF"
-          exit 1
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
