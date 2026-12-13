@@ -61,9 +61,11 @@ test('fetches the next I-frames asked while the first one loads', async () => {
   expect(atFirst.sort()).toEqual(['/sine/separate/90p/s0.m4s', '/sine/separate/90p/s2.m4s']);
 });
 
+// The byte sizes of the separate fixture's audio segments.
+const sizes: Record<string, number> = { 's0.m4s': 32414, 's1.m4s': 32679, 's2.m4s': 32788, 's3.m4s': 191 };
+
 test('fetches each byte range of a VOD by its own range, and the next ones while the one before loads', async () => {
   // The separate fixture's audio, each file listed as a byte range of itself.
-  const sizes: Record<string, number> = { 's0.m4s': 32414, 's1.m4s': 32679, 's2.m4s': 32788, 's3.m4s': 191 };
   rewrite((text, url) =>
     url.endsWith('/sine/separate/audio/playlist.m3u8')
       ? text.replace('URI="init_0.mp4"', 'URI="init_0.mp4",BYTERANGE="776@0"').replace(/^s\d\.m4s$/gm, (file) => `#EXT-X-BYTERANGE:${sizes[file]}@0\n${file}`)
@@ -96,4 +98,57 @@ test('fetches each byte range of a VOD by its own range, and the next ones while
   const exact = ['init_0.mp4 bytes=0-775', 's0.m4s bytes=0-32413', 's1.m4s bytes=0-32678', 's2.m4s bytes=0-32787', 's3.m4s bytes=0-190'];
   expect(requested.sort()).toEqual(exact);
   expect(atSecond.sort()).toEqual(exact);
+});
+
+// The separate fixture's audio listed as byte ranges of one file, as Apple lists its main.mp4, from a server that ignores Range.
+function joinedAudio(): void {
+  const file = `/joined/sine/separate/audio/init_0.mp4,${Object.keys(sizes).join(',')}`;
+  rewrite((text, url) => {
+    if (!url.endsWith('/sine/separate/audio/playlist.m3u8')) {
+      return undefined;
+    }
+    let offset = 776;
+    return text.replace('URI="init_0.mp4"', `URI="${file}",BYTERANGE="776@0"`).replace(/^s\d\.m4s$/gm, (segment) => {
+      const range = `#EXT-X-BYTERANGE:${sizes[segment]}@${offset}\n${file}`;
+      offset += sizes[segment];
+      return range;
+    });
+  });
+}
+
+test('decodes the same audio when the server answers each byte range with the whole file', async () => {
+  async function decoded(): Promise<number[][]> {
+    const chunks: number[][] = [];
+    for await (const { timestamp, channels } of decodeAudio('/sine/separate/master.m3u8')) {
+      chunks.push([timestamp, ...channels.flatMap((channel) => [...channel])]);
+    }
+    return chunks;
+  }
+  const expected = await decoded();
+  joinedAudio();
+  expect(await decoded()).toEqual(expected);
+});
+
+test('asks no more for a file once it answered a byte range with all of it', async () => {
+  joinedAudio();
+  const realFetch = globalThis.fetch;
+  const requested: (string | null)[] = [];
+  let atFirst: (string | null)[] | undefined;
+  const spy = vi.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
+    const joined = String(input).includes('/joined/');
+    if (joined) {
+      requested.push(new Headers(init?.headers).get('Range'));
+    }
+    const response = await realFetch(input, init);
+    if (joined) {
+      atFirst ??= [...requested];
+    }
+    return response;
+  });
+  try {
+    for await (const _ of decodeAudio('/sine/separate/master.m3u8')) {}
+  } finally {
+    spy.mockRestore();
+  }
+  expect(requested).toEqual(atFirst);
 });

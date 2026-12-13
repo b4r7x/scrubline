@@ -45,6 +45,8 @@ Tests use the streams in `fixtures/sine/`, not the public ones. All three start 
 
 `fixtures/held.ts` holds a stream for the worker test. `/held/<id>/<path>` is `fixtures/<path>`, served once `/held/<id>/release` has been asked for, and the release is answered with the second segment asked for after it, or with nothing after 10 s. Mediabunny reads the first segment alone and asks for the next only as the decode goes on, so a worker that waits on the page after its first batch never gets there. The test waits until the worker has asked for the playlist, then parks the page's thread in a synchronous request for the release. A segment asked for while the page runs nothing came from another thread, so the verdict needs no clock.
 
+`/joined/<folder>/<file>,<file>,…`, in `vite.config.ts`, is those files of `fixtures/<folder>` as one file, from a server that ignores `Range`: every request gets 200 and all of it. Apple keeps each rendition in one file and lists its init and segments as byte ranges of it, and its CDN has answered a ranged request with the whole file. `prefetch.browser.test.ts` lists the separate fixture's audio as byte ranges of one such file.
+
 ## The playground isn't tested
 
 It's a tool for looking at streams, it doesn't ship, and when it breaks you see it the next time you open it.

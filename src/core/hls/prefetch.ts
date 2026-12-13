@@ -5,6 +5,8 @@ import { playlists } from './playlists.ts';
 export function prefetchingSource(url: string): { source: CustomPathedSource; version: () => string | undefined; starts: () => number[]; ask: (times: number[]) => number[] } {
   const index = playlists();
   const prefetched = new Map<string, Promise<ArrayBuffer>>();
+  // Each file that answered a range with 200 and all of it, as a server may (RFC 9110 14.2), by URL: its later ranges are cut from that body.
+  const wholes = new Map<string, Promise<ArrayBuffer>>();
 
   // A byte range by its Range headers, joined; anything else whole.
   async function load(href: string): Promise<ArrayBuffer> {
@@ -12,7 +14,22 @@ export function prefetchingSource(url: string): { source: CustomPathedSource; ve
     if (ranges === undefined) {
       return (await fetchOk(href)).arrayBuffer();
     }
-    const parts = await Promise.all(ranges.map(async (range) => (await fetchOk(href, { headers: { Range: range } })).arrayBuffer()));
+    const file = href.split('#')[0];
+    const parts = await Promise.all(
+      ranges.map(async (range) => {
+        let whole = wholes.get(file);
+        if (whole === undefined) {
+          const response = await fetchOk(href, { headers: { Range: range } });
+          if (response.status === 206) {
+            return response.arrayBuffer();
+          }
+          whole = response.arrayBuffer();
+          wholes.set(file, whole);
+        }
+        const [start, end] = range.slice('bytes='.length).split('-').map(Number);
+        return (await whole).slice(start, end + 1);
+      }),
+    );
     return new Blob(parts).arrayBuffer();
   }
 

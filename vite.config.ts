@@ -1,9 +1,23 @@
+import { readFileSync } from 'node:fs';
 import { playwright } from '@vitest/browser-playwright';
 import type { Page, Request } from 'playwright';
+import type { Plugin } from 'vite';
 import { defineConfig } from 'vitest/config';
 import type { BrowserConfigOptions } from 'vitest/node';
 import { live } from './fixtures/live.ts';
 import { held } from './fixtures/held.ts';
+
+// /joined/<folder>/<file>,<file>,… is those files of fixtures/<folder> as one, from a server that ignores Range: 200 and all of it.
+const joined = (): Plugin => ({
+  name: 'joined',
+  configureServer(server) {
+    server.middlewares.use((req, res, next) => {
+      const [, folder, files] = /^\/joined\/(.+)\/([^/?]+)/.exec(req.url ?? '') ?? [];
+      if (!folder) return next();
+      res.end(Buffer.concat(files.split(',').map((file) => readFileSync(new URL(`./fixtures/${folder}/${file}`, import.meta.url)))));
+    });
+  },
+});
 
 const fetches = new WeakMap<Page, { since: number; requests: Request[] }>();
 
@@ -73,7 +87,7 @@ export default defineConfig({
       {
         // Tests run from the repo root.
         publicDir: 'fixtures',
-        plugins: [live(), held()],
+        plugins: [live(), held(), joined()],
         test: {
           name: 'browser',
           include: ['src/**/*.browser.test.{ts,tsx}'],
