@@ -77,6 +77,19 @@ test('follows a change of pixel density', async () => {
   await expect.element(page.elementLocator(container)).toMatchScreenshot('thumbnails');
 });
 
+test("takes its frames' height at a new pixel density, though the height it kept rounds another way", async () => {
+  onTestFinished(() => commands.setDeviceScaleFactor(1));
+  const strip = createThumbnails({ container, url });
+  await new Promise((resolve) => strip.addEventListener('load', resolve));
+  const loaded = new Promise((resolve) => strip.addEventListener('load', resolve, { once: true }));
+
+  await commands.setDeviceScaleFactor(1.15);
+  await loaded;
+
+  // 90 × 1.15 rounds to 103, and a frame 184 px wide is 104 px tall.
+  expect(container.querySelector('canvas')!.height).toBe(104);
+});
+
 test('fires error for a stream it cannot read, and reports it when nobody handles it', async () => {
   let reported: unknown;
   const report = (event: ErrorEvent) => {

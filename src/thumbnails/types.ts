@@ -33,9 +33,9 @@ type ThumbnailsEventMap = {
 };
 
 /**
- * A strip of thumbnails being drawn. Fires `load` when every frame is drawn, again after each resize, and `error` when the
- * stream can't be decoded. An `error` that no listener calls preventDefault() on is also reported
- * as uncaught.
+ * A strip of thumbnails being drawn. Fires `load` when every frame is drawn, again after each resize
+ * or change of pixel density, and `error` when the stream can't be decoded. An `error` that no
+ * listener calls preventDefault() on is also reported as uncaught.
  */
 export interface Thumbnails extends Events<ThumbnailsEventMap> {
   /** Stops decoding and removes the canvas. No events fire after this. */
@@ -45,7 +45,7 @@ export interface Thumbnails extends Events<ThumbnailsEventMap> {
 /** The props of Thumbnails from scrubline/react. */
 export type ThumbnailsProps = {
   url: string;
-  /** Called when every frame is drawn, and again after each resize. */
+  /** Called when every frame is drawn, and again after each resize or change of pixel density. */
   onLoad?: () => void;
   /** Called when the stream can't be decoded. The error is then not reported as uncaught. */
   onError?: (error: Error) => void;
