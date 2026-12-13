@@ -17,7 +17,7 @@ export function How() {
           <li>It reads the master playlist and picks the audio the cheapest variant plays with: the rendition of its audio group when it has one, else the variant itself.</li>
           <li>Mediabunny demuxes the segments and WebCodecs decodes them. The audio becomes min/max pairs, 480 samples each, the way audiowaveform makes them. On four test streams they match audiowaveform's to within 1.5 of its 32,768 steps.</li>
           <li>For the strip it decodes the cheapest video, or the I-frame playlist when the master lists one, and fetches only the segments the frames fall in.</li>
-          <li>Both go into IndexedDB with the playlists they came from. Next time it fetches the playlists only, and decodes again if they changed, or the strip's width or the screen's pixel density did.</li>
+          <li>Both go into IndexedDB with the playlists they came from. Next time it fetches the playlists only, and decodes again if they changed, or the strip's width or pixel density did.</li>
         </ol>
         <p>A live stream's playlist is reloaded every target duration. The waveform and the strip are drawn again as it grows, <code>peaks()</code> and <code>thumbnails()</code> keep yielding until <code>#EXT-X-ENDLIST</code>, and nothing live is cached.</p>
       </div>

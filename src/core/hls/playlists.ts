@@ -64,7 +64,7 @@ export function playlists() {
           const { segments } = playlist;
           // The first segment fetches nothing ahead: Mediabunny reads a video's first one alone, to place 0, I-frames or not. Frames fetch the next ones asked for instead (ask), and an I-frame nothing until then.
           segments.forEach((uri, i) => following.set(uri, i === 0 || iframes ? [] : segments.slice(i + 1, i + 1 + AHEAD)));
-          // Whole, as a player fetches it: Google's edge cache doesn't store a Range read, so an init read only in ranges misses for every viewer.
+          // An init file of its own is fetched whole, as a player fetches it: Google's edge cache doesn't store a Range read, so an init read only in ranges misses for every viewer.
           playlist.inits.forEach((uri) => following.set(uri, []));
         }
       }
