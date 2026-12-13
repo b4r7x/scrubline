@@ -147,13 +147,13 @@ test.each(ways)('stops fetching a live stream once destroyed, decoding %s', asyn
   const id = `s${Math.random().toString(36).slice(2, 8)}`;
   await commands.recordFetches();
   const waveform = createWaveform({ container, media, url: `/live/${id}/sine/separate/master.m3u8`, worker });
+  const reads = async () => (await commands.recordedFetches(`/live/${id}`)).filter((path) => path.endsWith('/audio/playlist.m3u8'));
   // Past the first reload: Mediabunny reloads a live playlist once per target duration, 2 s here.
-  await new Promise((resolve) => setTimeout(resolve, 2500));
+  await expect.poll(reads, { timeout: 5000 }).toHaveLength(2);
   waveform.destroy();
   await new Promise((resolve) => setTimeout(resolve, 4500));
 
-  // Read at the open and at the first reload: one that went on reads it twice more by now.
-  expect((await commands.recordedFetches(`/live/${id}`)).filter((path) => path.endsWith('/audio/playlist.m3u8')).length).toBeLessThanOrEqual(2);
+  expect(await reads()).toHaveLength(2);
 }, 20_000);
 
 test.each(ways)('draws a live stream as its playlist grows, and like its recording once it ends, decoding %s', async (_, worker) => {
