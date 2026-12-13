@@ -374,6 +374,14 @@ test('keeps its frames while its container is hidden', async () => {
   expect(canvas.toDataURL()).toBe(drawn);
 });
 
+test('draws no frame while made in a hidden container', async () => {
+  container.style.display = 'none';
+  const strip = createThumbnails({ container, url });
+  await new Promise((resolve) => strip.addEventListener('load', resolve));
+
+  expect(container.querySelector('canvas')!.height).toBe(0);
+});
+
 test('fetches its playlists once when drawn, and once more for a resize over several frames', async () => {
   const own = `/own/${Math.random().toString(36).slice(2, 8)}`;
   await commands.recordFetches();
