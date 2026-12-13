@@ -59,8 +59,8 @@ jobs:
               exit 1
             fi
           done
-      - run: pnpm dlx publint@0.3.25 run "$TARBALL" --strict
-      - run: pnpm dlx @arethetypeswrong/cli@0.18.5 "$TARBALL" --profile esm-only
+      - run: pnpm exec publint run "$TARBALL" --strict
+      - run: pnpm exec attw "$TARBALL" --profile esm-only
       - name: Publish
         # Outside the checkout: npm refuses to run where devEngines names pnpm.
         working-directory: ${{ runner.temp }}
