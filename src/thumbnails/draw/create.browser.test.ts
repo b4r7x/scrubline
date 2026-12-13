@@ -204,14 +204,12 @@ test.each(['separate', 'muxed'])('draws a %s stream it drew before from its play
   const stream = `/sine/${fixture}/master.m3u8`;
   const first = createThumbnails({ container, url: stream });
   await new Promise((resolve) => first.addEventListener('load', resolve));
-  // Round-trips Playwright so the first draw's last request event lands before recordFetches clears it.
-  await expect.element(page.elementLocator(container)).toMatchScreenshot('thumbnails');
   first.destroy();
 
   await commands.recordFetches();
   await new Promise((resolve) => createThumbnails({ container, url: stream }).addEventListener('load', resolve));
 
-  // Same before recordedFetches: every request event before load has landed by the time it reads.
+  // Round-trips Playwright, so every request event before load has landed by the time it reads.
   await expect.element(page.elementLocator(container)).toMatchScreenshot('thumbnails');
   const fetched = (await commands.recordedFetches()).filter((path) => path.startsWith(`/sine/${fixture}/`));
   expect(fetched.sort()).toEqual([`/sine/${fixture}/90p/playlist.m3u8`, `/sine/${fixture}/master.m3u8`]);
@@ -225,8 +223,6 @@ test('decodes a stream again when its playlists changed', async () => {
   first.destroy();
   rewrite((text, href) => (href.endsWith(muxed) ? `${text}\n# changed\n` : undefined));
 
-  // Round-trips Playwright so the first draw's last request event lands before recordFetches clears it.
-  await page.screenshot({ save: false });
   await commands.recordFetches();
   await new Promise((resolve) => createThumbnails({ container, url: muxed }).addEventListener('load', resolve));
 
@@ -249,7 +245,6 @@ test.each([
     vi.unstubAllGlobals();
   });
 
-  await page.screenshot({ save: false });
   await commands.recordFetches();
   await new Promise((resolve) => createThumbnails({ container, url: muxed }).addEventListener('load', resolve));
 
@@ -325,7 +320,6 @@ test('keeps its frames while its container is hidden', async () => {
 });
 
 test('fetches its playlists once when drawn, and once more for a resize over several frames', async () => {
-  await page.screenshot({ save: false });
   await commands.recordFetches();
   const strip = createThumbnails({ container, url });
   await new Promise((resolve) => strip.addEventListener('load', resolve, { once: true }));
@@ -352,7 +346,6 @@ test('fetches nothing once destroyed while its new width settles', async () => {
   container.style.width = '300px';
   await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
   strip.destroy();
-  await page.screenshot({ save: false });
   await commands.recordFetches();
 
   // Longer than the strip waits for its width to settle.

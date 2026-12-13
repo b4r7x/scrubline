@@ -1,11 +1,11 @@
 import { playwright } from '@vitest/browser-playwright';
-import type { Page } from 'playwright';
+import type { Page, Request } from 'playwright';
 import { defineConfig } from 'vitest/config';
 import type { BrowserConfigOptions } from 'vitest/node';
 import { live } from './fixtures/live.ts';
 import { held } from './fixtures/held.ts';
 
-const fetches = new WeakMap<Page, string[]>();
+const fetches = new WeakMap<Page, { since: number; requests: Request[] }>();
 
 declare module 'vitest/browser' {
   interface BrowserCommands {
@@ -26,11 +26,20 @@ const browser = (): BrowserConfigOptions => ({
   commands: {
     recordFetches: ({ page }) => {
       if (!fetches.has(page)) {
-        page.on('request', (request) => fetches.get(page)!.push(new URL(request.url()).pathname));
+        page.on('request', (request) => fetches.get(page)!.requests.push(request));
       }
-      fetches.set(page, []);
+      fetches.set(page, { since: Date.now(), requests: [] });
     },
-    recordedFetches: ({ page }) => fetches.get(page),
+    // A request's event can reach Node after a later recordFetches(), so it counts by when the browser sent it. Playwright gives that time with the response: a request without one counts.
+    recordedFetches: ({ page }) => {
+      const { since, requests } = fetches.get(page)!;
+      return requests
+        .filter((request) => {
+          const { startTime } = request.timing();
+          return startTime === 0 || startTime >= since;
+        })
+        .map((request) => new URL(request.url()).pathname);
+    },
     // Like a zoom or a move to another screen. Chromium checks media queries again when the emulated media type changes, not the emulated factor, so the type changes and changes back.
     setDeviceScaleFactor: async ({ page }, deviceScaleFactor: number) => {
       const session = await page.context().newCDPSession(page);

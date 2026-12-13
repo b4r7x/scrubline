@@ -99,8 +99,6 @@ test('decodes a stream again when its playlists changed', async () => {
   first.destroy();
   rewrite((text, href) => (href.endsWith(url) ? `${text}\n# changed\n` : undefined));
 
-  // Round-trips Playwright so the first draw's last request event lands before recordFetches clears it.
-  await page.screenshot({ save: false });
   await commands.recordFetches();
   const again = createWaveform({ container, media, url });
   await new Promise((resolve) => again.addEventListener('load', resolve));
@@ -215,8 +213,6 @@ test('draws again at its new width when its container resizes, and fetches nothi
   container.style.width = '960px';
   const waveform = createWaveform({ container, media, url, appearance: styled });
   await new Promise((resolve) => waveform.addEventListener('load', resolve));
-  // Round-trips Playwright so the first draw's last request event lands before recordFetches clears it.
-  await page.screenshot({ save: false });
   await commands.recordFetches();
 
   container.style.width = '640px';
