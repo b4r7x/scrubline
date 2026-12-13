@@ -15,8 +15,8 @@ permissions:
 
 jobs:
   test:
-    # The screenshots are macOS renders, and Chromium decodes the H.264 fixtures there.
-    runs-on: macos-latest
+    # The screenshots are macOS 15 renders, and Chromium decodes the H.264 fixtures there. Not macos-latest: it moves to each new macOS.
+    runs-on: macos-15
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
