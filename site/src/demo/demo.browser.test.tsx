@@ -125,3 +125,12 @@ test('decodes the waveform in a worker, so the page fetches no audio segment', a
   // hls.js fetches its segments with XHR, so a fetch() for one is the page decoding.
   expect(fetched.filter((entry) => entry.initiatorType === 'fetch' && entry.name.includes('/sine/separate/audio/s'))).toEqual([]);
 });
+
+test('says a live stream is drawn again as it grows, then how long it took once its playlist ends', async () => {
+  history.replaceState(null, '', `?src=/live/g${Math.random().toString(36).slice(2, 8)}/sine/muxed/master.m3u8`);
+  show();
+  const live = 'Live: drawn again as the playlist grows';
+  // The fixture lists its last segment, and ends, about 4 s after the first request.
+  await expect.poll(statuses, { timeout: 3000 }).toEqual([live, live]);
+  await expect.poll(statuses, { timeout: 20000 }).toEqual([drawn, drawn]);
+}, 20000);

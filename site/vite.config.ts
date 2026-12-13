@@ -1,6 +1,7 @@
 import { playwright } from '@vitest/browser-playwright';
 import solid from 'vite-plugin-solid';
 import { defineConfig } from 'vitest/config';
+import { live } from '../fixtures/live.ts';
 
 export default defineConfig({
   base: './',
@@ -12,6 +13,7 @@ export default defineConfig({
         extends: true,
         // The demo's tests draw the repo's fixtures; the built site doesn't ship them.
         publicDir: '../fixtures',
+        plugins: [live()],
         test: {
           name: 'browser',
           include: ['src/**/*.browser.test.tsx'],
