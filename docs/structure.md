@@ -45,6 +45,7 @@ package.json         the scrubline package; `exports` has `scrubline`, `scrublin
 pnpm-workspace.yaml  the root package + playground/ + site/
 tsconfig.build.json  what `pnpm build` compiles into dist/, the files the package ships
 check-dist.ts        run by pnpm build: fails if a bundler would drop the elements or the worker from dist/, or react.js lost 'use client'
+.github/dependabot.yml  weekly pull requests that move each action's pinned commit to its newest release, when that release is 7 days old
 .github/workflows/
   ci.yml             on every push to main and pull request, the typecheck, tests and build of the package and the site, on macOS
   release.yml        publishes the tarball pnpm pack makes to npm, started by hand from main
