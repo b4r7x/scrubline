@@ -1,4 +1,4 @@
-import { fetchAhead, readIFrames, snap } from './iframes.ts';
+import { fetchAhead, readByteRanges, snap } from './iframes.ts';
 import { readPlaylist } from './playlist.ts';
 
 // Mediabunny asks for a segment only once it has read the one before, so each round trip adds up.
@@ -18,15 +18,15 @@ export function playlists() {
   const fulls = new Map<string, typeof iframePlaylist>();
   const iframePlaylists = new Map<string, typeof iframePlaylist>();
   return {
-    // Gives the text for Mediabunny: an I-frame playlist's copy from iframes.ts, any other as it is.
+    // Gives the text for Mediabunny: a copy with each byte range at a URI of its own (iframes.ts).
     read(text: string, base: string): string {
-      const iframes = text.includes('#EXT-X-I-FRAMES-ONLY') ? readIFrames(text, base) : undefined;
-      iframes?.ranges.forEach((parts, uri) => {
+      const iframes = text.includes('#EXT-X-I-FRAMES-ONLY');
+      const copy = readByteRanges(text, base);
+      copy.ranges.forEach((parts, uri) => {
         ranges.set(uri, parts);
         following.set(uri, []);
       });
-      const body = iframes?.text ?? text;
-      const playlist = readPlaylist(body, base);
+      const playlist = readPlaylist(copy.text, base);
       if (playlist.master) {
         [...playlist.playlists, ...playlist.renditions].forEach((uri) => listed.add(uri));
         playlist.renditions.forEach((uri) => renditions.add(uri));
@@ -60,7 +60,7 @@ export function playlists() {
         if (playlist.live) {
           // A live playlist has no version, so its reloads keep no text.
           texts = undefined;
-        } else if (!playlist.byteRanges) {
+        } else {
           const { segments } = playlist;
           // The first segment fetches nothing ahead: Mediabunny reads a video's first one alone, to place 0, I-frames or not. Frames fetch the next ones asked for instead (ask), and an I-frame nothing until then.
           segments.forEach((uri, i) => following.set(uri, i === 0 || iframes ? [] : segments.slice(i + 1, i + 1 + AHEAD)));
@@ -69,7 +69,7 @@ export function playlists() {
         }
       }
       texts?.push(`${base}\n${text}`);
-      return body;
+      return copy.text;
     },
     isPlaylist: (href: string) => listed.has(href),
     following: (href: string) => following.get(href),
@@ -80,7 +80,7 @@ export function playlists() {
       iframePlaylists.forEach((iframes) => fetchAhead(iframes, times, true).forEach((next, uri) => following.set(uri, next)));
       for (const video of fulls.values()) {
         const next = fetchAhead(video, times, false);
-        // AHEAD of them, as when Mediabunny reads every segment: the 16 were measured on I-frames, not on whole segments. Past the first, which still fetches nothing ahead; a live segment or a byte range isn't fetched ahead at all.
+        // AHEAD of them, as when Mediabunny reads every segment: the 16 were measured on I-frames, not on whole segments. Past the first, which still fetches nothing ahead; a live segment outside byte ranges isn't fetched ahead at all.
         video.segments.slice(1).filter((uri) => following.has(uri)).forEach((uri) => following.set(uri, next.get(uri)?.slice(0, AHEAD) ?? []));
       }
       return times.map((time) => snap(iframePlaylist.starts, time));

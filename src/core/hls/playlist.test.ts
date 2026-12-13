@@ -53,7 +53,6 @@ s1.m4s\r
     sequence: 0,
     durations: [2.005333, 2.005333],
     live: false,
-    byteRanges: false,
   });
 });
 
@@ -101,39 +100,4 @@ s0.ts
   );
 
   expect(playlist).toMatchObject({ master: false, live: false });
-});
-
-test('tells a playlist whose segments are byte ranges of one file', () => {
-  const playlist = readPlaylist(
-    `#EXTM3U
-#EXT-X-TARGETDURATION:2
-#EXTINF:2,
-#EXT-X-BYTERANGE:1000@0
-all.ts
-#EXTINF:2,
-#EXT-X-BYTERANGE:1000@1000
-all.ts
-#EXT-X-ENDLIST
-`,
-    base,
-  );
-
-  expect(playlist).toMatchObject({ master: false, live: false, byteRanges: true });
-});
-
-test("tells a playlist in byte ranges by its init segment's too", () => {
-  const playlist = readPlaylist(
-    `#EXTM3U
-#EXT-X-TARGETDURATION:2
-#EXT-X-MAP:URI="media.mp4",BYTERANGE="720@0"
-#EXTINF:2,
-s0.m4s
-#EXTINF:2,
-s1.m4s
-#EXT-X-ENDLIST
-`,
-    base,
-  );
-
-  expect(playlist).toMatchObject({ master: false, live: false, byteRanges: true });
 });

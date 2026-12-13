@@ -1,10 +1,10 @@
 import { expect, test } from 'vitest';
-import { fetchAhead, readIFrames, snap } from './iframes.ts';
+import { fetchAhead, readByteRanges, snap } from './iframes.ts';
 
 const base = 'https://cdn.example/stream/v2/iframes.m3u8';
 
 test("gives each TS I-frame its file's head, the bytes before the file's first I-frame", () => {
-  const { text, ranges } = readIFrames(
+  const { text, ranges } = readByteRanges(
     `#EXTM3U
 #EXT-X-I-FRAMES-ONLY
 #EXTINF:2,
@@ -39,7 +39,7 @@ https://cdn.example/stream/v2/s1.ts#bytes=0-9775
 });
 
 test('starts a range without an offset where the one before it ended', () => {
-  const { ranges } = readIFrames(
+  const { ranges } = readByteRanges(
     `#EXTM3U
 #EXT-X-I-FRAMES-ONLY
 #EXTINF:2,
@@ -60,7 +60,7 @@ s0.ts
 });
 
 test('fetches an fMP4 I-frame by its range alone, and its init by its own', () => {
-  const { text, ranges } = readIFrames(
+  const { text, ranges } = readByteRanges(
     `#EXTM3U
 #EXT-X-I-FRAMES-ONLY
 #EXT-X-MAP:URI="main.mp4",BYTERANGE="720@0"
@@ -81,6 +81,23 @@ main.mp4
     ['https://cdn.example/stream/v2/main.mp4#bytes=720-10364', ['bytes=720-10364']],
     ['https://cdn.example/stream/v2/main.mp4#bytes=91474-101340', ['bytes=91474-101340']],
   ]);
+});
+
+test("gives a full TS playlist's segments their own ranges alone, though the first starts past the file's start", () => {
+  const { ranges } = readByteRanges(
+    `#EXTM3U
+#EXTINF:2,
+#EXT-X-BYTERANGE:9212@376
+all.ts
+#EXTINF:2,
+#EXT-X-BYTERANGE:9400
+all.ts
+#EXT-X-ENDLIST
+`,
+    base,
+  );
+
+  expect([...ranges.values()]).toEqual([['bytes=376-9587'], ['bytes=9588-18987']]);
 });
 
 test('asks for a time 4 ms past the start of the I-frame at or before it', () => {

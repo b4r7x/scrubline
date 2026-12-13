@@ -1,6 +1,6 @@
 type Playlist =
   | { master: true; playlists: string[]; renditions: string[] }
-  | { master: false; segments: string[]; inits: string[]; sequence: number; durations: number[]; live: boolean; byteRanges: boolean };
+  | { master: false; segments: string[]; inits: string[]; sequence: number; durations: number[]; live: boolean };
 
 // The URIs come resolved against base, the URL the playlist was fetched from after redirects.
 export function readPlaylist(text: string, base: string): Playlist {
@@ -33,7 +33,5 @@ export function readPlaylist(text: string, base: string): Playlist {
     sequence,
     durations,
     live: !/#EXT-X-ENDLIST|#EXT-X-PLAYLIST-TYPE:VOD/.test(text),
-    // The init's BYTERANGE attribute too: fetched whole, it would be the whole file.
-    byteRanges: text.includes('BYTERANGE'),
   };
 }

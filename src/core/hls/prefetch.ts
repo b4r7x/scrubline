@@ -1,12 +1,12 @@
 import { BufferSource, CustomPathedSource, UrlSource } from 'mediabunny';
 import { playlists } from './playlists.ts';
 
-// Fetches a VOD's segments along with the next ones it will read (playlists.ts), its init segments whole, and each I-frame by its byte ranges along with the next ones asked; other live segments, other byte ranges and keys go through UrlSource.
+// Fetches a VOD's segments along with the next ones it will read (playlists.ts) and each I-frame along with the next ones asked, a byte range by its Range headers and anything else whole; live segments outside byte ranges, and keys, go through UrlSource.
 export function prefetchingSource(url: string): { source: CustomPathedSource; version: () => string | undefined; starts: () => number[]; ask: (times: number[]) => number[] } {
   const index = playlists();
   const prefetched = new Map<string, Promise<ArrayBuffer>>();
 
-  // An I-frame's byte ranges, joined; anything else whole.
+  // A byte range by its Range headers, joined; anything else whole.
   async function load(href: string): Promise<ArrayBuffer> {
     const ranges = index.ranges(href);
     if (ranges === undefined) {

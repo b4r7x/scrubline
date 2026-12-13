@@ -98,12 +98,17 @@ test('has no version though the live playlist it read has ended since', () => {
   expect(index.version()).toBeUndefined();
 });
 
-test('fetches nothing ahead in byte ranges, frames asked or not, but still has a version', () => {
-  const index = playlists();
-  index.read(vod.replace('s0.m4s', '#EXT-X-BYTERANGE:1000@0\ns0.m4s'), audioUrl);
-  index.ask([0, 2, 4]);
+// The VOD with its init and segments as byte ranges of one file.
+const inRanges = vod.replace('#EXTINF', '#EXT-X-MAP:URI="all.mp4",BYTERANGE="720@0"\n#EXTINF').replace(/^s(\d)\.m4s$/gm, (_, i) => `#EXT-X-BYTERANGE:1000@${720 + 1000 * i}\nall.mp4`);
+const range = (i: number) => `https://cdn.example/stream/audio/all.mp4#bytes=${720 + 1000 * i}-${1719 + 1000 * i}`;
 
-  expect([0, 1].map((i) => index.following(segment(i)))).toEqual([undefined, undefined]);
+test('fetches a VOD in byte ranges by each range, the init alone and the 4 after each segment along with it, and still has a version', () => {
+  const index = playlists();
+  index.read(inRanges, audioUrl);
+
+  expect(index.ranges(range(1))).toEqual(['bytes=1720-2719']);
+  expect(index.following(range(1))).toEqual([2, 3, 4, 5].map(range));
+  expect(index.following('https://cdn.example/stream/audio/all.mp4#bytes=0-719')).toEqual([]);
   expect(index.version()).toBeDefined();
 });
 
@@ -204,13 +209,6 @@ test("gives the last I-frame playlist's starts when no full one was read", () =>
   expect(index.starts()).toEqual([2, 4]);
 });
 
-test("doesn't fetch an init whole when it's a byte range of a file", () => {
-  const index = playlists();
-  index.read(vod.replace('#EXTINF', '#EXT-X-MAP:URI="all.mp4",BYTERANGE="720@0"\n#EXTINF'), audioUrl);
-
-  expect(index.following('https://cdn.example/stream/audio/all.mp4')).toBeUndefined();
-});
-
 test('hands Mediabunny an I-frame playlist with each I-frame at a URI of its own, and gives its ranges', () => {
   const index = playlists();
   const text = index.read('#EXTM3U\n#EXT-X-I-FRAMES-ONLY\n#EXTINF:2,\n#EXT-X-BYTERANGE:9212@376\ns0.ts\n#EXT-X-ENDLIST\n', audioUrl);
@@ -219,11 +217,11 @@ test('hands Mediabunny an I-frame playlist with each I-frame at a URI of its own
   expect(index.ranges('https://cdn.example/stream/audio/s0.ts#bytes=0-9587')).toEqual(['bytes=0-9587']);
 });
 
-test('fetches each I-frame of a live I-frame playlist too, nothing ahead', () => {
+test('fetches each byte range of a live playlist by its range too, nothing ahead', () => {
   const index = playlists();
-  index.read('#EXTM3U\n#EXT-X-I-FRAMES-ONLY\n#EXTINF:2,\n#EXT-X-BYTERANGE:9212@376\ns0.ts\n', audioUrl);
+  index.read(inRanges.replace('#EXT-X-ENDLIST\n', ''), audioUrl);
 
-  expect(index.following('https://cdn.example/stream/audio/s0.ts#bytes=0-9587')).toEqual([]);
+  expect(index.following(range(1))).toEqual([]);
 });
 
 test('asks for the times on the I-frame playlist read, though the full one is read after it', () => {
@@ -234,9 +232,9 @@ test('asks for the times on the I-frame playlist read, though the full one is re
   expect(index.ask([3, 5])).toEqual([0.004, 4.004]);
 });
 
-test('asks for the times as they are when no I-frame playlist was read', () => {
+test('asks for the times as they are when no I-frame playlist was read, in byte ranges too', () => {
   const index = playlists();
-  index.read(vod, audioUrl);
+  index.read(inRanges, audioUrl);
 
   expect(index.ask([3, 5])).toEqual([3, 5]);
 });

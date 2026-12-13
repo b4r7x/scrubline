@@ -1,8 +1,8 @@
-// RFC 8216 4.3.3.6: a TS I-frame's range leaves out its file's head (the bytes before its first I-frame, with the tables Mediabunny needs; an EXT-X-MAP has none), so each I-frame, and an init in a byte range, gets a URI of its own: the file's URL with the Range headers to fetch and join as its fragment.
-export function readIFrames(text: string, base: string): { text: string; ranges: Map<string, string[]> } {
+// Each byte range, an init's too, gets a URI of its own: the file's URL with the Range headers to fetch and join as its fragment. Mediabunny would read the file on from the range's start, one range at a time, and prefetch.ts fetches just the range, ahead too. RFC 8216 4.3.3.6: a TS I-frame's range leaves out its file's head (the bytes before its first I-frame, with the tables Mediabunny needs; an EXT-X-MAP has none), so it's joined to the head.
+export function readByteRanges(text: string, base: string): { text: string; ranges: Map<string, string[]> } {
   const ranges = new Map<string, string[]>();
   const heads = new Map<string, number>();
-  const ts = !text.includes('#EXT-X-MAP:');
+  const tsIFrames = text.includes('#EXT-X-I-FRAMES-ONLY') && !text.includes('#EXT-X-MAP:');
   const at = (href: string, parts: string[]) => {
     const uri = `${href}#${parts.join(',')}`;
     ranges.set(uri, parts);
@@ -31,7 +31,7 @@ export function readIFrames(text: string, base: string): { text: string; ranges:
     const href = new URL(uri, base).href;
     const [offset, length] = range;
     range = undefined;
-    if (ts && !heads.has(href)) {
+    if (tsIFrames && !heads.has(href)) {
       heads.set(href, offset);
     }
     const head = heads.get(href) ?? 0;
